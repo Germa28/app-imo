@@ -4,15 +4,28 @@
 export const DEFAULT_BRAND = "#262A7A";  // indigo profond
 export const DEFAULT_ACCENT = "#E2A33B"; // or saffran
 
-export const PRESETS: { name: string; brand: string; accent: string }[] = [
+export const PRESETS: { name: string; brand: string; accent: string; ambiance?: string }[] = [
   { name: "Indigo & or", brand: "#262A7A", accent: "#E2A33B" },
-  { name: "Indigo & terracotta", brand: "#3B3FB5", accent: "#EE7B45" },
-  { name: "Bleu nuit & or", brand: "#1E3A5F", accent: "#D9A441" },
-  { name: "Bordeaux & sable", brand: "#7A2E3B", accent: "#D4A373" },
-  { name: "Ardoise & corail", brand: "#334155", accent: "#F2705B" },
-  { name: "Prune & mangue", brand: "#5B2A86", accent: "#F4A259" },
+  { name: "Lagune & corail", brand: "#0E6E7A", accent: "#FF7A59", ambiance: "lagune" },
+  { name: "Émeraude & laiton", brand: "#0F5B46", accent: "#D4A23C", ambiance: "sable" },
+  { name: "Bleu roi & citron", brand: "#2140C8", accent: "#F2C230" },
+  { name: "Bordeaux & champagne", brand: "#7A1F35", accent: "#E8C07A", ambiance: "sable" },
+  { name: "Prune & mangue", brand: "#5B2A86", accent: "#F4A259", ambiance: "rose" },
+  { name: "Encre & fuchsia", brand: "#1C1F3B", accent: "#E5417A" },
+  { name: "Cacao & safran", brand: "#5A3422", accent: "#F0A530", ambiance: "sable" },
+  { name: "Ardoise & menthe", brand: "#2F3E52", accent: "#3CCB9A", ambiance: "lagune" },
   { name: "Pétrole & cuivre", brand: "#0F5C6E", accent: "#C8743A" },
 ];
+
+/** Ambiance : le fond du site et des cartes, pour donner du relief à la charte. */
+export const AMBIANCES: Record<string, { name: string; bg: string; surface: string; note: string }> = {
+  lumiere: { name: "Lumière", bg: "#F4F6FB", surface: "#ffffff", note: "Fond gris-bleu très clair" },
+  sable: { name: "Sable", bg: "#F6F1E9", surface: "#FFFDF9", note: "Fond chaud, beige doux" },
+  lagune: { name: "Lagune", bg: "#EEF6F5", surface: "#ffffff", note: "Fond vert d'eau" },
+  rose: { name: "Poudré", bg: "#F8F1F3", surface: "#ffffff", note: "Fond rosé" },
+  teinte: { name: "Teinté", bg: "", surface: "#ffffff", note: "Fond teinté de la couleur principale" },
+};
+export const DEFAULT_AMBIANCE = "lumiere";
 
 type RGB = [number, number, number];
 const valid = (h?: string | null) => !!h && /^#[0-9a-fA-F]{6}$/.test(h);
@@ -51,18 +64,27 @@ export function palette(brandIn?: string | null, accentIn?: string | null) {
   };
 }
 
-/** Duos de polices proposés dans Paramètres → Identité visuelle (servies par le site, sans appel à Google). */
-export const FONT_PAIRS: Record<string, { name: string; display: string; body: string; note: string }> = {
-  couture: { name: "Haute couture", display: "'Bodoni Moda Variable'", body: "'Manrope Variable'", note: "Bodoni Moda + Manrope : luxe, mode" },
-  elegance: { name: "Élégance", display: "'Cormorant Garamond Variable'", body: "'Jost Variable'", note: "Cormorant Garamond + Jost : raffiné, hôtelier" },
-  moderne: { name: "Classique moderne", display: "'DM Serif Display'", body: "'DM Sans Variable'", note: "DM Serif Display + DM Sans : chaleureux, lisible" },
-  audace: { name: "Contemporain", display: "'Syne Variable'", body: "'Inter Variable'", note: "Syne + Inter : graphique, jeune" },
+/** Polices proposées dans Paramètres → Identité visuelle (servies par le site, sans appel à Google).
+ *  weight / tracking : graisse et interlettrage des titres, propres à chaque famille. */
+export const FONT_PAIRS: Record<string, { name: string; display: string; body: string; note: string; weight: number; tracking: string }> = {
+  jakarta: { name: "Lumière", display: "'Plus Jakarta Sans Variable'", body: "'Plus Jakarta Sans Variable'", note: "Plus Jakarta Sans : moderne, net, haut de gamme", weight: 750, tracking: "-0.03em" },
+  bricolage: { name: "Signature", display: "'Bricolage Grotesque Variable'", body: "'Inter Variable'", note: "Bricolage Grotesque + Inter : caractère, original", weight: 700, tracking: "-0.035em" },
+  poppins: { name: "Populaire", display: "'Poppins'", body: "'Poppins'", note: "Poppins : rond, très lisible, familier", weight: 700, tracking: "-0.02em" },
+  sora: { name: "Tech chic", display: "'Sora Variable'", body: "'Inter Variable'", note: "Sora + Inter : géométrique, actuel", weight: 650, tracking: "-0.03em" },
+  outfit: { name: "Douceur", display: "'Outfit Variable'", body: "'Outfit Variable'", note: "Outfit : formes douces, accueillant", weight: 650, tracking: "-0.02em" },
+  urbanist: { name: "Urbain", display: "'Urbanist Variable'", body: "'DM Sans Variable'", note: "Urbanist + DM Sans : élancé, citadin", weight: 800, tracking: "-0.03em" },
+  fraunces: { name: "Boutique", display: "'Fraunces Variable'", body: "'Plus Jakarta Sans Variable'", note: "Fraunces + Jakarta : chaleureux, éditorial", weight: 600, tracking: "-0.02em" },
+  playfair: { name: "Prestige", display: "'Playfair Display Variable'", body: "'Manrope Variable'", note: "Playfair Display + Manrope : classique, luxe", weight: 600, tracking: "-0.01em" },
+  couture: { name: "Haute couture", display: "'Bodoni Moda Variable'", body: "'Manrope Variable'", note: "Bodoni Moda + Manrope : mode", weight: 500, tracking: "-0.01em" },
+  audace: { name: "Contemporain", display: "'Syne Variable'", body: "'Inter Variable'", note: "Syne + Inter : graphique, jeune", weight: 700, tracking: "-0.02em" },
 };
-export const DEFAULT_FONT = "couture";
+export const DEFAULT_FONT = "jakarta";
 
-export function themeCss(brand?: string | null, accent?: string | null, font?: string | null): string {
+export function themeCss(brand?: string | null, accent?: string | null, font?: string | null, ambiance?: string | null): string {
   const p = palette(brand, accent);
   const f = FONT_PAIRS[font ?? ""] ?? FONT_PAIRS[DEFAULT_FONT];
-  const fonts = `--serif:${f.display}, Georgia, serif;--sans:${f.body}, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;`;
-  return `:root{${fonts}--brand:${p.brand};--brand-2:${p.brand2};--brand-deep:${p.brandDeep};--brand-soft:${p.brandSoft};--brand-tint:${p.brandTint};--brand-ring:${p.brandRing};--brand-muted:${p.brandMuted};--sand:${p.accent};--sand-soft:${p.accentSoft};--accent-ink:${p.accentInk};--side-ink:${p.sideInk};}`;
+  const am = AMBIANCES[ambiance ?? ""] ?? AMBIANCES[DEFAULT_AMBIANCE];
+  const bg = am.bg || mix(p.brand, "#ffffff", 0.93);
+  const fonts = `--serif:${f.display}, system-ui, sans-serif;--sans:${f.body}, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;--dw:${f.weight};--dt:${f.tracking};`;
+  return `:root{${fonts}--bg:${bg};--surface:${am.surface};--brand:${p.brand};--brand-2:${p.brand2};--brand-deep:${p.brandDeep};--brand-soft:${p.brandSoft};--brand-tint:${p.brandTint};--brand-ring:${p.brandRing};--brand-muted:${p.brandMuted};--sand:${p.accent};--sand-soft:${p.accentSoft};--accent-ink:${p.accentInk};--side-ink:${p.sideInk};}`;
 }

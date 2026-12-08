@@ -21,7 +21,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <div className="container">
           <Link href="/" className="logo">
             <span className="logo-mark">{s.name.charAt(0)}</span>
-            {s.name}
+            <span className="logo-name">{s.name}</span>
           </Link>
           <nav className="site-nav" aria-label="Navigation principale">
             <Link href="/#appartements" className="nav-link hide-sm">{t.navApartments}</Link>
@@ -50,20 +50,19 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </header>
       <main>{children}</main>
       <footer className="site-footer">
-        <div className="container">
-          <div>
-            <b style={{ color: "var(--ink)", fontFamily: "var(--serif)", fontSize: 18 }}>{s.name}</b>
-            {s.address && <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 4 }}><MapPin className="ico-sm" aria-hidden />{s.address}</div>}
+        <div className="container foot">
+          <div className="foot-brand">
+            <span className="logo-mark">{s.name.charAt(0)}</span>
+            <b>{s.name}</b>
+            {s.address && <span className="foot-l"><MapPin className="ico-sm" aria-hidden />{s.address}</span>}
           </div>
-          <div style={{ display: "grid", gap: 4 }}>
-            {s.phone && <div style={{ display: "flex", gap: 6, alignItems: "center" }}><Phone className="ico-sm" aria-hidden />{s.phone}</div>}
-            {s.email && <div style={{ display: "flex", gap: 6, alignItems: "center" }}><Mail className="ico-sm" aria-hidden /><a href={`mailto:${s.email}`}>{s.email}</a></div>}
-          </div>
-          <div style={{ display: "grid", gap: 4 }}>
+          <div className="foot-links">
+            {s.phone && <a href={`tel:${s.phone.replace(/\s/g, "")}`}><Phone className="ico-sm" aria-hidden />{s.phone}</a>}
+            {s.email && <a href={`mailto:${s.email}`}><Mail className="ico-sm" aria-hidden />{s.email}</a>}
             <Link href="/suivi">{t.footTrack}</Link>
             <Link href={me ? "/compte" : "/compte/connexion"}>{t.footAccount}</Link>
-            <span className="tiny">© {new Date().getFullYear()} {s.name}</span>
           </div>
+          <span className="foot-copy">© {new Date().getFullYear()} {s.name}</span>
         </div>
       </footer>
     </PrefsProvider>

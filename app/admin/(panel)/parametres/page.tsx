@@ -79,7 +79,7 @@ export default async function Settings() {
 
           <div className="card pad">
             <h3>Identité visuelle</h3>
-            <BrandPicker brand={s.brand_color} accent={s.accent_color} font={s.font_pair} />
+            <BrandPicker brand={s.brand_color} accent={s.accent_color} font={s.font_pair} ambiance={s.ambiance} />
           </div>
 
           <div className="card pad">

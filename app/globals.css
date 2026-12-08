@@ -37,8 +37,8 @@ a { color: var(--brand); text-decoration: none; }
 a:hover { text-decoration: underline; }
 img { max-width: 100%; display: block; }
 h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
-h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(30px, 4.4vw, 46px); letter-spacing: -.01em; }
-h2 { font-family: var(--serif); font-weight: 600; font-size: clamp(22px, 2.6vw, 28px); }
+h1 { font-family: var(--serif); font-weight: var(--dw, 600); font-size: clamp(30px, 4.4vw, 46px); letter-spacing: var(--dt, -.01em); }
+h2 { font-family: var(--serif); letter-spacing: var(--dt, 0); font-weight: var(--dw, 600); font-size: clamp(22px, 2.6vw, 28px); }
 h3 { font-size: 17px; font-weight: 650; }
 p { margin: 0 0 1em; }
 .muted { color: var(--ink-2); }
@@ -93,7 +93,7 @@ textarea { min-height: 90px; resize: vertical; }
 /* ---------- Site public : en-tête et pied ---------- */
 .site-header { position: sticky; top: 0; z-index: 30; background: rgba(250, 248, 244, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
 .site-header .container { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
-.logo { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-weight: 600; font-size: 20px; color: var(--ink); text-decoration: none !important; }
+.logo { display: flex; align-items: center; gap: 10px; font-family: var(--serif); letter-spacing: var(--dt, 0); font-weight: var(--dw, 600); font-size: 20px; color: var(--ink); text-decoration: none !important; }
 .logo-mark { width: 34px; height: 34px; border-radius: 9px; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 17px; }
 .site-nav { display: flex; align-items: center; gap: 18px; font-size: 15px; }
 .site-nav a { color: var(--ink-2); }
@@ -114,7 +114,7 @@ textarea { min-height: 90px; resize: vertical; }
 .apt-card .cover img { width: 100%; height: 100%; object-fit: cover; }
 .apt-card .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .apt-card .where { font-size: 13px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
-.apt-card h3 { font-family: var(--serif); font-size: 21px; font-weight: 600; margin: 0; }
+.apt-card h3 { font-family: var(--serif); font-size: 21px; letter-spacing: var(--dt, 0); font-weight: var(--dw, 600); margin: 0; }
 .apt-card .specs { font-size: 14px; color: var(--ink-2); }
 .apt-card .prices { margin-top: auto; padding-top: 10px; display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; color: var(--ink-2); }
 .apt-card .prices b { color: var(--ink); font-size: 16px; }

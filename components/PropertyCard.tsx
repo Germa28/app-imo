@@ -32,10 +32,10 @@ export default function PropertyCard({ a, query = "", busy, today, i18n }: { a: 
           <span className="pc-where"><MapPin className="ico-sm" aria-hidden />{a.neighborhood ? `${a.neighborhood}, ` : ""}{a.city}</span>
         </div>
         <div className="pc-facts">
-          <span><Users className="ico-sm" aria-hidden />{a.capacity} {t.pers}</span>
-          <span><BedDouble className="ico-sm" aria-hidden />{a.bedrooms} {t.bedroomsN(a.bedrooms)}</span>
-          <span><Bath className="ico-sm" aria-hidden />{a.bathrooms}</span>
-          {a.surface ? <span><Maximize2 className="ico-sm" aria-hidden />{a.surface} m²</span> : null}
+          <span><Users aria-hidden /><b>{a.capacity}</b><small>{t.pers}</small></span>
+          <span><BedDouble aria-hidden /><b>{a.bedrooms}</b><small>{t.bedroomsN(a.bedrooms)}</small></span>
+          <span><Bath aria-hidden /><b>{a.bathrooms}</b><small>{t.bathN}</small></span>
+          {a.surface ? <span><Maximize2 aria-hidden /><b>{a.surface}</b><small>m²</small></span> : null}
         </div>
         {night && month && <div className="pc-also">{t.alsoMonthly} {fcfa(a.monthly_price)}</div>}
         {busy && today && <AvailabilityStrip busy={busy} today={today} lang={p.lang} />}

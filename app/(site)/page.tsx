@@ -12,6 +12,7 @@ import HeroShowcase, { type Slide } from "@/components/HeroShowcase";
 import ApartmentBrowser, { type BrowseItem } from "@/components/ApartmentBrowser";
 import { availabilityLabel } from "@/components/AvailabilityStrip";
 import { getI18n } from "@/lib/prefs";
+import { ProofBand, ReadyBento, ReviewsMarquee } from "@/components/home/HomeSections";
 
 type SP = { quartier?: string; voyageurs?: string; sejour?: string; arrivee?: string; depart?: string; vue?: string; type?: string; lieu?: string; duree?: string };
 
@@ -48,6 +49,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
       lat: p.lat, lng: p.lng, title: p.name, count: p.n,
       sub: `${t.nApts(p.n)}${p.neighborhood ? ` · ${p.neighborhood}` : ""}`,
       href: p.neighborhood ? `/?quartier=${encodeURIComponent(p.neighborhood)}#appartements` : "/#appartements" }));
+  const live = "a.published AND NOT a.archived AND a.status = 'DISPONIBLE'";
+  const [amen, revs, [rs]] = await Promise.all([
+    query<{ label: string; n: number }>(`SELECT m.label, count(DISTINCT m.apartment_id)::int AS n FROM amenities m JOIN apartments a ON a.id = m.apartment_id WHERE ${live} GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 6`),
+    query<{ author: string; rating: number; comment: string; apt: string }>(`SELECT r.author_name AS author, r.rating, r.comment, a.name AS apt FROM reviews r JOIN apartments a ON a.id = r.apartment_id
+       WHERE NOT r.hidden AND r.comment IS NOT NULL AND length(r.comment) > 20 AND r.rating >= 4 ORDER BY r.created_at DESC LIMIT 12`),
+    query<{ avg: number | null; n: number }>(`SELECT avg(r.rating)::float AS avg, count(*)::int AS n FROM reviews r WHERE NOT r.hidden`),
+  ]);
+  const residencesN = new Set(all.map((a) => a.property_name)).size;
+  const bentoPhoto = all.find((a) => a.gallery && a.gallery[2])?.gallery?.[2] ?? all[0]?.cover ?? null;
   const filtering = !!(f.quartier || f.voyageurs || f.sejour || f.arrivee);
   const tonight = (a: { id: number; allow_short: boolean; nightly_price: number | null }) => !!(a.allow_short && a.nightly_price && !strips[a.id]?.[0]);
   const freeTonight = all.filter(tonight).length;
@@ -98,16 +108,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
         </form>
       </HeroShowcase>
 
-      <div className="container trust-line">
-        <span><ShieldCheck className="ico" aria-hidden /><b>{t.trust1}</b> {t.trust1b}</span>
-        <span><LinkIcon className="ico" aria-hidden /><b>{t.trust2}</b> {t.trust2b}</span>
-        <span><Smartphone className="ico" aria-hidden /><b>{t.trust3}</b> {t.trust3b}</span>
+      <div className="container">
+        <ProofBand t={t} apts={all.length} residences={residencesN} rating={rs?.avg ?? null} reviews={rs?.n ?? 0} hold={s.hold_hours} lang={lang} />
       </div>
 
       <div className="container" id="appartements">
         <div className="results-head">
           <h2>{filtering ? t.nAvailable(apts.length) : t.allApartments}</h2>
-          {!filtering && <p className="legend">{t.legendStrips} <i className="lg free" /> {t.legendFree} <i className="lg busy" /> {t.legendBusy}</p>}
+          {!filtering && <p className="legend">{t.legendStrips} <span className="lg-dot free" /> {t.legendFree} · <span className="lg-dot busy" /> {t.legendBusy}</p>}
           {filtering && (
             <div className="filter-chips">
               {f.arrivee && <span>{i.date(f.arrivee)}{f.depart ? ` → ${i.date(f.depart)}` : ""}</span>}
@@ -129,6 +137,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
         ) : (
           <ApartmentBrowser items={items} today={today} query={carry} prefs={i.prefs} initial={{ vue: sp.vue, type: sp.type, lieu: sp.lieu, duree: sp.vue === "au-mois" ? "mois" : sp.duree }} />
         )}
+
+        {all.length > 0 && amen.length >= 3 && <ReadyBento t={t} lang={lang} total={all.length} amenities={amen} photo={bentoPhoto} />}
+        <ReviewsMarquee t={t} items={revs} />
 
         {places.length > 0 && (
           <section className="map-section" id="carte">

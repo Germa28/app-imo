@@ -81,7 +81,7 @@ export default async function ApartmentPage({ params, searchParams }: Props) {
       <div className="apt-layout">
         <div>
           <section className="section">
-            {summary && <p style={{ fontSize: 19, fontFamily: "var(--serif)" }}>{summary}</p>}
+            {summary && <p className="apt-lead">{summary}</p>}
             <div className="facts">
               <div className="fact"><Maximize2 className="ico" aria-hidden /><div><b>{a.surface ?? "—"}{a.surface ? " m²" : ""}</b><span>{t.surface}</span></div></div>
               <div className="fact"><BedDouble className="ico" aria-hidden /><div><b>{a.bedrooms}</b><span>{a.bedrooms > 1 ? t.bedrooms : t.bedroom}</span></div></div>

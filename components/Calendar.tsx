@@ -61,7 +61,7 @@ export default function Calendar({
                 const isBusy = busy.has(d);
                 const edge = d === selStart || d === selEnd;
                 const inRange = selStart && selEnd && d > selStart && d < selEnd;
-                const cls = ["cal-day", isBusy && "busy", d === today && "today", inRange && "in-range", edge && "edge"].filter(Boolean).join(" ");
+                const cls = ["cal-day", isBusy && "busy", !isBusy && !past && "free", past && "past", d === today && "today", inRange && "in-range", edge && "edge"].filter(Boolean).join(" ");
                 // un jour occupé reste cliquable comme date de départ
                 const canBeCheckout = !!(selStart && !selEnd && d > selStart);
                 return (
@@ -77,8 +77,8 @@ export default function Calendar({
         ))}
       </div>
       {legend && <div className="cal-legend">
-        <span><i style={{ background: "#fff", border: "1px solid var(--line)" }} />{tr.calFree}</span>
-        <span><i style={{ background: "repeating-linear-gradient(135deg,#fff 0 3px,#e4dfd6 3px 5px)" }} />{tr.calBooked}</span>
+        <span><i style={{ background: "#fff", border: "1px solid var(--line)", boxShadow: "inset 0 -3px 0 var(--free)" }} />{tr.calFree}</span>
+        <span><i style={{ background: "var(--busy-soft)", border: "1px solid var(--busy)" }} />{tr.calBooked}</span>
         <span><i style={{ background: "var(--brand)" }} />{tr.calSelection}</span>
       </div>}
     </div>
