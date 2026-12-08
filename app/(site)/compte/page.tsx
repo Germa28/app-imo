@@ -42,10 +42,9 @@ export default async function Account({ searchParams }: { searchParams: Promise<
   return (
     <div className="container">
       <div className="acct-head">
-        <div>
-          <div className="muted small">Espace client</div>
-          <h1>Bonjour {me.fullName.split(" ")[0]}</h1>
-        </div>
+        <span className="acct-av" aria-hidden>{me.fullName.charAt(0).toUpperCase()}</span>
+        <div className="acct-kicker">Espace client</div>
+        <h1>Bonjour {me.fullName.split(" ")[0]}</h1>
         <Link className="btn btn-primary" href="/#appartements"><Plus className="ico" aria-hidden />Nouvelle réservation</Link>
       </div>
       {sp.bienvenue && <div className="alert alert-ok">Votre compte est créé. Vos prochaines réservations apparaîtront ici automatiquement.</div>}
@@ -137,7 +136,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
         </div>
 
         <aside style={{ display: "grid", gap: 16 }}>
-          <div className="card pad">
+          <div className="card pad acct-card">
             <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
               <span className="account-chip" style={{ padding: 0, border: 0 }}><span className="avatar" style={{ width: 44, height: 44, fontSize: 18 }}>{me.fullName.charAt(0).toUpperCase()}</span></span>
               <div style={{ minWidth: 0 }}><b>{me.fullName}</b><div className="tiny" style={{ overflowWrap: "anywhere" }}>{me.email}</div><div className="tiny">{me.phone}</div></div>
@@ -147,7 +146,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
               <form action={clientLogoutAction}><button className="btn btn-ghost btn-sm"><LogOut className="ico-sm" aria-hidden />Déconnexion</button></form>
             </div>
           </div>
-          <div className="card pad">
+          <div className="card pad acct-card">
             <h3>Ajouter une réservation</h3>
             <p className="tiny">Faite avant votre inscription ou par téléphone ? Indiquez sa référence et le numéro utilisé pour réserver.</p>
             <ActionForm action={attachAction} resetOnSuccess>

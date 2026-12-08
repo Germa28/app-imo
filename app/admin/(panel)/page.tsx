@@ -8,6 +8,12 @@ import StatusBadge from "@/components/StatusBadge";
 
 const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const pct = (x: number) => `${Math.round(x * 100)} %`;
+const MOIS_C = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+/** Petit calendrier détaché : le jour en grand, le mois dessous. */
+function DateTile({ d }: { d: string }) {
+  const [, mm, dd] = String(d).slice(0, 10).split("-").map(Number);
+  return <span className="date-tile"><b>{dd}</b><small>{MOIS_C[mm - 1]}</small></span>;
+}
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ refus?: string; mois?: string }> }) {
   const u = await requirePerm();
@@ -41,23 +47,43 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     <>
       {sp.refus && <div className="alert alert-warn">Vous n'avez pas accès à cette page.</div>}
       <div className="admin-top">
-        <h1>Bonjour {u.name}</h1>
+        <div>
+          <h1>Bonjour {u.name}</h1>
+          <p className="page-sub">{new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(today + "T00:00:00Z"))}</p>
+        </div>
         {showFinance && (
-          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            <Link className="btn btn-ghost btn-sm" href={`/admin?mois=${prev}`}>‹</Link>
-            <b style={{ minWidth: 130, textAlign: "center" }}>{MOIS[m - 1]} {y}</b>
-            <Link className="btn btn-ghost btn-sm" href={`/admin?mois=${next}`}>›</Link>
+          <div className="month-nav">
+            <Link className="month-btn" aria-label="Mois précédent" href={`/admin?mois=${prev}`}>‹</Link>
+            <b className="month-l">{MOIS[m - 1]} {y}</b>
+            <Link className="month-btn" aria-label="Mois suivant" href={`/admin?mois=${next}`}>›</Link>
           </div>
         )}
       </div>
 
       {perf && (
-        <div className="kpis">
-          <div className="card kpi"><span>Revenus</span><b>{fcfa(perf.totals.revenue)}</b><small>toute l'entreprise</small></div>
-          <div className="card kpi"><span>Dépenses</span><b>{fcfa(perf.totals.expenses)}</b><small>dont {fcfa(perf.totals.general)} de charges générales</small></div>
-          <div className="card kpi"><span>Résultat</span><b style={{ color: perf.totals.net < 0 ? "var(--bad)" : "var(--ok)" }}>{fcfa(perf.totals.net)}</b><small>revenus − dépenses</small></div>
-          <div className="card kpi"><span>Occupation</span><b>{pct(perf.totals.occupancy)}</b><small>nuits louées / nuits disponibles</small></div>
-        </div>
+        <section className="ledger" aria-label="Indicateurs du mois">
+          <div className="ledger-cell lead">
+            <span className="lg-l">Revenus</span>
+            <b className="lg-v">{fcfa(perf.totals.revenue)}</b>
+            <small>toute l'entreprise</small>
+          </div>
+          <div className="ledger-cell">
+            <span className="lg-l">Dépenses</span>
+            <b className="lg-v">{fcfa(perf.totals.expenses)}</b>
+            <small>dont {fcfa(perf.totals.general)} de charges générales</small>
+          </div>
+          <div className="ledger-cell">
+            <span className="lg-l"><i className={`sign ${perf.totals.net < 0 ? "neg" : "pos"}`} aria-hidden />Résultat</span>
+            <b className="lg-v" style={{ color: perf.totals.net < 0 ? "var(--bad)" : undefined }}>{fcfa(perf.totals.net)}</b>
+            <small>revenus − dépenses</small>
+          </div>
+          <div className="ledger-cell">
+            <span className="lg-l">Occupation</span>
+            <b className="lg-v">{pct(perf.totals.occupancy)}</b>
+            <span className="occ" aria-hidden>{Array.from({ length: 20 }, (_, k) => <i key={k} className={k < Math.round(perf.totals.occupancy * 20) ? "on" : ""} />)}</span>
+            <small>nuits louées / nuits disponibles</small>
+          </div>
+        </section>
       )}
 
       <div className="split">
@@ -108,22 +134,22 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <div style={{ display: "grid", gap: 20 }}>
           <div className="card pad">
             <h3>Arrivées des 14 prochains jours</h3>
-            {arrivals.length === 0 ? <p className="muted small">Aucune arrivée prévue.</p> : arrivals.map((b) => (
-              <div key={b.id} style={{ padding: "8px 12px", background: "#faf8f4", borderRadius: 10, marginTop: 6 }}>
-                <Link href={`/admin/reservations/${b.id}`}><b>{formatDate(b.start_date, true)}</b></Link>
-                <div className="small">{b.full_name} · {b.apt}</div>
-                <div className="tiny">{b.phone}</div>
-              </div>
-            ))}
+            {arrivals.length === 0 ? <p className="muted small">Aucune arrivée prévue.</p> : <div className="agenda">{arrivals.map((b) => (
+              <Link key={b.id} href={`/admin/reservations/${b.id}`} className="agenda-row">
+                <DateTile d={b.start_date} />
+                <span className="agenda-tx"><b>{b.full_name}</b><span>{b.apt} · {b.phone}</span></span>
+              </Link>
+            ))}</div>}
           </div>
           <div className="card pad">
             <h3>Loyers à encaisser</h3>
-            {lateRent.length === 0 ? <p className="muted small">Aucun loyer dû cette semaine.</p> : lateRent.map((s) => (
-              <div key={s.id} style={{ padding: "8px 12px", background: "#faf8f4", borderRadius: 10, marginTop: 6, display: "flex", justifyContent: "space-between", gap: 8 }}>
-                <div><Link href={`/admin/reservations/${s.bid}`}><b>{s.full_name}</b></Link><div className="tiny">{s.label} · {formatDate(s.due_date)}{s.due_date < today ? " · en retard" : ""}</div></div>
-                <b className="small">{fcfa(s.amount)}</b>
-              </div>
-            ))}
+            {lateRent.length === 0 ? <p className="muted small">Aucun loyer dû cette semaine.</p> : <div className="agenda">{lateRent.map((s) => (
+              <Link key={s.id} href={`/admin/reservations/${s.bid}`} className={`agenda-row${s.due_date < today ? " late" : ""}`}>
+                <DateTile d={s.due_date} />
+                <span className="agenda-tx"><b>{s.full_name}</b><span>{s.label}{s.due_date < today ? " · en retard" : ""}</span></span>
+                <b className="agenda-amt">{fcfa(s.amount)}</b>
+              </Link>
+            ))}</div>}
           </div>
         </div>
       </div>

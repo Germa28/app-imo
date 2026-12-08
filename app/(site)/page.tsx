@@ -13,7 +13,7 @@ import ApartmentBrowser, { type BrowseItem } from "@/components/ApartmentBrowser
 import { availabilityLabel } from "@/components/AvailabilityStrip";
 import { getI18n } from "@/lib/prefs";
 
-type SP = { quartier?: string; voyageurs?: string; sejour?: string; arrivee?: string; depart?: string; vue?: string };
+type SP = { quartier?: string; voyageurs?: string; sejour?: string; arrivee?: string; depart?: string; vue?: string; type?: string; lieu?: string; duree?: string };
 
 /** Prochain week-end : du vendredi au dimanche (départ le dimanche). */
 function nextWeekend(today: string) {
@@ -106,10 +106,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
 
       <div className="container" id="appartements">
         <div className="results-head">
-          <div>
-            <h2>{filtering ? t.nAvailable(apts.length) : t.allApartments}</h2>
-            {!filtering && <p className="muted small" style={{ margin: "4px 0 0" }}>{t.legendStrips} <i className="lg free" /> {t.legendFree} <i className="lg busy" /> {t.legendBusy}</p>}
-          </div>
+          <h2>{filtering ? t.nAvailable(apts.length) : t.allApartments}</h2>
+          {!filtering && <p className="legend">{t.legendStrips} <i className="lg free" /> {t.legendFree} <i className="lg busy" /> {t.legendBusy}</p>}
           {filtering && (
             <div className="filter-chips">
               {f.arrivee && <span>{i.date(f.arrivee)}{f.depart ? ` → ${i.date(f.depart)}` : ""}</span>}
@@ -129,7 +127,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
             <Link className="btn btn-ghost" href="/#appartements">{t.seeAll}</Link>
           </div>
         ) : (
-          <ApartmentBrowser items={items} today={today} query={carry} prefs={i.prefs} initial={sp.vue} />
+          <ApartmentBrowser items={items} today={today} query={carry} prefs={i.prefs} initial={{ vue: sp.vue, type: sp.type, lieu: sp.lieu, duree: sp.vue === "au-mois" ? "mois" : sp.duree }} />
         )}
 
         {places.length > 0 && (
