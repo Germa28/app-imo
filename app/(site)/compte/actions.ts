@@ -10,6 +10,7 @@ import { clientIp } from "@/lib/request";
 import { pool } from "@/lib/db";
 import { onWelcome, onBookingCancelled } from "@/lib/notify/events";
 import { kickOutbox } from "@/lib/notify/kick";
+import { findBySetupToken, newSetupLink } from "@/lib/client-setup";
 
 type State = { error?: string; ok?: string; email?: string } | undefined;
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -66,11 +67,17 @@ export async function clientLoginAction(_p: State, fd: FormData): Promise<State>
     SELECT count(*) FILTER (WHERE email = $1) AS by_email, count(*) FILTER (WHERE ip = $2 AND email LIKE 'client:%') AS by_ip
     FROM login_attempts WHERE NOT success AND created_at > now() - interval '15 minutes'`, [key, ip ?? "?"]);
   if (by_email >= 5 || (ip && by_ip >= 20)) return { error: "Trop de tentatives. Réessayez dans 15 minutes.", email };
-  const c = await one(`SELECT id, password_hash, session_version FROM clients
-                       WHERE lower(email) = $1 AND password_hash IS NOT NULL AND active`, [email]);
+  // identifiant : e-mail, ou numéro de téléphone (8 derniers chiffres)
+  const digits = email.replace(/\D/g, "");
+  const c = email.includes("@")
+    ? await one(`SELECT id, password_hash, session_version FROM clients WHERE lower(email) = $1 AND password_hash IS NOT NULL AND active`, [email])
+    : digits.length >= 8
+      ? await one(`SELECT id, password_hash, session_version FROM clients WHERE right(regexp_replace(phone, '\\D', '', 'g'), 8) = $1
+                   AND password_hash IS NOT NULL AND active ORDER BY last_login_at DESC NULLS LAST, id DESC LIMIT 1`, [digits.slice(-8)])
+      : null;
   const ok = await bcrypt.compare(String(fd.get("password") ?? ""), c?.password_hash ?? DUMMY_HASH);
   await query(`INSERT INTO login_attempts (email, ip, success) VALUES ($1,$2,$3)`, [key, ip, !!(c && ok)]);
-  if (!c || !ok) return { error: "E-mail ou mot de passe incorrect.", email };
+  if (!c || !ok) return { error: "Identifiant ou mot de passe incorrect.", email };
   await query(`UPDATE clients SET last_login_at = now() WHERE id = $1`, [c.id]);
   await setClientCookie(c.id, c.session_version);
   redirect(safeNext(str(fd, "next")));
@@ -142,4 +149,48 @@ export async function notifPrefsAction(_p: State, fd: FormData): Promise<State> 
   const me = await requireClient();
   await query(`UPDATE clients SET notify_email = $2, notify_whatsapp = $3 WHERE id = $1`, [me.id, fd.get("email") === "on", fd.get("whatsapp") === "on"]);
   return { ok: "Préférences enregistrées. Les notifications restent toujours visibles dans la cloche." };
+}
+
+// ---------- Espace ouvert automatiquement après paiement ----------
+
+/** Le client choisit son mot de passe avec le lien reçu (e-mail, WhatsApp ou page de réservation). */
+export async function activateAction(_p: State, fd: FormData): Promise<State> {
+  const token = str(fd, "token");
+  const c = await findBySetupToken(pool, token);
+  if (!c) return { error: "Ce lien n'est plus valable. Demandez-en un nouveau depuis votre page de réservation." };
+  const password = String(fd.get("password") ?? "");
+  const pb = passwordProblem(password);
+  if (pb) return { error: pb };
+  let email = c.email as string | null;
+  const typed = str(fd, "email").toLowerCase().slice(0, 200);
+  if (typed) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typed)) return { error: "Adresse e-mail invalide." };
+    const taken = await one(`SELECT 1 FROM clients WHERE lower(email) = $1 AND password_hash IS NOT NULL AND id <> $2`, [typed, c.id]);
+    if (taken) return { error: "Cet e-mail est déjà utilisé par un autre compte. Connectez-vous avec celui-ci." };
+    email = typed;
+  }
+  const r = await one(`UPDATE clients SET password_hash = $2, email = $3, setup_token_hash = NULL, setup_expires_at = NULL,
+      account_created_at = COALESCE(account_created_at, now()), session_version = session_version + 1
+    WHERE id = $1 AND password_hash IS NULL RETURNING session_version`, [c.id, await bcrypt.hash(password, 12), email]);
+  if (!r) return { error: "Ce lien n'est plus valable." };
+  await onWelcome(pool, c.id);
+  kickOutbox();
+  await setClientCookie(c.id, r.session_version);
+  redirect("/compte?bienvenue=1");
+}
+
+/** Depuis la page de réservation : le téléphone de la réservation prouve que c'est bien la cliente. */
+export async function activateFromBookingAction(_p: State, fd: FormData): Promise<State> {
+  const ip = (await clientIp()) ?? "?";
+  const [{ n }] = await query(`SELECT count(*)::int AS n FROM login_attempts WHERE email = 'activer' AND ip = $1 AND NOT success AND created_at > now() - interval '15 minutes'`, [ip]);
+  if (n >= 8) return { error: "Trop d'essais. Réessayez dans 15 minutes." };
+  const b = await one(`SELECT b.status, c.id AS cid, c.phone, c.password_hash FROM bookings b JOIN clients c ON c.id = b.client_id WHERE b.reference = $1`,
+    [str(fd, "reference").toUpperCase()]);
+  const ok = !!b && samePhone(b.phone ?? "", str(fd, "phone")) && ["CONFIRMEE", "TERMINEE"].includes(b.status);
+  await query(`INSERT INTO login_attempts (email, ip, success) VALUES ('activer', $1, $2)`, [ip, ok]);
+  if (!ok) return { error: "Ce numéro ne correspond pas à celui de la réservation." };
+  if (b.password_hash) redirect("/compte/connexion");
+  const token = await newSetupLink(pool, b.cid);
+  if (!token) redirect("/compte/connexion");
+  redirect(`/compte/activer/${token}`);
 }

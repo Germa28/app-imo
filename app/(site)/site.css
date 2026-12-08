@@ -367,3 +367,8 @@
 .lang-switch a.eur { border-left: 0; }
 .review-item .reply { border-left: 0; border-radius: 12px; }
 .reviews-bars i { height: 6px; }
+
+.lang-switch button { border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 700; padding: 4px 8px; border-radius: 999px; color: var(--ink-3); cursor: pointer; }
+.lang-switch button.on { background: var(--brand); color: #fff; }
+.lang-switch button.eur.on { background: var(--sand); color: #1b1640; }
+@media (max-width: 640px) { .lang-switch button:not(.eur).on { display: none; } .lang-switch button { padding: 4px 6px; } }

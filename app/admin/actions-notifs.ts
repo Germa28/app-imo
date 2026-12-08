@@ -1,4 +1,5 @@
 "use server";
+import { FONT_PAIRS, DEFAULT_FONT } from "@/lib/theme";
 import { revalidatePath } from "next/cache";
 import { one, query } from "@/lib/db";
 import { requirePerm, log } from "@/lib/auth";
@@ -53,7 +54,8 @@ export async function saveBrandAction(_p: State, fd: FormData): Promise<State> {
   const u = await requirePerm("settings.manage");
   const brand = str(fd, "brand_color"), accent = str(fd, "accent_color");
   if (!/^#[0-9a-fA-F]{6}$/.test(brand) || !/^#[0-9a-fA-F]{6}$/.test(accent)) return { error: "Couleurs invalides (format #RRGGBB)." };
-  await query(`UPDATE company_settings SET brand_color = $1, accent_color = $2 WHERE id = 1`, [brand, accent]);
+  const font = FONT_PAIRS[str(fd, "font_pair")] ? str(fd, "font_pair") : DEFAULT_FONT;
+  await query(`UPDATE company_settings SET brand_color = $1, accent_color = $2, font_pair = $3 WHERE id = 1`, [brand, accent, font]);
   await log(u.id, "charte modifiée", "settings", 1, `${brand} / ${accent}`);
   revalidatePath("/", "layout");
   return { ok: "Charte appliquée à tout le site. Rechargez la page pour la voir partout." };

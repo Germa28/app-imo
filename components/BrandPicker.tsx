@@ -2,9 +2,10 @@
 import { useState } from "react";
 import ActionForm, { Submit } from "./ActionForm";
 import { saveBrandAction } from "@/app/admin/actions-notifs";
-import { PRESETS, palette, contrast } from "@/lib/theme";
+import { PRESETS, palette, contrast, FONT_PAIRS } from "@/lib/theme";
 
-export default function BrandPicker({ brand, accent }: { brand: string; accent: string }) {
+export default function BrandPicker({ brand, accent, font }: { brand: string; accent: string; font: string }) {
+  const [f, setF] = useState(font);
   const [b, setB] = useState(brand);
   const [a, setA] = useState(accent);
   const p = palette(b, a);
@@ -27,6 +28,17 @@ export default function BrandPicker({ brand, accent }: { brand: string; accent: 
         <label className="field">Couleur d'accent
           <span className="color-in"><input type="color" value={a} onChange={(e) => setA(e.target.value)} aria-label="Couleur d'accent" /><input type="text" name="accent_color" value={a} onChange={(e) => setA(e.target.value)} pattern="#[0-9a-fA-F]{6}" /></span>
         </label>
+      </div>
+      <div className="field" style={{ marginTop: 6 }}>Police
+        <input type="hidden" name="font_pair" value={f} />
+        <div className="font-grid">
+          {Object.entries(FONT_PAIRS).map(([k, v]) => (
+            <button key={k} type="button" className={`font-opt ${f === k ? "on" : ""}`} onClick={() => setF(k)}>
+              <span style={{ fontFamily: v.display }}>Résidences</span>
+              <small style={{ fontFamily: v.body }}>{v.note}</small>
+            </button>
+          ))}
+        </div>
       </div>
       {adjusted && <div className="alert alert-warn">Cette couleur est trop claire pour du texte blanc : elle sera légèrement assombrie ({p.brand}) pour rester lisible.</div>}
 

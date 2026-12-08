@@ -5,14 +5,14 @@ export type Settings = {
   name: string; tagline: string | null; phone: string | null; whatsapp: string | null; email: string | null;
   address: string | null; currency: string; hold_hours: number; payment_note: string | null; allocation_key: string;
   brand_color: string; accent_color: string;
-  require_2fa_staff: boolean; housekeeping_checklist: string; tagline_en: string | null;
+  require_2fa_staff: boolean; housekeeping_checklist: string; tagline_en: string | null; font_pair: string;
   weekend_pct: number; week_discount_pct: number; month_discount_pct: number;
 };
 
 export async function getSettings(): Promise<Settings> {
   const s = await one<Settings>("SELECT * FROM company_settings WHERE id = 1");
-  return s ?? { name: "Mon entreprise", tagline: null, phone: null, whatsapp: null, email: null, address: null, currency: "FCFA", hold_hours: 24, payment_note: null, allocation_key: "AUCUNE", brand_color: "#3B3FB5", accent_color: "#EE7B45",
-    require_2fa_staff: false, housekeeping_checklist: "", tagline_en: null, weekend_pct: 0, week_discount_pct: 0, month_discount_pct: 0 };
+  return s ?? { name: "Mon entreprise", tagline: null, phone: null, whatsapp: null, email: null, address: null, currency: "FCFA", hold_hours: 24, payment_note: null, allocation_key: "AUCUNE", brand_color: "#262A7A", accent_color: "#E2A33B",
+    require_2fa_staff: false, housekeeping_checklist: "", tagline_en: null, font_pair: "couture", weekend_pct: 0, week_discount_pct: 0, month_discount_pct: 0 };
 }
 
 export type ApartmentCard = {
@@ -20,7 +20,7 @@ export type ApartmentCard = {
   surface: number | null; bedrooms: number; capacity: number;
   nightly_price: number | null; monthly_price: number | null; allow_short: boolean; allow_monthly: boolean;
   bathrooms: number; property_name: string; neighborhood: string | null; city: string; cover: string | null;
-  rating?: number | null; reviews?: number;
+  rating?: number | null; reviews?: number; gallery?: string[];
 };
 
 export async function getPublishedApartments(): Promise<ApartmentCard[]> {
@@ -30,7 +30,9 @@ export async function getPublishedApartments(): Promise<ApartmentCard[]> {
            p.name AS property_name, p.neighborhood, p.city,
            (SELECT url FROM apartment_photos ph WHERE ph.apartment_id = a.id ORDER BY sort_order, id LIMIT 1) AS cover,
            (SELECT round(avg(rating)::numeric, 1)::float FROM reviews r WHERE r.apartment_id = a.id AND NOT r.hidden) AS rating,
-           (SELECT count(*)::int FROM reviews r WHERE r.apartment_id = a.id AND NOT r.hidden) AS reviews
+           (SELECT count(*)::int FROM reviews r WHERE r.apartment_id = a.id AND NOT r.hidden) AS reviews,
+           (SELECT COALESCE(array_agg(x.url ORDER BY x.sort_order, x.id), '{}') FROM (SELECT url, sort_order, id FROM apartment_photos ph
+              WHERE ph.apartment_id = a.id ORDER BY sort_order, id LIMIT 5) x) AS gallery
     FROM apartments a JOIN buildings b ON b.id = a.building_id JOIN properties p ON p.id = b.property_id
     WHERE a.published AND NOT a.archived AND a.status = 'DISPONIBLE'
     ORDER BY p.name, a.code`);
@@ -49,7 +51,9 @@ export async function searchApartments(f: Search): Promise<ApartmentCard[]> {
            p.name AS property_name, p.neighborhood, p.city,
            (SELECT url FROM apartment_photos ph WHERE ph.apartment_id = a.id ORDER BY sort_order, id LIMIT 1) AS cover,
            (SELECT round(avg(rating)::numeric, 1)::float FROM reviews r WHERE r.apartment_id = a.id AND NOT r.hidden) AS rating,
-           (SELECT count(*)::int FROM reviews r WHERE r.apartment_id = a.id AND NOT r.hidden) AS reviews
+           (SELECT count(*)::int FROM reviews r WHERE r.apartment_id = a.id AND NOT r.hidden) AS reviews,
+           (SELECT COALESCE(array_agg(x.url ORDER BY x.sort_order, x.id), '{}') FROM (SELECT url, sort_order, id FROM apartment_photos ph
+              WHERE ph.apartment_id = a.id ORDER BY sort_order, id LIMIT 5) x) AS gallery
     FROM apartments a JOIN buildings b ON b.id = a.building_id JOIN properties p ON p.id = b.property_id
     WHERE a.published AND NOT a.archived AND a.status = 'DISPONIBLE'
       AND ($1::text IS NULL OR p.neighborhood = $1)

@@ -1,10 +1,11 @@
 // Charte : à partir de deux couleurs (principale + accent), on calcule toutes les nuances utilisées par le site.
 // Quand l'entreprise aura ses couleurs officielles, il suffira de les saisir dans Paramètres → Identité visuelle.
 
-export const DEFAULT_BRAND = "#3B3FB5";  // indigo
-export const DEFAULT_ACCENT = "#EE7B45"; // terracotta
+export const DEFAULT_BRAND = "#262A7A";  // indigo profond
+export const DEFAULT_ACCENT = "#E2A33B"; // or saffran
 
 export const PRESETS: { name: string; brand: string; accent: string }[] = [
+  { name: "Indigo & or", brand: "#262A7A", accent: "#E2A33B" },
   { name: "Indigo & terracotta", brand: "#3B3FB5", accent: "#EE7B45" },
   { name: "Bleu nuit & or", brand: "#1E3A5F", accent: "#D9A441" },
   { name: "Bordeaux & sable", brand: "#7A2E3B", accent: "#D4A373" },
@@ -50,7 +51,18 @@ export function palette(brandIn?: string | null, accentIn?: string | null) {
   };
 }
 
-export function themeCss(brand?: string | null, accent?: string | null): string {
+/** Duos de polices proposés dans Paramètres → Identité visuelle (servies par le site, sans appel à Google). */
+export const FONT_PAIRS: Record<string, { name: string; display: string; body: string; note: string }> = {
+  couture: { name: "Haute couture", display: "'Bodoni Moda Variable'", body: "'Manrope Variable'", note: "Bodoni Moda + Manrope : luxe, mode" },
+  elegance: { name: "Élégance", display: "'Cormorant Garamond Variable'", body: "'Jost Variable'", note: "Cormorant Garamond + Jost : raffiné, hôtelier" },
+  moderne: { name: "Classique moderne", display: "'DM Serif Display'", body: "'DM Sans Variable'", note: "DM Serif Display + DM Sans : chaleureux, lisible" },
+  audace: { name: "Contemporain", display: "'Syne Variable'", body: "'Inter Variable'", note: "Syne + Inter : graphique, jeune" },
+};
+export const DEFAULT_FONT = "couture";
+
+export function themeCss(brand?: string | null, accent?: string | null, font?: string | null): string {
   const p = palette(brand, accent);
-  return `:root{--brand:${p.brand};--brand-2:${p.brand2};--brand-deep:${p.brandDeep};--brand-soft:${p.brandSoft};--brand-tint:${p.brandTint};--brand-ring:${p.brandRing};--brand-muted:${p.brandMuted};--sand:${p.accent};--sand-soft:${p.accentSoft};--accent-ink:${p.accentInk};--side-ink:${p.sideInk};}`;
+  const f = FONT_PAIRS[font ?? ""] ?? FONT_PAIRS[DEFAULT_FONT];
+  const fonts = `--serif:${f.display}, Georgia, serif;--sans:${f.body}, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;`;
+  return `:root{${fonts}--brand:${p.brand};--brand-2:${p.brand2};--brand-deep:${p.brandDeep};--brand-soft:${p.brandSoft};--brand-tint:${p.brandTint};--brand-ring:${p.brandRing};--brand-muted:${p.brandMuted};--sand:${p.accent};--sand-soft:${p.accentSoft};--accent-ink:${p.accentInk};--side-ink:${p.sideInk};}`;
 }

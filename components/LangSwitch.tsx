@@ -1,20 +1,20 @@
 "use client";
-import { usePathname, useSearchParams } from "next/navigation";
 import { Globe } from "lucide-react";
 import { useI18n } from "./Prefs";
 
-/** Sélecteur FR / EN et affichage des euros, dans l'en-tête du site. */
+/** Sélecteur FR / EN et affichage des euros : enregistré dans le navigateur, la page se recharge aussitôt. */
 export default function LangSwitch() {
   const { lang, eur, t } = useI18n();
-  const path = usePathname();
-  const qs = useSearchParams().toString();
-  const back = encodeURIComponent(path + (qs ? `?${qs}` : ""));
+  function set(l: "fr" | "en", e: boolean) {
+    document.cookie = `prefs=${l}.${e ? 1 : 0}; path=/; max-age=31536000; samesite=lax`;
+    window.location.reload();
+  }
   return (
     <div className="lang-switch">
       <Globe className="ico-sm" aria-hidden />
-      <a href={`/prefs?lang=fr&retour=${back}`} className={lang === "fr" ? "on" : ""} hrefLang="fr" aria-label="Français">FR</a>
-      <a href={`/prefs?lang=en&retour=${back}`} className={lang === "en" ? "on" : ""} hrefLang="en" aria-label="English">EN</a>
-      <a href={`/prefs?eur=${eur ? 0 : 1}&retour=${back}`} className={`eur ${eur ? "on" : ""}`} title={eur ? t.hideEur : t.showEur} aria-pressed={eur}>€</a>
+      <button type="button" onClick={() => set("fr", eur)} className={lang === "fr" ? "on" : ""} aria-pressed={lang === "fr"} lang="fr">FR</button>
+      <button type="button" onClick={() => set("en", eur)} className={lang === "en" ? "on" : ""} aria-pressed={lang === "en"} lang="en">EN</button>
+      <button type="button" onClick={() => set(lang, !eur)} className={`eur ${eur ? "on" : ""}`} title={eur ? t.hideEur : t.showEur} aria-pressed={eur}>€</button>
     </div>
   );
 }

@@ -4,9 +4,9 @@ import { DICT, fmtDate, type Lang } from "@/lib/i18n";
 
 const DOW: Record<Lang, string[]> = { fr: ["D", "L", "M", "M", "J", "V", "S"], en: ["S", "M", "T", "W", "T", "F", "S"] };
 
-export function availabilityLabel(busy: boolean[], today: string, lang: Lang = "fr"): { text: string; free: boolean } {
+export function availabilityLabel(busy: boolean[], today: string, lang: Lang = "fr", monthlyOnly = false): { text: string; free: boolean } {
   const t = DICT[lang];
-  if (!busy[0]) return { text: t.freeTonight, free: true };
+  if (!busy[0]) return { text: monthlyOnly ? t.availableNow : t.freeTonight, free: true };
   const i = busy.findIndex((b) => !b);
   return i < 0 ? { text: t.fullFor14, free: false } : { text: t.freeFrom(fmtDate(addDays(today, i), lang, { year: false })), free: false };
 }

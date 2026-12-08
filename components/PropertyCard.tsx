@@ -1,43 +1,44 @@
-// Carte de logement — structure du composant 21st « Property Preview Card » (shadcnspace/card-02).
+// Carte de logement : la photo d'abord, l'état bien visible, le prix en évidence.
 import Link from "next/link";
-import { ArrowRight, BedDouble, Bath, Maximize2, MapPin, Users, Star } from "lucide-react";
+import { BedDouble, Bath, Maximize2, MapPin, Users, Star } from "lucide-react";
 import type { ApartmentCard } from "@/lib/data";
 import AvailabilityStrip, { availabilityLabel } from "./AvailabilityStrip";
+import CardPhotos from "./CardPhotos";
 import { DICT, moneyL, type Prefs } from "@/lib/i18n";
 
 export default function PropertyCard({ a, query = "", busy, today, i18n }: { a: ApartmentCard; query?: string; busy?: boolean[]; today?: string; i18n?: { prefs: Prefs } }) {
   const p: Prefs = i18n?.prefs ?? { lang: "fr", eur: false };
   const t = DICT[p.lang];
   const fcfa = (n: number | null) => moneyL(n, p);
-  const status = busy && today ? availabilityLabel(busy, today, p.lang) : null;
+  const monthlyOnly = !(a.allow_short && a.nightly_price);
+  const status = busy && today ? availabilityLabel(busy, today, p.lang, monthlyOnly) : null;
+  const tone = !status ? "" : status.free ? "free" : busy!.every(Boolean) ? "busy" : "soon";
   const night = a.allow_short && a.nightly_price;
   const month = a.allow_monthly && a.monthly_price;
+  const photos = a.gallery?.length ? a.gallery : a.cover ? [a.cover] : [];
   return (
-    <Link href={`/appartements/${a.slug}${query}`} className="pcard">
-      <div className="pcard-media">
-        {a.cover && <img src={a.cover} alt={a.name} loading="lazy" />}
-        <span className="pcard-tag"><Users className="ico-sm" aria-hidden /> {a.capacity} {t.pers} · {a.type}</span>
-        {status && <span className={`pcard-avail ${status.free ? "free" : ""}`}><i />{status.text}</span>}
-        <span className="pcard-arrow" aria-hidden><ArrowRight className="ico" /></span>
+    <Link href={`/appartements/${a.slug}${query}`} className="pc">
+      <div className="pc-media">
+        <CardPhotos photos={photos} alt={a.name} />
+        {status && <span className={`st-pill ${tone}`}><i />{status.text}</span>}
+        {a.rating && a.reviews ? <span className="pc-rate"><Star aria-hidden />{a.rating.toFixed(1).replace(".", p.lang === "en" ? "." : ",")}</span> : null}
+        <span className="pc-price">
+          {night ? <><b>{fcfa(a.nightly_price)}</b><small>/ {t.night}</small></> : <><b>{fcfa(a.monthly_price)}</b><small>{t.perMonth}</small></>}
+        </span>
       </div>
-      <div className="pcard-body">
-        <div className="pcard-top">
-          <div style={{ minWidth: 0 }}>
-            <h3>{a.name}</h3>
-            <div className="pcard-where"><MapPin className="ico-sm" aria-hidden />{a.neighborhood ? `${a.neighborhood}, ` : ""}{a.city}
-              {a.rating && a.reviews ? <span className="rating-chip" style={{ marginLeft: 8 }}><Star aria-hidden />{a.rating.toFixed(1).replace(".", ",")} <span className="muted" style={{ fontWeight: 400 }}>({a.reviews})</span></span> : null}</div>
-          </div>
-          <div className="price-badge">
-            {night ? <>{fcfa(a.nightly_price)}<small>{t.perNight}</small></> : <>{fcfa(a.monthly_price)}<small>{t.perMonth}</small></>}
-          </div>
+      <div className="pc-body">
+        <div className="pc-head">
+          <h3>{a.name}</h3>
+          <span className="pc-where"><MapPin className="ico-sm" aria-hidden />{a.neighborhood ? `${a.neighborhood}, ` : ""}{a.city}</span>
         </div>
-        {night && month && <div className="tiny" style={{ marginTop: -8 }}>{t.alsoMonthly} {fcfa(a.monthly_price)}</div>}
+        <div className="pc-facts">
+          <span><Users className="ico-sm" aria-hidden />{a.capacity} {t.pers}</span>
+          <span><BedDouble className="ico-sm" aria-hidden />{a.bedrooms} {t.bedroomsN(a.bedrooms)}</span>
+          <span><Bath className="ico-sm" aria-hidden />{a.bathrooms}</span>
+          {a.surface ? <span><Maximize2 className="ico-sm" aria-hidden />{a.surface} m²</span> : null}
+        </div>
+        {night && month && <div className="pc-also">{t.alsoMonthly} {fcfa(a.monthly_price)}</div>}
         {busy && today && <AvailabilityStrip busy={busy} today={today} lang={p.lang} />}
-        <div className="pcard-stats">
-          <div><BedDouble className="ico" aria-hidden /><span><b>{a.bedrooms}</b> {t.bedroomsN(a.bedrooms)}</span></div>
-          <div><Bath className="ico" aria-hidden /><span><b>{a.bathrooms}</b> {t.bathN}</span></div>
-          <div><Maximize2 className="ico" aria-hidden /><span><b>{a.surface ?? "—"}</b>{a.surface ? " m²" : ""}</span></div>
-        </div>
       </div>
     </Link>
   );

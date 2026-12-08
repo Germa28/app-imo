@@ -4,6 +4,7 @@ import { notify, siteUrl } from "./index";
 import { fcfa, plural, STAY_LABEL } from "../format";
 import { formatDate } from "../dates";
 import { reviewToken } from "../reviews";
+import { ensureClientSpace } from "../client-setup";
 
 type Db = pg.Pool | pg.PoolClient;
 
@@ -85,8 +86,11 @@ export async function onProofSubmitted(db: Db, bookingId: number) {
 }
 
 export async function onBookingConfirmed(db: Db, bookingId: number, p: { amount: number; method: string; online?: boolean }) {
+  // espace client ouvert automatiquement (ou réservation rattachée au compte existant)
+  const setup = await ensureClientSpace(db, bookingId);
   const b = await bookingCtx(db, bookingId);
   if (!b) return;
+  const space = setup ? siteUrl(`/compte/activer/${setup}`) : siteUrl("/compte");
   await notify(db, { clientId: b.cid }, {
     kind: "confirmation", bookingId, link: `/reservation/${b.reference}`,
     title: `Séjour confirmé · ${b.apt}`,
@@ -97,10 +101,12 @@ export async function onBookingConfirmed(db: Db, bookingId: number, p: { amount:
       rows: [...recap(b), ["Montant reçu", fcfa(p.amount)], ["Moyen de paiement", p.method],
         ...(b.deposit > 0 && b.stay_type !== "COURT" ? [["Dont caution (remboursable)", fcfa(b.deposit)] as [string, string]] : []),
         ["Arrivée à partir de", b.checkin_time ?? "14:00"], ["Adresse", where(b) || b.property]],
-      cta: { label: "Voir ma réservation", url: siteUrl(`/reservation/${b.reference}`) },
-      outro: "La veille de votre arrivée, nous vous enverrons un rappel avec les informations pratiques.",
+      cta: setup ? { label: "Activer mon espace client", url: space } : { label: "Mon espace client", url: space },
+      outro: setup
+        ? "Votre espace client est prêt : choisissez votre mot de passe avec le bouton ci-dessus. Vous y trouverez vos reçus, et 2 jours avant l'arrivée votre guide (adresse exacte, accès, Wi-Fi)."
+        : "Cette réservation est dans votre espace client. 2 jours avant l'arrivée, votre guide (adresse exacte, accès, Wi-Fi) y sera disponible.",
     },
-    whatsapp: `✅ ${first(b.full_name)}, votre séjour ${b.reference} est confirmé : ${b.apt}, ${stay(b)}. Paiement reçu : ${fcfa(p.amount)}. Arrivée à partir de ${b.checkin_time ?? "14:00"}. À bientôt !`,
+    whatsapp: `✅ ${first(b.full_name)}, votre séjour ${b.reference} est confirmé : ${b.apt}, ${stay(b)}. Paiement reçu : ${fcfa(p.amount)}. Arrivée à partir de ${b.checkin_time ?? "14:00"}. ${setup ? `Votre espace client est prêt, choisissez votre mot de passe ici : ${space}` : `Votre espace : ${space}`}`,
   });
   if (p.online) {
     await notify(db, { staffWithPerm: "bookings.view" }, {
@@ -202,6 +208,20 @@ export async function onThankYou(db: Db, bookingId: number) {
     email: { heading: "Merci pour votre séjour", intro: `Bonjour ${first(b.full_name)},\nmerci d'avoir séjourné à ${b.apt}. Pouvez-vous nous dire en une minute comment cela s'est passé ? Votre avis sera publié sur notre site, avec votre prénom seulement.`,
       cta: { label: "Donner mon avis", url: siteUrl(`/avis/${token}`) } },
     whatsapp: `🙏 Merci ${first(b.full_name)} pour votre séjour à ${b.apt} ! Votre avis en 1 minute : ${siteUrl(`/avis/${token}`)}`,
+  });
+}
+
+/** 2 jours avant l'arrivée : le guide (accès, Wi-Fi) est disponible dans l'espace client. */
+export async function onGuideReady(db: Db, bookingId: number) {
+  const b = await bookingCtx(db, bookingId);
+  if (!b) return;
+  await notify(db, { clientId: b.cid }, {
+    kind: "rappel", bookingId, link: `/compte#guide-${b.id}`, dedupe: `guide:${b.id}`,
+    title: `Votre guide d'arrivée · ${b.apt}`,
+    body: "Adresse exacte, accès, clés et Wi-Fi : tout est dans votre espace.",
+    email: { heading: "Votre guide d'arrivée est prêt", intro: `Bonjour ${first(b.full_name)},\nvotre arrivée approche. L'adresse exacte, les consignes d'accès et le Wi-Fi sont dans votre espace client.`,
+      cta: { label: "Voir mon guide", url: siteUrl(`/compte#guide-${b.id}`) } },
+    whatsapp: null,
   });
 }
 

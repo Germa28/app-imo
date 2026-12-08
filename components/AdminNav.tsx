@@ -7,23 +7,31 @@ import {
 
 const ICONS: Record<string, LucideIcon> = {
   "/admin": LayoutDashboard, "/admin/planning": CalendarRange, "/admin/reservations": ClipboardList, "/admin/clients": Users,
-  "/admin/appartements": Building, "/admin/residences": Landmark, "/admin/maintenance": Wrench, "/admin/menage": Sparkles, "/admin/tarifs": Tags, "/admin/avis": Star, "/admin/finances": Wallet,
+  "/admin/appartements": Building, "/admin/residences": Landmark, "/admin/maintenance": Wrench, "/admin/finances": Wallet,
   "/admin/employes": UserCog, "/admin/journal": ScrollText, "/admin/parametres": Settings,
+  "/admin/menage": Sparkles, "/admin/tarifs": Tags, "/admin/avis": Star,
 };
 
-export default function AdminNav({ links }: { links: { href: string; label: string }[] }) {
+export type NavGroup = { title: string; links: { href: string; label: string }[] };
+
+export default function AdminNav({ groups }: { groups: NavGroup[] }) {
   const path = usePathname();
   return (
-    <nav>
-      {links.map((l) => {
-        const on = l.href === "/admin" ? path === "/admin" : path.startsWith(l.href);
-        const I = ICONS[l.href];
-        return (
-          <Link key={l.href} href={l.href} className={on ? "on" : ""} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            {I && <I width={17} height={17} strokeWidth={1.8} aria-hidden />}{l.label}
-          </Link>
-        );
-      })}
+    <nav className="side-nav">
+      {groups.filter((g) => g.links.length).map((g) => (
+        <div key={g.title} className="side-group">
+          <div className="side-title">{g.title}</div>
+          {g.links.map((l) => {
+            const on = l.href === "/admin" ? path === "/admin" : path.startsWith(l.href);
+            const I = ICONS[l.href];
+            return (
+              <Link key={l.href} href={l.href} className={on ? "on" : ""} title={l.label} aria-current={on ? "page" : undefined}>
+                {I && <I width={17} height={17} strokeWidth={1.8} aria-hidden />}<span className="lbl">{l.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      ))}
     </nav>
   );
 }

@@ -1,0 +1,113 @@
+/* =========================================================================
+   Administration « boutique-hôtel » : barre latérale repliable qui défile seule,
+   textes plus fins, cartes en relief. Remplace l'ancienne mise en page de globals.css.
+   ========================================================================= */
+
+.admin { --side-w: 232px; display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); min-height: 100vh; transition: grid-template-columns .25s ease; font-size: 14px; }
+.admin.is-collapsed { --side-w: 72px; }
+
+/* ---------- Barre latérale ---------- */
+.admin .admin-side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 6px; padding: 14px 10px 12px; overflow: hidden;
+  background: radial-gradient(140% 60% at 0% 0%, color-mix(in srgb, var(--brand) 55%, transparent), transparent 60%), var(--brand-deep);
+  color: var(--side-ink); flex-wrap: nowrap; }
+.admin .side-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 4px 10px 6px; min-height: 40px; }
+.admin .admin-side .logo { color: #fff; margin: 0; font-size: 16px; gap: 10px; min-width: 0; white-space: nowrap; }
+.admin .admin-side .logo .lbl { overflow: hidden; text-overflow: ellipsis; }
+.admin .admin-side .logo-mark { flex: none; width: 34px; height: 34px; background: var(--sand); color: #1b1640; font-size: 15px; }
+
+.admin .side-nav { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; margin: 0 -4px; padding: 0 4px; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .25) transparent; display: block; }
+.admin .side-nav::-webkit-scrollbar { width: 6px; }
+.admin .side-nav::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .2); border-radius: 9px; }
+.admin .side-group + .side-group { margin-top: 14px; }
+.admin .side-title { font-size: 11.5px; font-weight: 600; color: rgba(255, 255, 255, .45); padding: 0 12px 6px; white-space: nowrap; }
+.admin .side-nav a { display: flex; align-items: center; gap: 11px; padding: 8px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 500; color: var(--side-ink); margin-bottom: 1px; white-space: nowrap; position: relative; }
+.admin .side-nav a svg { flex: none; opacity: .85; }
+.admin .side-nav a:hover { background: rgba(255, 255, 255, .07); color: #fff; }
+.admin .side-nav a.on { background: rgba(255, 255, 255, .13); color: #fff; font-weight: 650; }
+.admin .side-nav a.on::before { content: ""; position: absolute; left: -10px; top: 8px; bottom: 8px; width: 3px; border-radius: 9px; background: var(--sand); }
+.admin .side-nav a.on svg { opacity: 1; color: var(--sand); }
+
+.admin .who { margin-top: 0; padding: 8px; border-top: 0; border-radius: 14px; background: rgba(255, 255, 255, .06); font-size: 12.5px; display: grid; gap: 6px; }
+.admin .who-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.admin .who-av { flex: none; width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 255, 255, .16); color: #fff; display: grid; place-items: center; font-weight: 700; }
+.admin .who-id .lbl { display: grid; min-width: 0; line-height: 1.25; }
+.admin .who-id b { color: #fff; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin .who-id small { color: rgba(255, 255, 255, .55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.admin .who-links { display: grid; gap: 1px; }
+.admin .who-links a, .admin .who-links button { display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: 8px; color: var(--side-ink) !important; font: inherit; font-size: 12.5px; background: none; border: 0; cursor: pointer; width: 100%; white-space: nowrap; margin: 0 !important; }
+.admin .who-links a:hover, .admin .who-links button:hover { background: rgba(255, 255, 255, .08); color: #fff !important; }
+.admin .who-links button { color: #f3c98b !important; }
+
+.side-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; background: rgba(255, 255, 255, .06); color: var(--side-ink); border-radius: 10px; height: 34px; min-width: 34px; padding: 0 10px; cursor: pointer; font: inherit; font-size: 12.5px; }
+.side-btn:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.side-fold { width: 100%; justify-content: flex-start; padding: 0 12px; }
+.side-close, .admin-mbar, .admin-scrim { display: none; }
+
+/* repliée : icônes seules */
+.admin.is-collapsed .lbl, .admin.is-collapsed .side-title { display: none; }
+.admin.is-collapsed .side-top { flex-direction: column; margin: 0 0 10px; }
+.admin.is-collapsed .side-nav a, .admin.is-collapsed .who-links a, .admin.is-collapsed .who-links button, .admin.is-collapsed .side-fold { justify-content: center; padding-left: 0; padding-right: 0; }
+.admin.is-collapsed .side-group + .side-group { margin-top: 8px; padding-top: 8px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); }
+.admin.is-collapsed .who { padding: 6px 4px; }
+.admin.is-collapsed .who-id { justify-content: center; }
+
+/* ---------- Zone principale ---------- */
+.admin .admin-main { padding: 26px 32px 60px; min-width: 0; }
+.admin .admin-main h1 { font-size: 26px; font-weight: 500; letter-spacing: -.01em; }
+.admin .admin-main h3 { font-size: 15px; }
+.admin .admin-top { margin-bottom: 18px; }
+.admin .card { border: 0; box-shadow: 0 1px 2px rgba(20, 24, 70, .04), 0 12px 32px -20px rgba(20, 24, 70, .3); border-radius: 18px; }
+.admin .pad { padding: 20px; }
+.admin table.t { font-size: 13.5px; }
+.admin table.t th { font-size: 11.5px; letter-spacing: .02em; text-transform: none; }
+.admin .small { font-size: 13px; }
+
+/* indicateurs du tableau de bord : en couleur et en relief */
+.admin .kpis { gap: 14px; }
+.admin .kpi { position: relative; overflow: hidden; padding: 18px 18px 16px; }
+.admin .kpi::after { content: ""; position: absolute; right: -30px; top: -30px; width: 110px; height: 110px; border-radius: 50%; background: var(--brand-soft); opacity: .7; }
+.admin .kpi:nth-child(2)::after { background: var(--free-soft); }
+.admin .kpi:nth-child(3)::after { background: var(--sand-soft); }
+.admin .kpi:nth-child(4)::after { background: var(--busy-soft); }
+.admin .kpi > * { position: relative; z-index: 1; }
+.admin .kpi span { font-size: 12.5px; }
+.admin .kpi b { font-size: 26px; font-weight: 500; }
+.admin .kpi:first-child { background: linear-gradient(150deg, var(--brand), var(--brand-deep)); color: #fff; }
+.admin .kpi:first-child::after { background: rgba(255, 255, 255, .08); }
+.admin .kpi:first-child span, .admin .kpi:first-child small { color: rgba(255, 255, 255, .7); }
+
+/* ---------- Téléphone : la barre devient un tiroir ---------- */
+@media (max-width: 860px) {
+  .admin, .admin.is-collapsed { grid-template-columns: minmax(0, 1fr); --side-w: 280px; }
+  .admin .admin-mbar { display: flex; position: sticky; top: 0; z-index: 40; padding: 10px 14px; background: var(--brand-deep); }
+  .admin .admin-mbar .side-btn { background: rgba(255, 255, 255, .1); color: #fff; }
+  .admin .admin-side { position: fixed; left: 0; top: 0; bottom: 0; width: 280px; z-index: 60; transform: translateX(-100%); transition: transform .25s ease; height: 100dvh; flex-direction: column; }
+  .admin.is-open .admin-side { transform: none; box-shadow: 20px 0 60px rgba(0, 0, 0, .35); }
+  .admin .admin-scrim { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(10, 12, 40, .45); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .admin.is-open .admin-scrim { opacity: 1; pointer-events: auto; }
+  .admin .side-close { display: inline-flex; position: absolute; right: 10px; top: 14px; z-index: 2; }
+  .admin .side-fold { display: none; }
+  .admin.is-collapsed .lbl, .admin.is-collapsed .side-title { display: initial; }
+  .admin.is-collapsed .side-title { display: block; }
+  .admin .side-nav { display: block; width: auto; overflow-y: auto; }
+  .admin .side-nav a { white-space: nowrap; }
+  .admin .who { display: grid; }
+  .admin .who-id { display: flex; }
+  .admin .admin-main { padding: 18px 14px 50px; }
+}
+@media (prefers-reduced-motion: reduce) { .admin, .admin .admin-side, .admin .admin-scrim { transition: none; } }
+/* neutralise l'ancienne mise en page mobile de globals.css */
+.admin .who > .who-links, .admin .who > .who-id { display: grid !important; }
+.admin .who > .who-id { display: flex !important; }
+.admin.is-collapsed .who > .who-links { display: grid !important; }
+.admin .admin-side .who, .admin .admin-side .side-nav { order: 0; }
+@media (max-width: 860px) {
+  .admin .admin-side { flex-direction: column !important; align-items: stretch !important; flex-wrap: nowrap !important; justify-content: flex-start; padding: 16px 12px 12px !important; gap: 6px; }
+  .admin .admin-side .side-top { margin: 0 44px 10px 6px; }
+  .admin .admin-side .logo { margin: 0 !important; flex: 1; }
+  .admin .admin-side .side-nav { order: 0 !important; width: 100% !important; flex: 1 !important; padding: 0 4px !important; }
+  .admin .admin-side .side-nav a { padding: 10px 12px; font-size: 14.5px; }
+  .admin .admin-side .who { order: 0 !important; margin: 0 !important; width: 100%; display: grid !important; font-size: 13px; }
+}
+.admin .admin-side .side-top, .admin .admin-side .who, .admin .admin-side .side-fold { flex: none !important; }
+.admin .admin-side .who { justify-content: stretch !important; }

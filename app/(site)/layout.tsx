@@ -8,6 +8,7 @@ import { PrefsProvider } from "@/components/Prefs";
 import { getI18n } from "@/lib/prefs";
 import { Suspense } from "react";
 import "./site.css";
+import "./chic.css";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           <nav className="site-nav" aria-label="Navigation principale">
             <Link href="/#appartements" className="nav-link hide-sm">{t.navApartments}</Link>
             <Link href="/#comment" className="nav-link hide-md">{t.navHow}</Link>
-            <Suspense fallback={null}><LangSwitch /></Suspense>
+            <LangSwitch />
             {!me && <Link href="/suivi" className="nav-link"><Search className="ico-sm" aria-hidden style={{ verticalAlign: -3, marginRight: 6 }} /><span className="hide-sm">{t.navTrack}</span></Link>}
             {me && <NotificationBell scope="client" allHref="/compte/notifications" />}
             {me ? (

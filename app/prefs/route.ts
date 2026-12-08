@@ -9,7 +9,8 @@ export async function GET(req: Request) {
   const eur = u.searchParams.has("eur") ? u.searchParams.get("eur") === "1" : cur.eur;
   const back = u.searchParams.get("retour") ?? "/";
   const safe = back.startsWith("/") && !back.startsWith("//") && !back.startsWith("/\\") ? back : "/";
-  const res = NextResponse.redirect(new URL(safe, process.env.SITE_URL || u.origin), 303);
+  // redirection relative : fonctionne quel que soit le domaine (SITE_URL n'est pas utilisé ici)
+  const res = new NextResponse(null, { status: 303, headers: { Location: safe } });
   res.cookies.set(PREFS_COOKIE, `${lang}.${eur ? 1 : 0}`, { path: "/", maxAge: 365 * 86400, sameSite: "lax", httpOnly: false });
   return res;
 }

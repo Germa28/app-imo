@@ -13,6 +13,7 @@ import { payOnlineAction } from "../../actions";
 import { attachFromPaymentAction } from "../../compte/actions";
 import { currentClient } from "@/lib/client-auth";
 import DocumentLinks from "@/components/DocumentLinks";
+import { ActivateFromBooking } from "@/components/ActivateForm";
 import PlacesMap from "@/components/PlacesMap";
 import { KeyRound, Wifi, MapPin, Navigation, Star } from "lucide-react";
 import { reviewToken } from "@/lib/reviews";
@@ -197,6 +198,11 @@ export default async function ReservationPage({ params, searchParams }: Props) {
         ) : me ? (
           <><span className="small">{t.addToAccountText}</span>
             <form action={attachFromPaymentAction}><input type="hidden" name="reference" value={b.reference} /><button className="btn btn-ghost btn-sm">{t.addToAccount}</button></form></>
+        ) : status === "CONFIRMEE" || status === "TERMINEE" ? (
+          <div className="space-ready">
+            <div><b>{t.spaceReadyTitle}</b><p className="small muted" style={{ margin: "4px 0 0" }}>{t.spaceReadyText}</p></div>
+            <ActivateFromBooking reference={b.reference} label={t.activateSpace} phoneLabel={t.phoneUsedShort} />
+          </div>
         ) : (
           <><span className="small">{t.createAccountText}</span>
             <Link className="btn btn-ghost btn-sm" href={`/compte/inscription?ref=${b.reference}`}>{t.createMyAccount}</Link></>

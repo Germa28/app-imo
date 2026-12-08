@@ -32,7 +32,7 @@ export function LoginForm({ next, wa }: { next?: string; wa?: string | null }) {
       <h1>Bon retour</h1>
       <p className="sub">Connectez-vous pour retrouver vos réservations.</p>
       <input type="hidden" name="next" value={next ?? ""} />
-      <label className="field">E-mail<input type="email" name="email" required autoComplete="email" defaultValue={state?.email ?? ""} key={state?.email} /></label>
+      <label className="field">E-mail ou téléphone<input type="text" name="email" required autoComplete="username" inputMode="email" placeholder="vous@exemple.com ou 01 XX XX XX XX" defaultValue={state?.email ?? ""} key={state?.email} /></label>
       <label className="field">
         <span style={{ display: "flex", justifyContent: "space-between" }}>Mot de passe
           {wa && <a href={`${wa}?text=${encodeURIComponent("Bonjour, j'ai oublié le mot de passe de mon compte client.")}`} target="_blank" rel="noopener" style={{ fontWeight: 500, fontSize: 13 }}>Oublié ?</a>}

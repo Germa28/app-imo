@@ -29,10 +29,10 @@ async def main():
 
         # --- Recherche par dates : A-101 est pris du 11 au 15 décembre ---
         await page.goto(f"{BASE}/?arrivee=2026-12-12&depart=2026-12-14#appartements", wait_until="networkidle")
-        names = await page.locator(".pcard h3").all_inner_texts()
+        names = await page.locator(".pc h3").all_inner_texts()
         ok("Recherche par dates exclut les appartements occupés", "Studio Cocotiers" not in names and len(names) >= 1, str(names))
         await page.goto(f"{BASE}/?sejour=mois&voyageurs=4#appartements", wait_until="networkidle")
-        names = await page.locator(".pcard h3").all_inner_texts()
+        names = await page.locator(".pc h3").all_inner_texts()
         ok("Filtre au mois + 4 voyageurs", names == ["F3 Belvédère"], str(names))
         await page.screenshot(path=SH + "recherche.png", full_page=True)
 

@@ -1,3 +1,11 @@
+import "@fontsource-variable/bodoni-moda";
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/cormorant-garamond";
+import "@fontsource-variable/jost";
+import "@fontsource/dm-serif-display";
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/syne";
+import "@fontsource-variable/inter";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { getSettings } from "@/lib/data";
@@ -32,7 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={p.lang}>
       <head>
         {/* charte choisie dans Paramètres → Identité visuelle */}
-        <style dangerouslySetInnerHTML={{ __html: themeCss(s.brand_color, s.accent_color) }} />
+        <style dangerouslySetInnerHTML={{ __html: themeCss(s.brand_color, s.accent_color, s.font_pair) }} />
       </head>
       <body>
         {process.env.DEMO_MODE === "1" && <div className="demo-banner">Version de démonstration · données fictives</div>}

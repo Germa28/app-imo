@@ -5,7 +5,7 @@ import { pool } from "./db";
 import { addDays, todayISO } from "./dates";
 import { processOutbox, notify } from "./notify";
 import {
-  onBookingExpired, onPaymentReminder, onArrivalReminder, onThankYou, onRentDue,
+  onBookingExpired, onPaymentReminder, onArrivalReminder, onThankYou, onRentDue, onGuideReady,
 } from "./notify/events";
 import { fcfa } from "./format";
 import { syncDueFeeds } from "./ical";
@@ -49,6 +49,13 @@ export async function runScheduler(): Promise<RunReport> {
         const { rows } = await c.query(`SELECT id FROM bookings WHERE status = 'CONFIRMEE' AND start_date = $1`, [tomorrow]);
         for (const r of rows) await onArrivalReminder(c, r.id);
         report.veilles_arrivee = rows.length;
+      }
+
+      // 3 bis. Guide d'arrivée disponible dans l'espace client (2 jours avant)
+      if (hour >= 9) {
+        const { rows } = await c.query(`SELECT id FROM bookings WHERE status = 'CONFIRMEE' AND start_date = $1`, [addDays(today, 2)]);
+        for (const r of rows) await onGuideReady(c, r.id);
+        report.guides = rows.length;
       }
 
       // 4. Remerciement le lendemain du départ (séjours courts) + passage en « terminé »

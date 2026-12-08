@@ -165,7 +165,7 @@ async def main():
         await page.screenshot(path=SH + "ical.png", full_page=True)
         # le site refuse maintenant ces dates
         await page.goto(f"{BASE}/?arrivee={free_s}&depart={free_e}#appartements", wait_until="networkidle")
-        ok("Le site ne propose plus ces dates", "Studio Cocotiers" not in await page.locator(".grid-apts").inner_text())
+        ok("Le site ne propose plus ces dates", "Studio Cocotiers" not in await page.locator(".grid-pc").inner_text())
         # annulation sur Airbnb + vraie double réservation
         ICS["body"] = ics([("abnb-2", busy[0], busy[1], "Reserved")])
         await page.goto(f"{BASE}/admin/appartements/{a1}", wait_until="networkidle")
