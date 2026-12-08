@@ -1,0 +1,50 @@
+# Déploiement sur le VPS Hostinger (à côté de n8n, derrière le même Traefik).
+# 1. cp deploy/env.production.example .env   puis remplir le fichier
+# 2. docker compose up -d --build
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://immo:${POSTGRES_PASSWORD}@db:5432/immo
+      UPLOAD_DIR: /app/uploads
+      BACKUP_DIR: /backups
+    volumes:
+      - uploads:/app/uploads
+      - ./backups:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [default, web]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${TRAEFIK_NETWORK}
+      - traefik.http.routers.immo.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.immo.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.immo.tls=true
+      - traefik.http.routers.immo.tls.certresolver=${TRAEFIK_CERTRESOLVER:-mytlschallenge}
+      - traefik.http.services.immo.loadbalancer.server.port=3000
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: immo
+      POSTGRES_USER: immo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U immo -d immo"]
+      interval: 5s
+      retries: 20
+
+volumes:
+  uploads:
+  pgdata:
+
+networks:
+  web:
+    external: true
+    name: ${TRAEFIK_NETWORK}

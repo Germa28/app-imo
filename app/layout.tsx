@@ -1,0 +1,39 @@
+import "./globals.css";
+import type { Metadata, Viewport } from "next";
+import { getSettings } from "@/lib/data";
+import { palette, themeCss } from "@/lib/theme";
+import RegisterSW from "@/components/RegisterSW";
+import { getPrefs } from "@/lib/prefs";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const s = await getSettings();
+  return {
+    metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
+    title: { default: s.name, template: `%s · ${s.name}` },
+    manifest: "/manifest.webmanifest",
+    appleWebApp: { capable: true, title: s.name, statusBarStyle: "default" },
+    openGraph: { siteName: s.name, locale: "fr_FR", type: "website", title: s.name, description: s.tagline ?? undefined, images: ["/og-accueil"] },
+    description: s.tagline ?? undefined,
+    icons: { icon: [{ url: "/brand-icon", type: "image/svg+xml" }], apple: [{ url: "/app-icon/180" }] },
+  };
+}
+
+export async function generateViewport(): Promise<Viewport> {
+  const s = await getSettings();
+  return { width: "device-width", initialScale: 1, themeColor: palette(s.brand_color, s.accent_color).brand };
+}
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const [s, p] = await Promise.all([getSettings(), getPrefs()]);
+  return (
+    <html lang={p.lang}>
+      <head>
+        {/* charte choisie dans Paramètres → Identité visuelle */}
+        <style dangerouslySetInnerHTML={{ __html: themeCss(s.brand_color, s.accent_color) }} />
+      </head>
+      <body>{children}<RegisterSW /></body>
+    </html>
+  );
+}
