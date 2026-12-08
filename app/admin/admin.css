@@ -95,23 +95,10 @@
 .admin .month-btn:hover { background: var(--brand-tint); color: var(--brand); }
 .admin .month-l { min-width: 128px; text-align: center; font-family: var(--serif); font-weight: 500; font-size: 15px; }
 
-/* indicateurs : un seul registre, une seule cellule forte */
-.admin .ledger { display: grid; grid-template-columns: 1.25fr repeat(3, 1fr); gap: 4px; padding: 4px; margin-bottom: 24px; background: #fff; border-radius: 18px; border: 1px solid rgba(21, 24, 51, .07); }
-.admin .ledger-cell { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px 16px; border-radius: 14px; min-width: 0; }
-.admin .ledger-cell + .ledger-cell { background: #F9FAFC; }
-.admin .lg-l { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--ink-3); }
-.admin .lg-v { font-family: var(--serif); font-weight: 500; font-size: 27px; line-height: 1.05; letter-spacing: -.015em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.admin .ledger-cell small { font-size: 11.5px; color: var(--ink-3); }
-.admin .ledger-cell.lead { background: var(--brand-deep); color: #fff; }
-.admin .ledger-cell.lead .lg-l, .admin .ledger-cell.lead small { color: rgba(255, 255, 255, .6); }
-.admin .ledger-cell.lead .lg-v { color: var(--sand); font-size: 31px; }
-.admin .sign { width: 7px; height: 7px; border-radius: 50%; background: var(--free); }
-.admin .sign.neg { background: var(--busy); }
-.admin .occ { display: flex; gap: 3px; height: 14px; margin: 2px 0 1px; }
+/* indicateurs : 4 cartes séparées en relief (réf. 21st App Dashboard Layout / Statistics Card) */
+.admin .occ { display: flex; gap: 3px; height: 12px; margin: 4px 0 2px; }
 .admin .occ i { flex: 1; border-radius: 3px; background: rgba(21, 24, 51, .08); }
 .admin .occ i.on { background: var(--brand); }
-@media (max-width: 1100px) { .admin .ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 520px) { .admin .ledger { grid-template-columns: minmax(0, 1fr); } }
 
 /* agenda : petits calendriers détachés */
 .admin .agenda { display: grid; gap: 4px; margin: 0 -8px; }
@@ -127,12 +114,25 @@
 .admin .agenda-tx span { font-size: 12px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin .agenda-amt { margin-left: auto; font-size: 13px; font-weight: 650; }
 
-/* anciennes cartes indicateurs encore utilisées ailleurs (finances…) : sobres */
-.admin .kpis { gap: 4px; padding: 4px; background: #fff; border-radius: 18px; border: 1px solid rgba(21, 24, 51, .07); }
-.admin .kpis > .kpi { border: 0; box-shadow: none; border-radius: 14px; background: #F9FAFC; padding: 16px 18px; }
-.admin .kpi span { font-size: 12px; font-weight: 600; color: var(--ink-3); }
-.admin .kpi b { font-family: var(--serif); font-size: 24px; font-weight: 500; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.admin .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; padding: 0; background: none; border: 0; }
+.admin .kpi { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 18px 20px 18px; border: 1px solid rgba(21, 24, 51, .06); border-radius: 18px; background: #fff;
+  box-shadow: 0 1px 2px rgba(20, 24, 70, .04), 0 16px 34px -22px rgba(20, 24, 70, .35); transition: transform .25s, box-shadow .25s; }
+.admin .kpi:hover { transform: translateY(-2px); box-shadow: 0 1px 2px rgba(20, 24, 70, .04), 0 22px 40px -22px rgba(20, 24, 70, .45); }
+.admin .kpi::after { content: none !important; }
+.admin .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.admin .kpi-top span, .admin .kpi > span:first-child { font-size: 12.5px; font-weight: 600; color: var(--ink-3); }
+.admin .kpi-ico { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; background: var(--brand-tint); color: var(--brand); font-style: normal; }
+.admin .kpi-ico svg { width: 16px; height: 16px; }
+.admin .kpi-ico.pos { background: var(--free-soft); color: var(--free); }
+.admin .kpi-ico.neg { background: var(--busy-soft); color: var(--busy); }
+.admin .kpi b { display: block; font-family: var(--serif); font-size: 26px; font-weight: 500; letter-spacing: -.012em; line-height: 1.1; margin-top: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .admin .kpi small { font-size: 11.5px; color: var(--ink-3); }
+.admin .kpi-lead { border: 0; color: #fff; background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--sand) 26%, transparent), transparent 55%), linear-gradient(150deg, var(--brand), var(--brand-deep)); }
+.admin .kpi-lead .kpi-top span, .admin .kpi-lead small { color: rgba(255, 255, 255, .68); }
+.admin .kpi-lead b { color: var(--sand); }
+.admin .kpi-lead .kpi-ico { background: rgba(255, 255, 255, .12); color: var(--sand); }
+@media (max-width: 1100px) { .admin .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .admin .kpis { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- Téléphone : la barre devient un tiroir ---------- */
 @media (max-width: 860px) {

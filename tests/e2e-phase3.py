@@ -67,7 +67,7 @@ async def main():
         await page.screenshot(path=SH + "compte.png", full_page=True)
 
         # Annulation par le client
-        await page.locator("article.trip", has_text=ref1).get_by_role("button", name="Annuler").click()
+        await page.locator("article.pass", has_text=ref1).get_by_role("button", name="Annuler").click()
         await page.wait_for_load_state("networkidle"); await asyncio.sleep(1)
         ok("Annulation par le client libère les dates", sql(f"select status from bookings where reference='{ref1}'") == "ANNULEE")
 

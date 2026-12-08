@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Wallet, Receipt, TrendingUp, TrendingDown, BedDouble } from "lucide-react";
 import { requirePerm, can } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { performance } from "@/lib/finance";
@@ -61,29 +62,29 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       </div>
 
       {perf && (
-        <section className="ledger" aria-label="Indicateurs du mois">
-          <div className="ledger-cell lead">
-            <span className="lg-l">Revenus</span>
-            <b className="lg-v">{fcfa(perf.totals.revenue)}</b>
+        <div className="kpis">
+          <div className="card kpi kpi-lead">
+            <div className="kpi-top"><span>Revenus</span><i className="kpi-ico"><Wallet aria-hidden /></i></div>
+            <b>{fcfa(perf.totals.revenue)}</b>
             <small>toute l'entreprise</small>
           </div>
-          <div className="ledger-cell">
-            <span className="lg-l">Dépenses</span>
-            <b className="lg-v">{fcfa(perf.totals.expenses)}</b>
+          <div className="card kpi">
+            <div className="kpi-top"><span>Dépenses</span><i className="kpi-ico"><Receipt aria-hidden /></i></div>
+            <b>{fcfa(perf.totals.expenses)}</b>
             <small>dont {fcfa(perf.totals.general)} de charges générales</small>
           </div>
-          <div className="ledger-cell">
-            <span className="lg-l"><i className={`sign ${perf.totals.net < 0 ? "neg" : "pos"}`} aria-hidden />Résultat</span>
-            <b className="lg-v" style={{ color: perf.totals.net < 0 ? "var(--bad)" : undefined }}>{fcfa(perf.totals.net)}</b>
+          <div className="card kpi">
+            <div className="kpi-top"><span>Résultat</span><i className={`kpi-ico ${perf.totals.net < 0 ? "neg" : "pos"}`}>{perf.totals.net < 0 ? <TrendingDown aria-hidden /> : <TrendingUp aria-hidden />}</i></div>
+            <b style={{ color: perf.totals.net < 0 ? "var(--bad)" : undefined }}>{fcfa(perf.totals.net)}</b>
             <small>revenus − dépenses</small>
           </div>
-          <div className="ledger-cell">
-            <span className="lg-l">Occupation</span>
-            <b className="lg-v">{pct(perf.totals.occupancy)}</b>
+          <div className="card kpi">
+            <div className="kpi-top"><span>Occupation</span><i className="kpi-ico"><BedDouble aria-hidden /></i></div>
+            <b>{pct(perf.totals.occupancy)}</b>
             <span className="occ" aria-hidden>{Array.from({ length: 20 }, (_, k) => <i key={k} className={k < Math.round(perf.totals.occupancy * 20) ? "on" : ""} />)}</span>
             <small>nuits louées / nuits disponibles</small>
           </div>
-        </section>
+        </div>
       )}
 
       <div className="split">

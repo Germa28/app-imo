@@ -91,7 +91,8 @@ async def main():
         bar = adm.locator(f".plan-bar[title*='{ref}']")
         ok("Après paiement : la barre passe en confirmée", await bar.count() == 1 and "bar-ok" in (await bar.get_attribute("class")))
         await adm.goto(f"{BASE}/admin", wait_until="networkidle")
-        ok("Tableau de bord : nouveau registre sans pastilles décoratives", await adm.locator(".ledger-cell").count() == 4 and await adm.locator(".kpi").count() == 0)
+        ok("Tableau de bord : 4 cartes séparées, sans arc de couleur", await adm.locator(".kpis > .kpi").count() == 4
+           and await adm.evaluate("getComputedStyle(document.querySelector('.kpi'), '::after').content") in ("none", "normal"))
 
         # un blocage fait dans l'admin apparaît dans le planning et ferme le site
         aid = a[0]
