@@ -13,6 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
     title: { default: s.name, template: `%s · ${s.name}` },
     manifest: "/manifest.webmanifest",
+    ...(process.env.DEMO_MODE === "1" ? { robots: { index: false, follow: false } } : {}),
     appleWebApp: { capable: true, title: s.name, statusBarStyle: "default" },
     openGraph: { siteName: s.name, locale: "fr_FR", type: "website", title: s.name, description: s.tagline ?? undefined, images: ["/og-accueil"] },
     description: s.tagline ?? undefined,
@@ -33,7 +34,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* charte choisie dans Paramètres → Identité visuelle */}
         <style dangerouslySetInnerHTML={{ __html: themeCss(s.brand_color, s.accent_color) }} />
       </head>
-      <body>{children}<RegisterSW /></body>
+      <body>
+        {process.env.DEMO_MODE === "1" && <div className="demo-banner">Version de démonstration · données fictives</div>}
+        {children}<RegisterSW /></body>
     </html>
   );
 }

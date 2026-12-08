@@ -509,3 +509,4 @@ hr.sep { border-top: 0; height: 18px; margin: 10px 0; }
 .bell-item + .bell-item { box-shadow: inset 0 1px 0 #f6f3ee; }
 .feed-row, .promo-item { border-top: 0; background: #faf8f4; border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
 .hk-check button.on span { text-decoration: none; opacity: .55; }
+.demo-banner { background: var(--sand); color: var(--accent-ink); text-align: center; font-size: 12.5px; font-weight: 700; padding: 5px 10px; letter-spacing: .02em; }

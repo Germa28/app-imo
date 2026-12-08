@@ -35,7 +35,9 @@ Connectez-vous (hPanel → VPS → Terminal du navigateur, ou `ssh root@IP`), pu
 
 Remplissez au minimum : `DOMAIN`, `SITE_URL` (avec https://), `TRAEFIK_NETWORK`, `TRAEFIK_CERTRESOLVER`, les trois
 secrets, `OWNER_EMAIL`, `OWNER_PASSWORD` (10 caractères minimum, lettres et chiffres) et `COMPANY_NAME`.
-Laissez `SEED_DEMO=0` : le site démarre vide, sans appartements ni avis fictifs.
+**Démo pour un client** : gardez `SEED_DEMO=1` et `DEMO_MODE=1` (données de démonstration, bandeau « Version de
+démonstration », site non indexé par Google). **Mise en service réelle** : `SEED_DEMO=0` et `DEMO_MODE=0` sur une
+base neuve (le site démarre vide, sans appartements ni avis fictifs).
 
 ## 5. Lancer
 

@@ -18,6 +18,8 @@ import { clientIp } from "@/lib/request";
 import { pool } from "@/lib/db";
 import { onRentPaid, onBookingCancelled } from "@/lib/notify/events";
 import { kickOutbox } from "@/lib/notify/kick";
+import { saveImage, UploadError } from "@/lib/uploads";
+import { deleteFile } from "@/lib/storage";
 
 type State = { error?: string; ok?: string } | undefined;
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -255,18 +257,15 @@ export async function uploadPhotosAction(_p: State, fd: FormData): Promise<State
   if (files.length === 0) return { error: "Choisissez au moins une photo." };
   const [{ count }] = await query<{ count: number }>(`SELECT count(*) FROM apartment_photos WHERE apartment_id = $1`, [aptId]);
   if (count + files.length > MAX_PHOTOS) return { error: `${MAX_PHOTOS} photos maximum par appartement.` };
-  const dir = path.join(path.resolve(process.env.UPLOAD_DIR || "./uploads"), "apartments", String(aptId));
-  await fs.mkdir(dir, { recursive: true });
   const [{ n }] = await query<{ n: number }>(`SELECT COALESCE(MAX(sort_order), -1) + 1 AS n FROM apartment_photos WHERE apartment_id = $1`, [aptId]);
   let order = n;
   for (const f of files) {
-    if (f.size > 8 * 1024 * 1024) return { error: `« ${f.name} » dépasse 8 Mo.` };
-    const buf = Buffer.from(await f.arrayBuffer());
-    const ext = imageKind(buf);
-    if (!ext) return { error: `« ${f.name} » n'est pas une image JPG, PNG ou WebP.` };
-    const name = `${Date.now()}-${randomBytes(6).toString("hex")}${ext}`;
-    await fs.writeFile(path.join(dir, name), buf, { mode: 0o644 });
-    await query(`INSERT INTO apartment_photos (apartment_id, url, sort_order) VALUES ($1,$2,$3)`, [aptId, `/uploads/apartments/${aptId}/${name}`, order++]);
+    let url: string;
+    try { url = await saveImage(f, `apartments/${aptId}`, 8); } catch (e) {
+      if (e instanceof UploadError) return { error: e.message };
+      throw e;
+    }
+    await query(`INSERT INTO apartment_photos (apartment_id, url, sort_order) VALUES ($1,$2,$3)`, [aptId, url, order++]);
   }
   await log(u.id, "photos ajoutées", "apartment", aptId, `${files.length} photo(s)`);
   revalidatePath("/", "layout");
@@ -281,9 +280,7 @@ export async function photoAction(fd: FormData) {
   if (!p) return;
   if (op === "delete") {
     await query(`DELETE FROM apartment_photos WHERE id = $1`, [id]);
-    if (p.url.startsWith("/uploads/apartments/")) {
-      await fs.rm(path.join(path.resolve(process.env.UPLOAD_DIR || "./uploads"), p.url.replace("/uploads/", "")), { force: true });
-    }
+    if (p.url.startsWith("/uploads/apartments/")) await deleteFile(p.url.replace("/uploads/", ""));
   } else if (op === "cover") {
     await query(`UPDATE apartment_photos SET sort_order = sort_order + 1 WHERE apartment_id = $1`, [p.apartment_id]);
     await query(`UPDATE apartment_photos SET sort_order = 0 WHERE id = $1`, [id]);

@@ -1,6 +1,5 @@
-import fs from "node:fs/promises";
-import path from "node:path";
 import { randomBytes } from "node:crypto";
+import { putFile } from "./storage";
 
 /** Reconnaît une image d'après son contenu (et non son nom). */
 export function imageKind(buf: Buffer): ".jpg" | ".png" | ".webp" | null {
@@ -19,9 +18,8 @@ export async function saveImage(f: File, sub: string, maxMb = 10): Promise<strin
   const ext = imageKind(buf);
   if (!ext) throw new UploadError(`« ${f.name} » n'est pas une image JPG, PNG ou WebP.`);
   if (!/^[a-z0-9/_-]+$/.test(sub)) throw new UploadError("Dossier invalide.");
-  const dir = path.join(path.resolve(process.env.UPLOAD_DIR || "./uploads"), sub);
-  await fs.mkdir(dir, { recursive: true });
   const name = `${Date.now()}-${randomBytes(6).toString("hex")}${ext}`;
-  await fs.writeFile(path.join(dir, name), buf, { mode: 0o644 });
+  const type = ext === ".png" ? "image/png" : ext === ".webp" ? "image/webp" : "image/jpeg";
+  try { await putFile(`${sub}/${name}`, buf, type); } catch (e) { throw new UploadError((e as Error).message); }
   return `/uploads/${sub}/${name}`;
 }
