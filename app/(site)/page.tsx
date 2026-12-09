@@ -60,7 +60,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
   const bentoPhoto = all.find((a) => a.gallery && a.gallery[2])?.gallery?.[2] ?? all[0]?.cover ?? null;
   const filtering = !!(f.quartier || f.voyageurs || f.sejour || f.arrivee);
   const tonight = (a: { id: number; allow_short: boolean; nightly_price: number | null }) => !!(a.allow_short && a.nightly_price && !strips[a.id]?.[0]);
-  const freeTonight = all.filter(tonight).length;
   const weIds = new Set(weekendFree.map((a) => a.id));
   const carry = f.arrivee ? `?arrivee=${f.arrivee}${f.depart ? `&depart=${f.depart}` : ""}` : "";
   const items: BrowseItem[] = apts.map((a) => ({ a, busy: strips[a.id] ?? [], tonight: tonight(a), weekend: weIds.has(a.id) }));
@@ -77,9 +76,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
   return (
     <>
       <HeroShowcase slides={slides}>
-        <span className="live-pill"><span className="pulse" aria-hidden />
-          {freeTonight > 0 ? t.freeTonightN(freeTonight) : t.bookAnytime}
-        </span>
         <h1>{lang === "en" ? (s.tagline_en ?? t.heroDefault) : (s.tagline ?? t.heroDefault)}</h1>
         <p className="lead">{t.heroLead1} {t.heroLead2}{t.heroLead3}</p>
         <form className="search-pill" action="/#appartements" role="search">
