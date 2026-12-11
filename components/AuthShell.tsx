@@ -12,7 +12,7 @@ export default function AuthShell({ brand, photo, children }: { brand: string; p
           <p style={{ position: "relative", opacity: .85, fontSize: 14.5, margin: "10px 0 0" }}>Facultatif : on peut réserver et suivre une réservation sans compte.</p>
           <ul>
             <li><CalendarCheck className="ico" aria-hidden /> Vos réservations et leurs dates</li>
-            <li><Smartphone className="ico" aria-hidden /> Paiement Mobile Money en un geste</li>
+            <li><Smartphone className="ico" aria-hidden /> Règlement sécurisé en un geste</li>
             <li><FileText className="ico" aria-hidden /> Fiches des appartements à télécharger</li>
           </ul>
         </aside>

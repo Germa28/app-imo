@@ -97,7 +97,7 @@ export default async function StayPage({ params, searchParams }: { params: Promi
       </header>
 
       <div className="container stay-body">
-        {sp.erreur && <div className="alert alert-bad">Le paiement en ligne n'a pas pu démarrer. Réessayez ou payez par Mobile Money.</div>}
+        {sp.erreur && <div className="alert alert-bad">Le paiement en ligne n'a pas pu démarrer. Réessayez ou réglez par transfert.</div>}
         {due.length > 0 && <a href="#a-payer" className="stay-due"><CreditCard aria-hidden /> {due.length === 1 ? `${due[0].label} : ${fcfa(due[0].amount)} à payer` : `${due.length} paiements en attente`}</a>}
 
         {live && (
@@ -187,11 +187,11 @@ export default async function StayPage({ params, searchParams }: { params: Promi
                           {online && (
                             <form action={payChargeOnlineAction}>
                               <input type="hidden" name="chargeId" value={c.id} /><input type="hidden" name="reference" value={b.reference} />
-                              <button className="btn btn-primary"><CreditCard className="ico-sm" aria-hidden />Payer en ligne · Mobile Money ou carte</button>
+                              <button className="btn btn-primary"><CreditCard className="ico-sm" aria-hidden />Régler en ligne</button>
                             </form>
                           )}
                           <details className="pay-manual" open={!online}>
-                            <summary>{online ? "Ou payer par transfert et nous envoyer la référence" : "Payer par Mobile Money ou virement"}</summary>
+                            <summary>{online ? "Ou régler par transfert et nous envoyer la référence" : "Régler par transfert ou virement"}</summary>
                             <ul className="pay-methods">
                               {methods.map((m) => <li key={m.id}><b>{m.label}</b>{m.number && <> · <span className="mono">{m.number}</span></>}{m.account_name && <> · {m.account_name}</>}</li>)}
                             </ul>

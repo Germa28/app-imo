@@ -48,7 +48,7 @@ export async function generateViewport(): Promise<Viewport> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [s, p] = await Promise.all([getSettings(), getPrefs()]);
   return (
-    <html lang={p.lang} suppressHydrationWarning>
+    <html lang={p.lang} data-motion={s.photo_motion === false ? "off" : "on"} suppressHydrationWarning>
       <head>
         {/* mode sombre choisi par le visiteur (ou celui de son téléphone), appliqué avant l'affichage */}
         <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}` }} />

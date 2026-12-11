@@ -2,6 +2,7 @@
 // Galerie de la fiche : grande photo de couverture, mosaïque, plein écran qu'on fait glisser au doigt,
 // photos rangées par pièce et vidéo de visite. Réf. 21st : Gallery Grid with Lightbox (UI TripleD), Scroll Gallery (soralabs).
 import { useCallback, useEffect, useRef, useState } from "react";
+import { motionAllowed } from "@/lib/motion";
 import { Play, X, ChevronLeft, ChevronRight, Images } from "lucide-react";
 import { useI18n } from "./Prefs";
 
@@ -18,6 +19,12 @@ export default function Gallery({ photos, name, video, poster }: { photos: Photo
   const [room, setRoom] = useState<string>("");
   const [playing, setPlaying] = useState(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
+  // défilement automatique de la grande photo (et du ruban sur téléphone), arrêté au premier geste
+  const [cur, setCur] = useState(0);
+  const [hold, setHold] = useState(false);
+  const [stopped, setStopped] = useState(false);
+  const strip = useRef<HTMLDivElement>(null);
+  const stop = () => setStopped(true);
   const list = room ? photos.filter((p) => p.room === room) : photos;
   const rooms = [...new Set(photos.map((p) => p.room).filter((r): r is string => !!r && !!ROOMS[r]))];
 
@@ -35,16 +42,34 @@ export default function Gallery({ photos, name, video, poster }: { photos: Photo
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
   }, [open, playing, go]);
 
+  useEffect(() => {
+    const n = photos.length;
+    if (n < 2 || stopped || hold || open !== null || playing || !motionAllowed()) return;
+    const t = setInterval(() => setCur((x) => {
+      const nx = (x + 1) % n;
+      const el = strip.current;
+      if (el && el.offsetParent !== null) {
+        const b = el.children[nx] as HTMLElement | undefined;
+        if (b) el.scrollTo({ left: b.offsetLeft - el.offsetLeft - 20, behavior: "smooth" });
+      }
+      return nx;
+    }), 5200);
+    return () => clearInterval(t);
+  }, [photos.length, stopped, hold, open, playing]);
+
   if (photos.length === 0 && !video) return null;
   const cover = photos[0];
   const side = photos.slice(1, 5);
 
   return (
     <>
-      <div className={`mgal n${Math.min(photos.length, 5)}`}>
+      <div className={`mgal n${Math.min(photos.length, 5)}`} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onPointerDown={stop}>
         {cover && (
-          <button className="mgal-cover" onClick={() => { setRoom(""); setOpen(0); }} aria-label={cover.caption ?? name}>
-            <img src={cover.url} alt={cover.caption ?? name} fetchPriority="high" />
+          <button className="mgal-cover" onClick={() => { setRoom(""); setOpen(cur); }} aria-label={photos[cur]?.caption ?? name}>
+            {photos.map((p, k) => (
+              <img key={p.id} src={k ? p.url : cover.url} alt={k === cur ? p.caption ?? name : ""} className={k === cur ? "on" : ""}
+                fetchPriority={k === 0 ? "high" : undefined} loading={k === 0 ? undefined : "lazy"} />
+            ))}
           </button>
         )}
         {side.map((p, i) => (
@@ -58,7 +83,7 @@ export default function Gallery({ photos, name, video, poster }: { photos: Photo
         </div>
       </div>
       {/* sur téléphone : toutes les photos défilent au doigt */}
-      <div className="mgal-strip" aria-hidden>
+      <div className="mgal-strip" aria-hidden ref={strip} onTouchStart={stop} onPointerDown={stop}>
         {photos.map((p, i) => (
           <button key={p.id} onClick={() => { setRoom(""); setOpen(i); }} tabIndex={-1}><img src={i ? p.thumb_url ?? p.url : p.url} alt="" loading={i > 1 ? "lazy" : undefined} /></button>
         ))}

@@ -22,7 +22,7 @@ export async function GET() {
         <div style={{ display: "flex", gap: 18, fontSize: 28 }}>
           <div style={{ background: "rgba(255,255,255,.16)", padding: "10px 22px", borderRadius: 999 }}>{`${r?.n ?? 0} appartements`}</div>
           <div style={{ background: "rgba(255,255,255,.16)", padding: "10px 22px", borderRadius: 999 }}>Réservation sans compte</div>
-          <div style={{ background: "rgba(255,255,255,.16)", padding: "10px 22px", borderRadius: 999 }}>Mobile Money</div>
+          <div style={{ background: "rgba(255,255,255,.16)", padding: "10px 22px", borderRadius: 999 }}>Règlement sécurisé</div>
         </div>
       </div>
     ),

@@ -2,6 +2,7 @@
 // Accueil plein écran : les photos des appartements se succèdent en fondu avec un zoom lent.
 // Structure inspirée de « Radiant Hero » (21st.dev, shadcnblocks), réalisée en CSS sans dépendance.
 import { useEffect, useState } from "react";
+import { motionAllowed } from "@/lib/motion";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
@@ -10,14 +11,14 @@ export type Slide = { src: string; name: string; slug: string; where: string; pr
 export default function HeroShowcase({ slides, children }: { slides: Slide[]; children: React.ReactNode }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [stopped, setStopped] = useState(false);
   const n = slides.length;
 
   useEffect(() => {
-    if (n < 2 || paused) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (n < 2 || paused || stopped || !motionAllowed()) return;
     const t = setInterval(() => setI((x) => (x + 1) % n), 6500);
     return () => clearInterval(t);
-  }, [n, paused]);
+  }, [n, paused, stopped]);
 
   const cur = slides[i];
   return (
@@ -45,8 +46,8 @@ export default function HeroShowcase({ slides, children }: { slides: Slide[]; ch
             {n > 1 && (
               <div className="show-dots" role="tablist" aria-label="Photos">
                 {slides.map((s, k) => (
-                  <button key={k} role="tab" aria-selected={k === i} aria-label={s.name} className={k === i ? "on" : ""} onClick={() => setI(k)}>
-                    <i style={k === i && !paused ? { animationDuration: "6.5s" } : undefined} />
+                  <button key={k} role="tab" aria-selected={k === i} aria-label={s.name} className={k === i ? "on" : ""} onClick={() => { setI(k); setStopped(true); }}>
+                    <i style={k === i && !paused && !stopped ? { animationDuration: "6.5s" } : undefined} />
                   </button>
                 ))}
               </div>

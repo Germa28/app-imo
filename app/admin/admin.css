@@ -328,3 +328,6 @@
   .macts button.txt { display: none; }
   .macts { justify-content: space-between; }
 }
+.check-line { display: flex; gap: 12px; align-items: flex-start; margin: 18px 0 6px; padding: 14px 16px; border-radius: 14px; background: var(--soft, #f4f5fb); cursor: pointer; }
+.check-line input { margin-top: 3px; width: 18px; height: 18px; flex: none; accent-color: var(--brand); }
+.check-line small { color: var(--muted, #667); }

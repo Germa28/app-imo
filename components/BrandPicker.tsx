@@ -13,7 +13,7 @@ function hsl(h: number, s: number, l: number) {
   return `#${[f(0), f(8), f(4)].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
 }
 
-export default function BrandPicker({ brand, accent, font, ambiance }: { brand: string; accent: string; font: string; ambiance: string }) {
+export default function BrandPicker({ brand, accent, font, ambiance, motion = true }: { brand: string; accent: string; font: string; ambiance: string; motion?: boolean }) {
   const [f, setF] = useState(FONT_PAIRS[font] ? font : "jakarta");
   const [b, setB] = useState(brand);
   const [a, setA] = useState(accent);
@@ -92,6 +92,10 @@ export default function BrandPicker({ brand, accent, font, ambiance }: { brand: 
           <small>Contraste du bouton : {contrast(p.brand, "#ffffff").toFixed(1)} : 1</small>
         </div>
       </div>
+      <label className="check-line">
+        <input type="checkbox" name="photo_motion" defaultChecked={motion} />
+        <span><b>Faire défiler les photos toutes seules</b><br /><small>Accueil, cartes et fiches : les photos se succèdent en fondu lent. Tout s'arrête dès que le visiteur touche une photo.</small></span>
+      </label>
       <Submit>Appliquer la charte</Submit>
     </ActionForm>
   );
