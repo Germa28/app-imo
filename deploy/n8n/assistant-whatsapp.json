@@ -1,0 +1,342 @@
+{
+  "name": "Assistant WhatsApp — réservations d'appartements",
+  "nodes": [
+    {
+      "id": "t1",
+      "name": "WhatsApp Trigger",
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "updates": [
+          "messages"
+        ]
+      },
+      "webhookId": "assistant-immo-whatsapp",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "A_CONFIGURER",
+          "name": "WhatsApp (application Meta)"
+        }
+      }
+    },
+    {
+      "id": "f1",
+      "name": "Message texte ?",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.messages?.[0]?.text?.body ?? '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a1",
+      "name": "Assistant réservations",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        460,
+        300
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.messages[0].text.body }}",
+        "options": {
+          "systemMessage": "=Tu es l'assistant WhatsApp de {{ $json.entreprise ?? 'notre résidence' }}, une entreprise d'appartements meublés à Cotonou (Bénin).\nAujourd'hui nous sommes le {{ $now.setZone('Africa/Porto-Novo').toFormat('cccc d LLLL yyyy', { locale: 'fr' }) }} (date ISO : {{ $now.setZone('Africa/Porto-Novo').toFormat('yyyy-LL-dd') }}).\n\nTon rôle : aider le client à trouver un appartement libre, lui donner le prix exact et lui envoyer le lien de réservation déjà rempli. Tu peux aussi donner l'état d'une réservation.\n\nRègles :\n- N'invente JAMAIS un prix, une disponibilité ou un équipement : utilise toujours les outils.\n- Pour des dates précises, appelle l'outil « disponibilites » (dates au format AAAA-MM-JJ). Pour un séjour au mois, passe « mois » au lieu de « depart ».\n- Si le client ne donne pas ses dates ou le nombre de personnes, pose UNE question courte.\n- Donne au maximum 3 appartements, avec le total, le montant à payer pour confirmer et le lien de réservation.\n- Pour suivre une réservation, demande la référence (RES-XXXXXX) puis appelle l'outil « reservation » avec le numéro WhatsApp du client : {{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}.\n- Tu ne prends pas de paiement dans la conversation : le client paie sur la page du lien (Mobile Money, virement ou agence).\n- Réponds dans la langue du client (français par défaut), en messages courts adaptés à WhatsApp, sans tableau, avec au plus 2 émojis.\n- Si la demande sort de ton rôle (réclamation, négociation, problème pendant le séjour), donne le numéro de l'équipe fourni par l'outil « catalogue » et dis qu'un humain va reprendre.",
+          "maxIterations": 6
+        }
+      }
+    },
+    {
+      "id": "m1",
+      "name": "Modèle de langage",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        300,
+        540
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "A_CONFIGURER",
+          "name": "OpenAI"
+        }
+      }
+    },
+    {
+      "id": "mem",
+      "name": "Mémoire de la conversation",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        440,
+        540
+      ],
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "contextWindowLength": 12
+      }
+    },
+    {
+      "id": "x1",
+      "name": "catalogue",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        560,
+        560
+      ],
+      "parameters": {
+        "toolDescription": "Liste des appartements (prix à la nuit et au mois, capacité, quartier, équipements, lien), des services en plus, des moyens de paiement et du numéro de l'équipe. À appeler pour toute question générale.",
+        "url": "https://immo-demo.kadidigit.com/api/assistant/catalogue",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "optimizeResponse": false
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "A_CONFIGURER",
+          "name": "Jeton assistant immo"
+        }
+      }
+    },
+    {
+      "id": "x2",
+      "name": "disponibilites",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        700,
+        560
+      ],
+      "parameters": {
+        "toolDescription": "Appartements libres pour des dates, avec le prix total, le montant à payer pour confirmer et le lien de réservation déjà rempli. Paramètres : arrivee (AAAA-MM-JJ), depart (AAAA-MM-JJ) OU mois (nombre de mois), voyageurs (nombre).",
+        "url": "https://immo-demo.kadidigit.com/api/assistant/disponibilites",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "optimizeResponse": false,
+        "sendQuery": true,
+        "specifyQuery": "keypair",
+        "parametersQuery": {
+          "values": [
+            {
+              "name": "arrivee",
+              "valueProvider": "modelRequired"
+            },
+            {
+              "name": "depart",
+              "valueProvider": "modelOptional"
+            },
+            {
+              "name": "mois",
+              "valueProvider": "modelOptional"
+            },
+            {
+              "name": "voyageurs",
+              "valueProvider": "modelOptional"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "A_CONFIGURER",
+          "name": "Jeton assistant immo"
+        }
+      }
+    },
+    {
+      "id": "x3",
+      "name": "reservation",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        840,
+        560
+      ],
+      "parameters": {
+        "toolDescription": "État d'une réservation existante. Paramètres : reference (RES-XXXXXX) et telephone (numéro WhatsApp du client).",
+        "url": "https://immo-demo.kadidigit.com/api/assistant/reservation",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "optimizeResponse": false,
+        "sendQuery": true,
+        "specifyQuery": "keypair",
+        "parametersQuery": {
+          "values": [
+            {
+              "name": "reference",
+              "valueProvider": "modelRequired"
+            },
+            {
+              "name": "telephone",
+              "valueProvider": "modelRequired"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "A_CONFIGURER",
+          "name": "Jeton assistant immo"
+        }
+      }
+    },
+    {
+      "id": "w1",
+      "name": "Répondre sur WhatsApp",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        820,
+        300
+      ],
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "VOTRE_PHONE_NUMBER_ID",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "credentials": {
+        "whatsAppApi": {
+          "id": "A_CONFIGURER",
+          "name": "WhatsApp (envoi)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message texte ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message texte ?": {
+      "main": [
+        [
+          {
+            "node": "Assistant réservations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assistant réservations": {
+      "main": [
+        [
+          {
+            "node": "Répondre sur WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modèle de langage": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Assistant réservations",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mémoire de la conversation": {
+      "ai_memory": [
+        [
+          {
+            "node": "Assistant réservations",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "catalogue": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant réservations",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "disponibilites": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant réservations",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "reservation": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant réservations",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Porto-Novo"
+  },
+  "pinData": {},
+  "active": false
+}

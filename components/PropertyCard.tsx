@@ -1,12 +1,12 @@
 // Carte de logement : la photo d'abord, l'état bien visible, le prix en évidence.
 import Link from "next/link";
-import { BedDouble, Bath, Maximize2, MapPin, Users, Star } from "lucide-react";
+import { BedDouble, Bath, Maximize2, Users, Star } from "lucide-react";
 import type { ApartmentCard } from "@/lib/data";
 import AvailabilityStrip, { availabilityLabel } from "./AvailabilityStrip";
 import CardPhotos from "./CardPhotos";
 import { DICT, moneyL, type Prefs } from "@/lib/i18n";
 
-export default function PropertyCard({ a, query = "", busy, today, i18n }: { a: ApartmentCard; query?: string; busy?: boolean[]; today?: string; i18n?: { prefs: Prefs } }) {
+export default function PropertyCard({ a, query = "", busy, today, i18n, total }: { a: ApartmentCard; query?: string; busy?: boolean[]; today?: string; i18n?: { prefs: Prefs }; total?: { label: string; amount: string } }) {
   const p: Prefs = i18n?.prefs ?? { lang: "fr", eur: false };
   const t = DICT[p.lang];
   const fcfa = (n: number | null) => moneyL(n, p);
@@ -27,17 +27,16 @@ export default function PropertyCard({ a, query = "", busy, today, i18n }: { a: 
         </span>
       </div>
       <div className="pc-body">
-        <div className="pc-head">
-          <h3>{a.name}</h3>
-          <span className="pc-where"><MapPin className="ico-sm" aria-hidden />{a.neighborhood ? `${a.neighborhood}, ` : ""}{a.city}</span>
-        </div>
-        <div className="pc-facts">
-          <span><Users aria-hidden /><b>{a.capacity}</b><small>{t.pers}</small></span>
-          <span><BedDouble aria-hidden /><b>{a.bedrooms}</b><small>{t.bedroomsN(a.bedrooms)}</small></span>
-          <span><Bath aria-hidden /><b>{a.bathrooms}</b><small>{t.bathN}</small></span>
-          {a.surface ? <span><Maximize2 aria-hidden /><b>{a.surface}</b><small>m²</small></span> : null}
-        </div>
-        {night && month && <div className="pc-also">{t.alsoMonthly} {fcfa(a.monthly_price)}</div>}
+        <span className="pc-where">{a.neighborhood ? `${a.neighborhood} · ` : ""}{a.property_name}</span>
+        <h3>{a.name}</h3>
+        <p className="pc-facts">
+          <span><Users aria-hidden />{a.capacity} {t.pers}</span>
+          <span><BedDouble aria-hidden />{a.bedrooms} {t.bedroomsN(a.bedrooms)}</span>
+          {a.surface ? <span><Maximize2 aria-hidden />{a.surface} m²</span> : <span><Bath aria-hidden />{a.bathrooms} {t.bathN}</span>}
+        </p>
+        {total ? (
+          <p className="pc-total"><small>{total.label}</small><b>{total.amount}</b></p>
+        ) : night && month ? <p className="pc-also">{t.alsoMonthly} {fcfa(a.monthly_price)}</p> : null}
         {busy && today && <AvailabilityStrip busy={busy} today={today} lang={p.lang} />}
       </div>
     </Link>

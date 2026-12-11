@@ -9,7 +9,7 @@ import ApartmentForm from "@/components/ApartmentForm";
 import ActionForm, { Submit, ConfirmButton } from "@/components/ActionForm";
 import Calendar from "@/components/Calendar";
 import StatusBadge from "@/components/StatusBadge";
-import { uploadPhotosAction, photoAction } from "../../../actions";
+
 import { archiveApartmentAction, deleteBlockAction } from "../../../actions-gestion";
 import { BLOCK_REASON } from "@/lib/availability";
 import IcalCard from "@/components/IcalCard";
@@ -50,42 +50,11 @@ export default async function EditApartment({ params, searchParams }: { params: 
         <div>
           <div className="card pad" style={{ marginBottom: 20 }}>
             <h3>Photos ({photos.length})</h3>
-            <p className="tiny">La première photo sert de couverture sur le site. Formats JPG, PNG ou WebP, 8 Mo maximum par photo.</p>
-            <div className="photo-grid" style={{ marginBottom: 16 }}>
-              {photos.map((p, i) => (
-                <div key={p.id} className="photo-item">
-                  {i === 0 && <span className="badge badge-brand cover-tag">Couverture</span>}
-                  <img src={p.url} alt={p.caption ?? ""} />
-                  {manage && (
-                    <>
-                      <form action={photoAction} style={{ padding: "6px 6px 0" }}>
-                        <input type="hidden" name="photoId" value={p.id} /><input type="hidden" name="op" value="caption" />
-                        <input type="text" name="caption" defaultValue={p.caption ?? ""} placeholder="Légende puis Entrée" style={{ marginTop: 0, padding: "6px 8px", fontSize: 13 }} />
-                      </form>
-                      <div className="bar">
-                        <span style={{ display: "flex", gap: 4 }}>
-                          {i > 0 && <form action={photoAction}><input type="hidden" name="photoId" value={p.id} /><input type="hidden" name="op" value="left" />
-                            <button className="btn btn-ghost btn-sm" style={{ padding: "4px 8px" }} title="Avancer" aria-label="Avancer la photo">←</button></form>}
-                          {i < photos.length - 1 && <form action={photoAction}><input type="hidden" name="photoId" value={p.id} /><input type="hidden" name="op" value="right" />
-                            <button className="btn btn-ghost btn-sm" style={{ padding: "4px 8px" }} title="Reculer" aria-label="Reculer la photo">→</button></form>}
-                          {i > 0 && <form action={photoAction}><input type="hidden" name="photoId" value={p.id} /><input type="hidden" name="op" value="cover" />
-                            <button className="btn btn-ghost btn-sm" style={{ padding: "4px 8px", fontSize: 12 }} title="Mettre en couverture">★</button></form>}
-                        </span>
-                        <form action={photoAction}><input type="hidden" name="photoId" value={p.id} /><input type="hidden" name="op" value="delete" />
-                          <ConfirmButton className="btn btn-danger btn-sm" message="Supprimer cette photo ?">✕</ConfirmButton></form>
-                      </div>
-                    </>
-                  )}
-                </div>
-              ))}
+            <p className="tiny">Ajoutez, classez par pièce et réordonnez les photos et la vidéo de visite dans la photothèque.</p>
+            <div className="photo-strip">
+              {photos.slice(0, 6).map((p) => <img key={p.id} src={p.thumb_url ?? p.url} alt="" />)}
             </div>
-            {manage && (
-              <ActionForm action={uploadPhotosAction} resetOnSuccess>
-                <input type="hidden" name="apartmentId" value={id} />
-                <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple style={{ marginBottom: 10 }} />
-                <Submit className="btn btn-sand btn-sm">Ajouter les photos</Submit>
-              </ActionForm>
-            )}
+            <Link className="btn btn-primary" href={`/admin/photos?apt=${a.id}`}>Gérer les photos et la vidéo</Link>
           </div>
           {manage ? <ApartmentForm a={a} buildings={buildings} amenities={amenities.map((x) => x.label)} /> : null}
         </div>

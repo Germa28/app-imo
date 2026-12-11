@@ -81,7 +81,7 @@ async def main():
         # ===== 2. Langue et euros =====
         await page.goto(f"{BASE}/prefs?lang=en&eur=1&retour=/", wait_until="networkidle")
         body = await page.inner_text("body")
-        ok("Le site passe en anglais", "Our residences" in body and "How it works" in body and "without creating an account" in body)
+        ok("Le site passe en anglais", "Our residences" in body and "How it works" in body and "Apartments that feel like home" in body)
         ok("Les prix s'affichent aussi en euros", re.search(r"≈\s?€\s?\d", body) is not None)
         ok("La langue de la page est déclarée", await page.get_attribute("html", "lang") == "en")
         await page.screenshot(path=SH + "anglais.png")

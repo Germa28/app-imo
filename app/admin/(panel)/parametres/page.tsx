@@ -7,6 +7,7 @@ import { saveNotifSettingsAction, testNotifAction, retryFailedAction } from "../
 import BrandPicker from "@/components/BrandPicker";
 import { require2faAction } from "../../actions-2fa";
 import { getPaymentMethods, getSettings } from "@/lib/data";
+import { newAssistantTokenAction, revokeAssistantTokenAction } from "../../actions-assistant";
 import ActionForm, { Submit } from "@/components/ActionForm";
 import { saveSettingsAction, savePaymentMethodAction } from "../../actions";
 
@@ -55,6 +56,16 @@ export default async function Settings() {
       <div className="admin-top"><h1>Paramètres</h1></div>
       <div className="split">
         <div style={{ display: "grid", gap: 20 }}>
+          {u.isOwner && (
+            <div className="card pad" id="assistant">
+              <h3>Assistant WhatsApp 24 h/24</h3>
+              <p className="small muted">Un agent n8n répond à vos clients sur WhatsApp : disponibilités, prix, lien de réservation prêt à payer, suivi d'une réservation. Il lit votre catalogue en direct grâce à ce jeton.</p>
+              <p className="small">{s.assistant_token_hint ? <>Actif · jeton se terminant par <b>…{s.assistant_token_hint}</b></> : "Pas encore activé."}</p>
+              <ActionForm action={newAssistantTokenAction}><Submit className="btn btn-primary btn-sm">{s.assistant_token_hint ? "Générer un nouveau jeton" : "Activer et générer le jeton"}</Submit></ActionForm>
+              {s.assistant_token_hint && <ActionForm action={revokeAssistantTokenAction} style={{ marginTop: 8 }}><Submit className="btn btn-ghost btn-sm">Désactiver l'assistant</Submit></ActionForm>}
+              <p className="tiny" style={{ marginTop: 10 }}>Adresse de l'API : <code>{(process.env.SITE_URL ?? "https://votre-site")}/api/assistant/</code> · Le workflow à importer dans n8n est dans <code>deploy/n8n/assistant-whatsapp.json</code> (mode d'emploi : <code>deploy/ASSISTANT-WHATSAPP.md</code>).</p>
+            </div>
+          )}
           {u.isOwner && (
             <div className="card pad" id="securite">
               <h3>Sécurité et sauvegardes</h3>

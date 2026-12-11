@@ -2,14 +2,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Gallery from "@/components/Gallery";
+import { query } from "@/lib/db";
 import BookingWidget from "@/components/BookingWidget";
+import type { Service } from "@/lib/services";
+import { PLACE_CATS, type Place } from "@/lib/places";
+import PlaceIcon from "@/components/PlaceIcon";
 import Calendar from "@/components/Calendar";
 import { getApartmentBySlug, getBlockedRanges, getSettings, horizon, nextFreeDate } from "@/lib/data";
 import { one } from "@/lib/db";
 import { getPricingRules } from "@/lib/pricing-db";
 import { currentClient } from "@/lib/client-auth";
 import { AmenityIcon } from "@/components/icons";
-import { Maximize2, BedDouble, Bath, Users, MapPin, FileDown, MessageCircle, Clock, Star } from "lucide-react";
+import { Maximize2, BedDouble, Bath, Users, MapPin, FileDown, MessageCircle, Clock, Star, Plane } from "lucide-react";
 import { getReviews } from "@/lib/reviews";
 import { getI18n } from "@/lib/prefs";
 import { amenityL, monthTitle } from "@/lib/i18n";
@@ -45,10 +49,19 @@ export default async function ApartmentPage({ params, searchParams }: Props) {
   const formatDate = (d: string) => i.date(d);
   const a = await getApartmentBySlug((await params).slug);
   if (!a || !a.published) notFound();
+  const services = await query<Service>(`SELECT id, name, name_en, description, description_en, icon, price, unit, max_qty, notice_hours, bookable, during_stay
+    FROM services WHERE active AND bookable ORDER BY sort_order, id`);
   const [blocked, s, extra, pricing, reviews, geo] = await Promise.all([getBlockedRanges(a.id), getSettings(),
     one(`SELECT checkin_time, checkout_time, house_rules, summary_en, description_en, house_rules_en FROM apartments WHERE id = $1`, [a.id]), getPricingRules(a.id), getReviews(a.id),
     one<{ lat: number | null; lng: number | null }>(`SELECT p.latitude::float AS lat, p.longitude::float AS lng FROM apartments a
       JOIN buildings b ON b.id = a.building_id JOIN properties p ON p.id = b.property_id WHERE a.id = $1`, [a.id])]);
+  const [media, area, places] = await Promise.all([
+    one<{ video_url: string | null; video_poster: string | null }>(`SELECT video_url, video_poster FROM apartments WHERE id = $1`, [a.id]),
+    one<{ airport_minutes: number | null; area_intro: string | null; area_intro_en: string | null }>(`SELECT p.airport_minutes, p.area_intro, p.area_intro_en FROM apartments a
+      JOIN buildings b ON b.id = a.building_id JOIN properties p ON p.id = b.property_id WHERE a.id = $1`, [a.id]),
+    query<Place & { property_id: number }>(`SELECT pl.* FROM places pl JOIN buildings b ON b.property_id = pl.property_id JOIN apartments a ON a.building_id = b.id
+      WHERE a.id = $1 ORDER BY pl.sort_order, pl.id`, [a.id]),
+  ]);
   const en = lang === "en";
   const rules = String((en && extra?.house_rules_en) || extra?.house_rules || "").split("\n").map((x: string) => x.trim()).filter(Boolean);
   const summary = (en && extra?.summary_en) || a.summary;
@@ -76,7 +89,7 @@ export default async function ApartmentPage({ params, searchParams }: Props) {
         </div>
       </div>
 
-      <Gallery photos={a.photos} name={a.name} />
+      <Gallery photos={a.photos} name={a.name} video={media?.video_url} poster={media?.video_poster} />
 
       <div className="apt-layout">
         <div>
@@ -160,6 +173,23 @@ export default async function ApartmentPage({ params, searchParams }: Props) {
             )}
           </section>
 
+          {(places.length > 0 || area?.area_intro) && (
+            <section className="section living">
+              <h2>{t.livingIn(a.neighborhood ?? a.city)}</h2>
+              {(en ? area?.area_intro_en ?? area?.area_intro : area?.area_intro) && <p className="living-intro">{en ? area?.area_intro_en ?? area?.area_intro : area?.area_intro}</p>}
+              <ul className="living-list">
+                {area?.airport_minutes ? <li className="air"><span className="pl-ico"><Plane aria-hidden /></span><b>{t.airportMin(area.airport_minutes)}</b></li> : null}
+                {places.map((pl) => (
+                  <li key={pl.id}>
+                    <span className="pl-ico"><PlaceIcon category={pl.category} /></span>
+                    <span className="pl-tx"><b>{pl.name}</b><small>{PLACE_CATS[pl.category]?.[lang] ?? ""}{(en ? pl.note_en ?? pl.note : pl.note) ? ` · ${en ? pl.note_en ?? pl.note : pl.note}` : ""}</small></span>
+                    <span className="pl-min">{pl.walk_minutes != null ? t.walkMin(pl.walk_minutes) : pl.drive_minutes != null ? t.driveMin(pl.drive_minutes) : ""}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           <section className="section">
             <h2>{t.locationTitle}</h2>
             <p className="muted">
@@ -185,6 +215,7 @@ export default async function ApartmentPage({ params, searchParams }: Props) {
           {available ? (
             <BookingWidget
               rules={pricing}
+              services={services}
               apartmentId={a.id}
               capacity={a.capacity}
               apartment={{

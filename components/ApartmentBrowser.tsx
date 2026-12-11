@@ -7,7 +7,7 @@ import type { ApartmentCard } from "@/lib/data";
 import type { Prefs } from "@/lib/i18n";
 import { useI18n } from "./Prefs";
 
-export type BrowseItem = { a: ApartmentCard; busy: boolean[]; tonight: boolean; weekend: boolean };
+export type BrowseItem = { a: ApartmentCard; busy: boolean[]; tonight: boolean; weekend: boolean; total?: { label: string; amount: string } };
 type Tab = "tous" | "ce-soir" | "week-end" | "famille";
 type Filters = { vue: Tab; type: string; lieu: string; duree: "" | "nuit" | "mois" };
 
@@ -87,24 +87,6 @@ export default function ApartmentBrowser({ items, today, query, prefs, initial }
 
   return (
     <>
-      {residences.length > 1 && (
-        <div className="res-tiles" aria-label={t.byResidence}>
-          {residences.map((r) => {
-            const on = f.lieu === r.name;
-            return (
-              <button key={r.name} type="button" className={`res-tile${on ? " on" : ""}`} aria-pressed={on}
-                onClick={() => set({ lieu: on ? "" : r.name })}>
-                {r.cover ? <img src={r.cover} alt="" loading="lazy" /> : <span className="res-ph" aria-hidden />}
-                <span className="res-tx">
-                  <b>{r.name}</b>
-                  <span>{r.where ? `${r.where} · ` : ""}{t.nApts(r.n)}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-
       <div className="browse-bar">
         <div className="tabs-bar" role="tablist" aria-label={t.quickSearch}>
           {tabs.map((x) => {
@@ -133,7 +115,7 @@ export default function ApartmentBrowser({ items, today, query, prefs, initial }
         <div className="grid-pc" key={`${f.vue}|${f.type}|${f.lieu}|${f.duree}`}>
           {shown.map((x, k) => (
             <div key={x.a.id} className="grid-in" style={{ animationDelay: `${Math.min(k, 8) * 45}ms` }}>
-              <PropertyCard a={x.a} query={query} busy={x.busy} today={today} i18n={{ prefs }} />
+              <PropertyCard a={x.a} query={query} busy={x.busy} today={today} i18n={{ prefs }} total={x.total} />
             </div>
           ))}
         </div>

@@ -12,6 +12,8 @@ const csp = [
   "script-src 'self' 'unsafe-inline'" + (isProd ? "" : " 'unsafe-eval'"),
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
+  // vidéos de visite (et aperçu généré dans le navigateur avant l'envoi)
+  "media-src 'self' blob:",
   "connect-src 'self'",
   "worker-src 'self'",
   "manifest-src 'self'",
@@ -34,7 +36,7 @@ const securityHeaders = [
 
 const nextConfig = {
   poweredByHeader: false,
-  serverExternalPackages: ["pg", "bcryptjs", "fedapay"],
+  serverExternalPackages: ["pg", "bcryptjs", "fedapay", "sharp"],
   experimental: { serverActions: { bodySizeLimit: "50mb" } },
   async headers() {
     return [

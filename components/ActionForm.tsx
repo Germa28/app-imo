@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useActionState, useContext, useEffect, useRef, startTransition } from "react";
 
-type State = { error?: string; ok?: string; secret?: string } | undefined;
+type State = { error?: string; ok?: string; secret?: string; info?: string } | undefined;
 const Pending = createContext(false);
 
 /**
@@ -20,11 +20,13 @@ export default function ActionForm({
   return (
     <form ref={ref} className={className} style={style} onSubmit={(e) => {
       e.preventDefault();
-      const fd = new FormData(e.currentTarget);
+      const sub = (e.nativeEvent as SubmitEvent).submitter as HTMLElement | null;
+      const fd = new FormData(e.currentTarget, sub && sub.getAttribute("name") ? sub : undefined);
       startTransition(() => formAction(fd));
     }}>
       <Pending.Provider value={pending}>{children}</Pending.Provider>
       {state?.error && <div className="alert alert-bad" style={{ marginTop: 12 }}>{state.error}</div>}
+      {state?.info && !state.error && <div className="alert alert-info" style={{ marginTop: 12 }}>{state.info}</div>}
       {state?.ok && <div className="alert alert-ok" style={{ marginTop: 12 }}>{state.ok}
         {state.secret && <code style={{ display: "block", marginTop: 8, fontSize: 18, fontWeight: 700, letterSpacing: ".04em", userSelect: "all" }}>{state.secret}</code>}
       </div>}
@@ -32,9 +34,9 @@ export default function ActionForm({
   );
 }
 
-export function Submit({ children, className = "btn btn-primary" }: { children: React.ReactNode; className?: string }) {
+export function Submit({ children, className = "btn btn-primary", name, value }: { children: React.ReactNode; className?: string; name?: string; value?: string }) {
   const pending = useContext(Pending);
-  return <button className={className} disabled={pending}>{pending ? "Enregistrement…" : children}</button>;
+  return <button className={className} disabled={pending} name={name} value={value}>{pending ? "Enregistrement…" : children}</button>;
 }
 
 /** Bouton qui demande confirmation avant d'envoyer son formulaire. */

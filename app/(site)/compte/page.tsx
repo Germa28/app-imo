@@ -117,6 +117,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
                     </div>
                     <div className="pass-actions">
                       {pending && <Link className="primary" href={`/reservation/${b.reference}`}><CreditCard className="ico-sm" aria-hidden />{b.proof_sent_at ? "Suivre le paiement" : "Payer"}</Link>}
+                      {b.status === "CONFIRMEE" && !past && <Link className="primary" href={`/compte/sejour/${b.reference}`}><KeyRound className="ico-sm" aria-hidden />Mon séjour</Link>}
                       {!pending && <Link href={`/reservation/${b.reference}`}><Eye className="ico-sm" aria-hidden />Détails</Link>}
                       <a href={`/fiche/${b.slug}`} target="_blank"><FileDown className="ico-sm" aria-hidden />Fiche</a>
                       {maps && !past && b.status === "CONFIRMEE" && <a href={maps} target="_blank" rel="noopener"><MapPin className="ico-sm" aria-hidden />Itinéraire</a>}

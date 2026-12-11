@@ -9,6 +9,8 @@ import { getI18n } from "@/lib/prefs";
 import { Suspense } from "react";
 import "./site.css";
 import "./chic.css";
+import "./magazine.css";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +19,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const wa = s.whatsapp ? `https://wa.me/${s.whatsapp}` : null;
   return (
     <PrefsProvider value={prefs}>
+      <div className="site-root">
       <header className="site-header">
         <div className="container">
           <Link href="/" className="logo">
@@ -27,6 +30,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <Link href="/#appartements" className="nav-link hide-sm">{t.navApartments}</Link>
             <Link href="/#comment" className="nav-link hide-md">{t.navHow}</Link>
             <LangSwitch />
+            <ThemeToggle />
             {!me && <Link href="/suivi" className="nav-link"><Search className="ico-sm" aria-hidden style={{ verticalAlign: -3, marginRight: 6 }} /><span className="hide-sm">{t.navTrack}</span></Link>}
             {me && <NotificationBell scope="client" allHref="/compte/notifications" />}
             {me ? (
@@ -65,6 +69,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           <span className="foot-copy">© {new Date().getFullYear()} {s.name}</span>
         </div>
       </footer>
+      </div>
     </PrefsProvider>
   );
 }

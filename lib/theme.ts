@@ -86,5 +86,5 @@ export function themeCss(brand?: string | null, accent?: string | null, font?: s
   const am = AMBIANCES[ambiance ?? ""] ?? AMBIANCES[DEFAULT_AMBIANCE];
   const bg = am.bg || mix(p.brand, "#ffffff", 0.93);
   const fonts = `--serif:${f.display}, system-ui, sans-serif;--sans:${f.body}, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;--dw:${f.weight};--dt:${f.tracking};`;
-  return `:root{${fonts}--bg:${bg};--surface:${am.surface};--brand:${p.brand};--brand-2:${p.brand2};--brand-deep:${p.brandDeep};--brand-soft:${p.brandSoft};--brand-tint:${p.brandTint};--brand-ring:${p.brandRing};--brand-muted:${p.brandMuted};--sand:${p.accent};--sand-soft:${p.accentSoft};--accent-ink:${p.accentInk};--side-ink:${p.sideInk};}`;
+  return `:root{${fonts}--bg:${bg};--surface:${am.surface};--brand:${p.brand};--brand-2:${p.brand2};--brand-deep:${p.brandDeep};--brand-soft:${p.brandSoft};--brand-tint:${p.brandTint};--brand-ring:${p.brandRing};--brand-muted:${p.brandMuted};--brand-lite:${mix(p.brand, "#ffffff", 0.38)};--sand:${p.accent};--sand-soft:${p.accentSoft};--accent-ink:${p.accentInk};--side-ink:${p.sideInk};}`;
 }

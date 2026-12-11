@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Search, CalendarCheck, Smartphone, KeyRound, X, Moon, CalendarDays, CalendarRange, Users, ShieldCheck, LinkIcon } from "lucide-react";
-import { getAvailabilityStrips, getNeighborhoods, getSettings, searchApartments, type Search as S } from "@/lib/data";
+import { getAvailabilityStrips, getNeighborhoods, getSettings, searchApartments, getShowcase, getResidences, type Search as S } from "@/lib/data";
+import { quote } from "@/lib/pricing";
+import { getPricingRules } from "@/lib/pricing-db";
 import { currentClient } from "@/lib/client-auth";
 import { formatDate, todayISO, addDays, addMonths, parseISO } from "@/lib/dates";
 import DateRangeField from "@/components/DateRangeField";
@@ -12,7 +14,7 @@ import HeroShowcase, { type Slide } from "@/components/HeroShowcase";
 import ApartmentBrowser, { type BrowseItem } from "@/components/ApartmentBrowser";
 import { availabilityLabel } from "@/components/AvailabilityStrip";
 import { getI18n } from "@/lib/prefs";
-import { ProofBand, ReadyBento, ReviewsMarquee } from "@/components/home/HomeSections";
+import { CoverFacts, ResidenceSpreads, ReadyBand, ReviewsMarquee } from "@/components/home/HomeSections";
 
 type SP = { quartier?: string; voyageurs?: string; sejour?: string; arrivee?: string; depart?: string; vue?: string; type?: string; lieu?: string; duree?: string };
 
@@ -57,27 +59,42 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
     query<{ avg: number | null; n: number }>(`SELECT avg(r.rating)::float AS avg, count(*)::int AS n FROM reviews r WHERE NOT r.hidden`),
   ]);
   const residencesN = new Set(all.map((a) => a.property_name)).size;
-  const bentoPhoto = all.find((a) => a.gallery && a.gallery[2])?.gallery?.[2] ?? all[0]?.cover ?? null;
+  const bentoPhoto = (await query<{ url: string }>(`SELECT ph.url FROM apartment_photos ph JOIN apartments a ON a.id = ph.apartment_id
+    WHERE a.published AND NOT a.archived ORDER BY (ph.room = 'chambre') DESC NULLS LAST, ph.showcase DESC, ph.sort_order DESC LIMIT 1`))[0]?.url ?? null;
   const filtering = !!(f.quartier || f.voyageurs || f.sejour || f.arrivee);
   const tonight = (a: { id: number; allow_short: boolean; nightly_price: number | null }) => !!(a.allow_short && a.nightly_price && !strips[a.id]?.[0]);
   const weIds = new Set(weekendFree.map((a) => a.id));
   const carry = f.arrivee ? `?arrivee=${f.arrivee}${f.depart ? `&depart=${f.depart}` : ""}` : "";
-  const items: BrowseItem[] = apts.map((a) => ({ a, busy: strips[a.id] ?? [], tonight: tonight(a), weekend: weIds.has(a.id) }));
 
-  // diaporama : une photo par appartement, les libres d'abord
-  const slides: Slide[] = [...all].sort((x, y) => Number(!!strips[x.id]?.[0]) - Number(!!strips[y.id]?.[0]))
-    .filter((a) => a.cover).slice(0, 6).map((a) => ({
-      src: (a.gallery && a.gallery[1]) || a.cover!, name: a.name, slug: a.slug,
-      where: a.neighborhood ?? a.city,
-      price: a.allow_short && a.nightly_price ? `${i.money(a.nightly_price)} / ${t.night}` : `${i.money(a.monthly_price)} ${t.perMonth}`,
-      status: availabilityLabel(strips[a.id] ?? [], today, lang, !(a.allow_short && a.nightly_price)),
-    }));
+  // couverture : les photos mises en vitrine dans la photothèque (taille pleine)
+  const [show, residences] = await Promise.all([getShowcase(6), getResidences()]);
+  const byId = new Map(all.map((a) => [a.id, a]));
+  const slides: Slide[] = show.map((ph) => ({ ph, a: byId.get(ph.apartment_id) })).filter((x) => x.a).map(({ ph, a }) => ({
+    src: ph.url, name: a!.name, slug: a!.slug, where: a!.neighborhood ?? a!.city,
+    price: a!.allow_short && a!.nightly_price ? `${i.money(a!.nightly_price)} / ${t.night}` : `${i.money(a!.monthly_price)} ${t.perMonth}`,
+    status: availabilityLabel(strips[a!.id] ?? [], today, lang, !(a!.allow_short && a!.nightly_price)),
+  }));
+
+  // dates choisies : le vrai total du séjour sur chaque carte, sans surprise
+  const totals: Record<number, { label: string; amount: string }> = {};
+  if (f.arrivee && (f.depart || f.sejour === "mois")) {
+    for (const a of apts) {
+      const mode = f.depart && a.allow_short && a.nightly_price ? "nuit" : a.allow_monthly && a.monthly_price ? "mois" : null;
+      if (!mode || (mode === "mois" && f.depart)) continue;
+      const q = quote({ nightly_price: a.nightly_price, monthly_price: a.monthly_price, cleaning_fee: a.cleaning_fee ?? 0, deposit: a.deposit ?? 0,
+        advance_months: a.advance_months ?? 1, min_nights: a.min_nights ?? 1, allow_short: a.allow_short, allow_monthly: a.allow_monthly },
+        mode, f.arrivee, { endDate: mode === "nuit" ? f.depart : undefined, months: 1, rules: await getPricingRules(a.id), lang });
+      if (q.ok) totals[a.id] = mode === "nuit" ? { label: t.totalFor(q.nights ?? 1), amount: i.money(q.total) } : { label: t.totalMonths(q.advanceMonths), amount: i.money(q.dueNow) };
+    }
+  }
+
+  const items: BrowseItem[] = apts.map((a) => ({ a, busy: strips[a.id] ?? [], tonight: tonight(a), weekend: weIds.has(a.id), total: totals[a.id] }));
 
   return (
     <>
       <HeroShowcase slides={slides}>
         <h1>{lang === "en" ? (s.tagline_en ?? t.heroDefault) : (s.tagline ?? t.heroDefault)}</h1>
-        <p className="lead">{t.heroLead1} {t.heroLead2}{t.heroLead3}</p>
+        <CoverFacts t={t} apts={all.length} residences={residencesN} rating={rs?.avg ?? null} reviews={rs?.n ?? 0} lang={lang} />
         <form className="search-pill" action="/#appartements" role="search">
           <div className="sf wide">
             <label htmlFor="q-quartier">{t.sQuarter}</label>
@@ -104,9 +121,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
         </form>
       </HeroShowcase>
 
-      <div className="container">
-        <ProofBand t={t} apts={all.length} residences={residencesN} rating={rs?.avg ?? null} reviews={rs?.n ?? 0} hold={s.hold_hours} lang={lang} />
-      </div>
+      {!filtering && (
+        <section className="mag-intro container">
+          <h2>{t.magTitle}</h2>
+          <p>{t.magLead}</p>
+        </section>
+      )}
+      {!filtering && <ResidenceSpreads t={t} lang={lang} items={residences} money={i.money} />}
 
       <div className="container" id="appartements">
         <div className="results-head">
@@ -131,10 +152,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
             <Link className="btn btn-ghost" href="/#appartements">{t.seeAll}</Link>
           </div>
         ) : (
-          <ApartmentBrowser items={items} today={today} query={carry} prefs={i.prefs} initial={{ vue: sp.vue, type: sp.type, lieu: sp.lieu, duree: sp.vue === "au-mois" ? "mois" : sp.duree }} />
+          <ApartmentBrowser key={`${sp.lieu ?? ""}|${sp.type ?? ""}|${sp.duree ?? ""}|${sp.vue ?? ""}`} items={items} today={today} query={carry} prefs={i.prefs} initial={{ vue: sp.vue, type: sp.type, lieu: sp.lieu, duree: sp.vue === "au-mois" ? "mois" : sp.duree }} />
         )}
 
-        {all.length > 0 && amen.length >= 3 && <ReadyBento t={t} lang={lang} total={all.length} amenities={amen} photo={bentoPhoto} />}
+      </div>
+      {all.length > 0 && amen.length >= 3 && <ReadyBand t={t} lang={lang} total={all.length} amenities={amen} photo={bentoPhoto} />}
+      <div className="container">
         <ReviewsMarquee t={t} items={revs} />
 
         {places.length > 0 && (

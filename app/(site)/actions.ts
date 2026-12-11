@@ -10,6 +10,7 @@ import { onProofSubmitted } from "@/lib/notify/events";
 import { kickOutbox } from "@/lib/notify/kick";
 import { findPromo } from "@/lib/pricing-db";
 import type { Promo } from "@/lib/pricing";
+import { parsePicks } from "@/lib/services";
 
 export type BookState = { error?: string } | undefined;
 
@@ -33,6 +34,7 @@ export async function bookAction(_prev: BookState, fd: FormData): Promise<BookSt
       clientIp: await clientIp(),
       accountClientId: (await currentClient())?.id ?? null,
       promoCode: String(fd.get("promoCode") ?? "") || null,
+      services: parsePicks(String(fd.get("services") ?? "")),
     });
     reference = r.reference;
     kickOutbox();

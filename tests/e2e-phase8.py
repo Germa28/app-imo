@@ -24,7 +24,7 @@ async def main():
         # ===== Catégories =====
         await page.goto(BASE, wait_until="networkidle")
         total = await cards()
-        ok("Accueil : tuiles de résidences", await page.locator(".res-tile").count() == int(sql(f"SELECT count(DISTINCT p.id) {J} WHERE {PUB}")))
+        ok("Accueil : une double page par résidence", await page.locator(".spread").count() == int(sql(f"SELECT count(DISTINCT p.id) {J} WHERE {PUB}")))
         await page.locator(".facet[aria-label='Type'] button", has_text="F2").click()
         n = await cards(); exp = sql(f"SELECT count(*) {J} WHERE {PUB} AND a.type='F2'")
         names = await page.locator(".grid-pc .pc h3").all_inner_texts()
@@ -36,12 +36,12 @@ async def main():
         ok("Type + résidence se cumulent", str(n) == exp, f"{n}/{exp}")
         await page.locator(".facet-reset").click()
         ok("Effacer les filtres : tout revient", await cards() == total)
-        tile = page.locator(".res-tile").first
-        tname = await tile.locator("b").inner_text()
-        await tile.click()
+        sp_ = page.locator(".spread").first
+        tname = await sp_.locator("h2").inner_text()
+        await sp_.locator(".spread-cta").click(); await page.wait_for_url(re.compile("lieu=")); await page.wait_for_timeout(600)
         n = await cards(); exp = sql(f"SELECT count(*) {J} WHERE {PUB} AND p.name='{tname}'")
-        ok("Clic sur une tuile résidence : filtre la grille", str(n) == exp and await tile.get_attribute("aria-pressed") == "true", f"{n}/{exp}")
-        await tile.click()
+        ok("Double page d'une résidence : filtre la grille", str(n) == exp, f"{n}/{exp}")
+        await page.locator(".facet-reset").click()
         await page.locator(".facet[aria-label='Durée'] button", has_text="À la nuit").click()
         n = await cards(); exp = sql(f"SELECT count(*) {J} WHERE {PUB} AND a.allow_short AND a.nightly_price IS NOT NULL")
         ok("Durée À la nuit : seulement la courte durée", str(n) == exp, f"{n}/{exp}")

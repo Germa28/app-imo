@@ -6,6 +6,7 @@ import { findConflicts, describeConflicts, lockApartment, isOverlapError } from 
 import { recordBookingPayment, LedgerError } from "./ledger";
 import { onBookingCreated } from "./notify/events";
 import { getPricingRules, findPromo } from "./pricing-db";
+import { serviceTotal, serviceOpen, type Service } from "./services";
 
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sans 0/O, 1/I
 
@@ -33,6 +34,8 @@ export type BookingInput = {
   /** Client connecté à son compte : la réservation lui est rattachée directement. */
   accountClientId?: number | null;
   promoCode?: string | null;
+  /** Services en plus choisis (navette, départ tardif…) */
+  services?: { id: number; qty: number }[];
   /** Réservé à l'équipe : */
   staff?: {
     unitPriceOverride?: number | null; // prix négocié
@@ -124,17 +127,37 @@ export async function createBooking(input: BookingInput): Promise<{ reference: s
         : (await c.query(`INSERT INTO clients (full_name, phone, email) VALUES ($1, $2, $3) RETURNING id`,
             [input.fullName.trim(), input.phone.trim(), input.email?.trim() || null])).rows[0];
 
+      // services en plus : prix relus en base (jamais ceux envoyés par le navigateur)
+      const picked: { s: Service; qty: number; total: number }[] = [];
+      if (input.services?.length) {
+        const ids = [...new Set(input.services.map((x) => x.id))];
+        const { rows: cat } = await c.query(`SELECT * FROM services WHERE id = ANY($1) AND active AND (bookable OR $2)`, [ids, !!staff]);
+        for (const p of input.services) {
+          const sv = cat.find((x: Service) => x.id === p.id);
+          if (!sv) continue;
+          if (!staff && !serviceOpen(sv, q.startDate)) throw new BookingError(`« ${sv.name} » doit être demandé au moins ${sv.notice_hours} h avant l'arrivée.`);
+          const nights = q.nights ?? Math.round((Date.parse(q.endDate) - Date.parse(q.startDate)) / 864e5);
+          picked.push({ s: sv, qty: sv.unit === "UNITE" ? Math.max(1, Math.min(sv.max_qty, p.qty)) : 1, total: serviceTotal(sv, p.qty, nights, input.guests) });
+        }
+      }
+      const servicesTotal = picked.reduce((n, x) => n + x.total, 0);
+      const lines = [...q.lines, ...picked.map((x) => ({ label: x.qty > 1 ? `${x.s.name} × ${x.qty}` : x.s.name, amount: x.total }))];
+
       const reference = newReference();
       const { rows: [b] } = await c.query(
         `INSERT INTO bookings (reference, apartment_id, client_id, stay_type, start_date, end_date, nights, months, guests,
            unit_price, subtotal, cleaning_fee, deposit, total, due_now, message, payment_method_id, source, created_by,
-           client_ip, expires_at, promo_code_id, discount, price_detail)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20, now() + make_interval(hours => $21), $22, $23, $24)
+           client_ip, expires_at, promo_code_id, discount, price_detail, services_total)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20, now() + make_interval(hours => $21), $22, $23, $24, $25)
          RETURNING id`,
         [reference, apt.id, client.id, q.stayType, q.startDate, q.endDate, q.nights, q.months, input.guests,
-         q.unitPrice, q.subtotal, q.cleaningFee, q.deposit, q.total, q.dueNow, input.message?.trim() || null,
+         q.unitPrice, q.subtotal, q.cleaningFee, q.deposit, q.total + servicesTotal, q.dueNow + servicesTotal, input.message?.trim() || null,
          input.paymentMethodId ?? null, input.source ?? "site", input.createdBy ?? null, input.clientIp ?? null, apt.hold_hours,
-         promoId, q.discount, JSON.stringify(q.lines)]);
+         promoId, q.discount, JSON.stringify(lines), servicesTotal]);
+      for (const x of picked) {
+        await c.query(`INSERT INTO booking_services (booking_id, service_id, label, qty, unit_price, total) VALUES ($1,$2,$3,$4,$5,$6)`,
+          [b.id, x.s.id, x.s.name, x.qty, x.s.price, x.total]);
+      }
 
       for (const s of q.schedule) {
         await c.query(`INSERT INTO rent_schedules (booking_id, due_date, amount, label) VALUES ($1,$2,$3,$4)`, [b.id, s.dueDate, s.amount, s.label]);

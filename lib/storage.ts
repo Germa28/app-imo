@@ -71,3 +71,34 @@ export async function getFile(rel: string): Promise<Uint8Array | null> {
   if (!res.ok) return null;
   return new Uint8Array(await res.arrayBuffer());
 }
+
+/** Taille d'un fichier (pour les vidéos lues par morceaux). */
+export async function statFile(rel: string): Promise<number | null> {
+  const file = localPath(rel);
+  if (file) {
+    try { return (await fs.stat(file)).size; } catch { /* pas sur le disque */ }
+  }
+  if (!remoteStorage()) return null;
+  const res = await fetch(`${base()}/storage/v1/object/${BUCKET}/${enc(rel)}`, { method: "HEAD", headers: headers() });
+  if (!res.ok) return null;
+  return Number(res.headers.get("content-length")) || null;
+}
+
+/** Lit un morceau de fichier [start, end] inclus. */
+export async function readRange(rel: string, start: number, end: number): Promise<Uint8Array | null> {
+  const file = localPath(rel);
+  if (file) {
+    try {
+      const fh = await fs.open(file, "r");
+      try {
+        const buf = Buffer.alloc(end - start + 1);
+        const { bytesRead } = await fh.read(buf, 0, buf.length, start);
+        return buf.subarray(0, bytesRead);
+      } finally { await fh.close(); }
+    } catch { /* pas sur le disque */ }
+  }
+  if (!remoteStorage()) return null;
+  const res = await fetch(`${base()}/storage/v1/object/${BUCKET}/${enc(rel)}`, { headers: headers({ Range: `bytes=${start}-${end}` }) });
+  if (!res.ok) return null;
+  return new Uint8Array(await res.arrayBuffer());
+}

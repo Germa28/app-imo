@@ -24,12 +24,14 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     ]),
     g("Biens", [
       { href: "/admin/appartements", label: "Appartements", show: can(u, "apartments.view") },
+      { href: "/admin/photos", label: "Photos et vidéos", show: can(u, "media.manage") || can(u, "apartments.manage") },
       { href: "/admin/residences", label: "Résidences", show: can(u, "apartments.manage") },
       { href: "/admin/menage", label: "Ménage", show: can(u, "housekeeping.view") || can(u, "housekeeping.manage") },
       { href: "/admin/maintenance", label: "Maintenance", show: can(u, "maintenance.manage") },
     ]),
     g("Ventes", [
       { href: "/admin/tarifs", label: "Tarifs et promos", show: can(u, "pricing.manage") },
+      { href: "/admin/services", label: "Services en plus", show: can(u, "services.manage") },
       { href: "/admin/avis", label: "Avis clients", show: can(u, "reviews.manage") },
       { href: "/admin/finances", label: "Finances", show: can(u, "finance.view") || can(u, "expenses.manage") },
     ]),

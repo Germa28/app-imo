@@ -2,6 +2,13 @@
 import asyncio, re, subprocess, json, time, hmac, hashlib, urllib.request
 from playwright.async_api import async_playwright, expect
 
+import datetime as _dt
+# Les dates de ces tests ont été écrites le 8 décembre 2026 ; les données de démonstration sont relatives à aujourd'hui.
+def S(iso):
+    today = (_dt.datetime.now(_dt.UTC) + _dt.timedelta(hours=1)).date()
+    return (_dt.date.fromisoformat(iso) + (today - _dt.date(2026, 12, 8))).isoformat()
+
+
 BASE = "http://localhost:3200"
 SH = "/home/claude/shots/p2-"
 OWNER = ("admin@exemple.bj", "ChangeMoi2026!")
@@ -37,8 +44,9 @@ async def pick_day(page, n):
     await page.locator(".book-box .cal-grid button.cal-day:not([disabled])", has_text=re.compile(rf"^{n}$")).first.click()
 
 async def public_book(page, slug, d1, d2, name, phone):
-    await page.goto(f"{BASE}/appartements/{slug}", wait_until="networkidle")
-    await pick_day(page, d1); await pick_day(page, d2)
+    # d1, d2 : jours de décembre 2026 tels qu'écrits à l'origine, décalés à aujourd'hui
+    a, b = S(f"2026-12-{d1:02d}"), S(f"2026-12-{d2:02d}")
+    await page.goto(f"{BASE}/appartements/{slug}?arrivee={a}&depart={b}", wait_until="networkidle")
     await page.get_by_role("button", name="Réserver ces dates").click()
     await page.fill("input[name=fullName]", name)
     await page.fill("input[name=phone]", phone)
@@ -75,9 +83,9 @@ async def main():
         await page.goto(f"{BASE}/admin/planning", wait_until="networkidle")
         await page.screenshot(path=SH + "planning.png", full_page=True)
         b402 = sql("select id from apartments where code='B-402'")
-        await page.locator(f'a[href="/admin/reservations/nouvelle?apt={b402}&debut=2026-12-10"]').click()
+        await page.locator(f'a[href="/admin/reservations/nouvelle?apt={b402}&debut={S('2026-12-10')}"]').click()
         await page.wait_for_url(re.compile("nouvelle"), wait_until="commit"); await page.wait_for_load_state("networkidle")
-        ok("Clic sur le planning pré-remplit la réservation", await page.input_value("input[name=start]") == "2026-12-10")
+        ok("Clic sur le planning pré-remplit la réservation", await page.input_value("input[name=start]") == S('2026-12-10'))
         await page.get_by_role("button", name="Au mois / à l'année").click()
         await page.fill("input[name=months]", "2")
         await page.fill("input[name=fullName]", "Société Ambassade")
@@ -89,8 +97,8 @@ async def main():
         ok("Réservation équipe payée → confirmée", "Confirmée" in await page.locator(".admin-top").inner_text())
 
         # Chevauchement refusé pour l'équipe
-        await page.goto(f"{BASE}/admin/reservations/nouvelle?apt={b402}&debut=2026-12-20", wait_until="networkidle")
-        await page.fill("input[name=end]", "2026-12-22")
+        await page.goto(f"{BASE}/admin/reservations/nouvelle?apt={b402}&debut={S('2026-12-20')}", wait_until="networkidle")
+        await page.fill("input[name=end]", S('2026-12-22'))
         await page.fill("input[name=fullName]", "Doublon"); await page.fill("input[name=phone]", "+229 01 60 60 60 60")
         await page.get_by_role("button", name="Créer la réservation").click()
         await page.wait_for_selector("text=indiquez un prix", timeout=15000)
@@ -105,13 +113,13 @@ async def main():
         a101 = sql("select id from apartments where code='A-101'")
         await page.goto(f"{BASE}/admin/planning", wait_until="networkidle")
         await page.select_option("select[name=apartmentId]", a101)
-        await page.fill("input[name=start]", "2026-12-16"); await page.fill("input[name=end]", "2026-12-19")
+        await page.fill("input[name=start]", S('2026-12-16')); await page.fill("input[name=end]", S('2026-12-19'))
         await page.select_option("select[name=reason]", "USAGE_PERSONNEL")
         await page.get_by_role("button", name="Bloquer ces dates").click()
         await page.wait_for_selector("text=Dates bloquées. Elles", timeout=15000)
         ok("Blocage de dates enregistré", sql(f"select count(*) from availability_blocks where apartment_id={a101}") == "1")
         await page.select_option("select[name=apartmentId]", a101)
-        await page.fill("input[name=start]", "2026-12-12"); await page.fill("input[name=end]", "2026-12-14")
+        await page.fill("input[name=start]", S('2026-12-12')); await page.fill("input[name=end]", S('2026-12-14'))
         await page.get_by_role("button", name="Bloquer ces dates").click()
         await page.wait_for_selector("text=Impossible", timeout=15000)
         ok("Blocage sur une réservation confirmée refusé", True, (await page.locator(".alert-bad").inner_text())[:100])
@@ -120,7 +128,7 @@ async def main():
         pub = await ctx.new_page()
         await pub.goto(f"{BASE}/appartements/studio-cocotiers-a101", wait_until="networkidle")
         busy = await pub.locator(".book-box .cal-day.busy").all_inner_texts()
-        ok("Dates bloquées barrées sur le mini-site", all(x in busy for x in ["16", "17", "18"]), str(busy))
+        ok("Dates bloquées barrées sur le mini-site", all(str(int(S(x)[-2:])) in busy for x in ["2026-12-16", "2026-12-17", "2026-12-18"]), str(busy))
         await pub.screenshot(path=SH + "mini-site.png", full_page=True)
 
         # Archivage refusé si réservations à venir
@@ -131,15 +139,14 @@ async def main():
 
         # Upload : faux fichier image refusé, vraie photo acceptée, réordonnancement
         open("/tmp/faux.jpg", "w").write("<script>alert(1)</script>")
-        await page.set_input_files("input[name=photos]", "/tmp/faux.jpg")
-        await page.get_by_role("button", name="Ajouter les photos").click()
-        await page.wait_for_selector("text=n'est pas une image", timeout=15000)
+        await page.goto(f"{BASE}/admin/photos?apt={a101}", wait_until="networkidle")
+        await page.set_input_files(".drop input[type=file]", "/tmp/faux.jpg")
+        await page.wait_for_selector("text=n'est pas une photo", timeout=15000)
         ok("Faux fichier image refusé", True)
-        await page.set_input_files("input[name=photos]", "/home/claude/immo/uploads/demo/apt4-chambre.jpg")
-        await page.get_by_role("button", name="Ajouter les photos").click()
-        await page.wait_for_selector("text=photo(s) ajoutée(s)", timeout=15000)
+        await page.set_input_files(".drop input[type=file]", "/home/claude/immo/uploads/demo/apt4-chambre.jpg")
+        await page.wait_for_selector(".job.ok", timeout=15000); await asyncio.sleep(1)
         last = sql(f"select id from apartment_photos where apartment_id={a101} order by sort_order desc limit 1")
-        await page.locator(f'form:has(input[name=photoId][value="{last}"]):has(input[name=op][value=left]) button').click()
+        await page.locator(".mcard").last.get_by_role("button", name="Avancer").click()
         await page.wait_for_load_state("networkidle"); await asyncio.sleep(1)
         order = sql(f"select string_agg(id::text, ',' order by sort_order) from apartment_photos where apartment_id={a101}").split(",")
         ok("Photo déplacée vers la gauche", order.index(last) == len(order) - 2, str(order))
@@ -175,7 +182,7 @@ async def main():
         b301 = sql("select id from apartments where code='B-301'")
         await page.select_option("select[name=apartmentId]", b301)
         await page.fill("textarea[name=description]", "Remplacement du chauffe-eau")
-        await page.fill("input[name=planned]", "2027-02-10")
+        await page.fill("input[name=planned]", S('2027-02-10'))
         await page.fill("input[name=cost]", "85000")
         await page.select_option("select[name=blockDays]", "3")
         await page.get_by_role("button", name="Enregistrer").click()

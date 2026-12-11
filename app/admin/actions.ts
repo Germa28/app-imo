@@ -150,6 +150,7 @@ export async function payScheduleAction(fd: FormData) {
        VALUES ('REVENU', (SELECT id FROM categories WHERE name = 'Loyers'), $1, $2, $3, $4, $5, $6)`,
       [s.amount, s.due_date, `${s.label} ${s.reference}`, s.apartment_id, pay.id, u.id]);
     await c.query(`UPDATE rent_schedules SET paid = true WHERE id = $1`, [s.id]);
+    await c.query(`UPDATE charges SET status = 'PAYEE', payment_id = $2, paid_at = now() WHERE schedule_id = $1 AND status IN ('A_PAYER','DECLAREE')`, [s.id, pay.id]);
     await onRentPaid(c, s.id, method);
   });
   await log(u.id, "loyer encaissé", "rent_schedule", scheduleId);

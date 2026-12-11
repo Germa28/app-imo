@@ -2,6 +2,13 @@
 import asyncio, re, subprocess
 from playwright.async_api import async_playwright
 
+import datetime as _dt
+# Les dates de ces tests ont été écrites le 8 décembre 2026 ; les données de démonstration sont relatives à aujourd'hui.
+def S(iso):
+    today = (_dt.datetime.now(_dt.UTC) + _dt.timedelta(hours=1)).date()
+    return (_dt.date.fromisoformat(iso) + (today - _dt.date(2026, 12, 8))).isoformat()
+
+
 BASE = "http://localhost:3200"
 SH = "/home/claude/shots/v3-"
 results, errors = [], []
@@ -28,7 +35,7 @@ async def main():
         page.on("dialog", lambda d: asyncio.ensure_future(d.accept()))
 
         # --- Recherche par dates : A-101 est pris du 11 au 15 décembre ---
-        await page.goto(f"{BASE}/?arrivee=2026-12-12&depart=2026-12-14#appartements", wait_until="networkidle")
+        await page.goto(f"{BASE}/?arrivee={S('2026-12-12')}&depart={S('2026-12-14')}#appartements", wait_until="networkidle")
         names = await page.locator(".pc h3").all_inner_texts()
         ok("Recherche par dates exclut les appartements occupés", "Studio Cocotiers" not in names and len(names) >= 1, str(names))
         await page.goto(f"{BASE}/?sejour=mois&voyageurs=4#appartements", wait_until="networkidle")
@@ -50,7 +57,7 @@ async def main():
         ok("Mot de passe haché en base", sql("select password_hash from clients where email='aicha@exemple.bj'").startswith("$2"))
 
         # --- Réservation sous compte ---
-        await page.goto(f"{BASE}/appartements/f3-belvedere-301?arrivee=2026-12-16&depart=2026-12-19", wait_until="networkidle")
+        await page.goto(f"{BASE}/appartements/f3-belvedere-301?arrivee={S('2026-12-16')}&depart={S('2026-12-19')}", wait_until="networkidle")
         bd = await page.locator(".breakdown").inner_text()
         ok("Dates de la recherche reprises dans le calendrier", "3 nuits" in bd, bd.replace("\n", " | ")[:80])
         await page.get_by_role("button", name="Réserver ces dates").click()
@@ -72,7 +79,7 @@ async def main():
         ok("Annulation par le client libère les dates", sql(f"select status from bookings where reference='{ref1}'") == "ANNULEE")
 
         # Nouvelle réservation pour l'onglet « à payer »
-        await page.goto(f"{BASE}/appartements/f3-belvedere-301?arrivee=2026-12-16&depart=2026-12-19", wait_until="networkidle")
+        await page.goto(f"{BASE}/appartements/f3-belvedere-301?arrivee={S('2026-12-16')}&depart={S('2026-12-19')}", wait_until="networkidle")
         await page.get_by_role("button", name="Réserver ces dates").click()
         await page.get_by_role("button", name=re.compile("Continuer vers le paiement")).click()
         await settle(page, r"/reservation/RES-")
@@ -93,8 +100,7 @@ async def main():
         # --- Réservation anonyme puis création de compte depuis la page de paiement ---
         anon = await b.new_context(locale="fr-FR", viewport={"width": 1366, "height": 900})
         ap = await anon.new_page()
-        await ap.goto(f"{BASE}/appartements/f2-cocotiers-a203", wait_until="networkidle")
-        await pick_day(ap, 9); await pick_day(ap, 11)
+        await ap.goto(f"{BASE}/appartements/f2-cocotiers-a203?arrivee={S('2026-12-09')}&depart={S('2026-12-11')}", wait_until="networkidle")
         await ap.get_by_role("button", name="Réserver ces dates").click()
         await ap.fill("input[name=fullName]", "Koffi Agbo"); await ap.fill("input[name=phone]", "+229 01 62 62 62 62")
         await ap.get_by_role("button", name=re.compile("Continuer vers le paiement")).click()
@@ -111,8 +117,7 @@ async def main():
 
         # Rattachement avec un mauvais téléphone refusé
         anon2 = await b.new_context(locale="fr-FR"); bp = await anon2.new_page()
-        await bp.goto(f"{BASE}/appartements/f3-belvedere-301", wait_until="networkidle")
-        await pick_day(bp, 9); await pick_day(bp, 11)
+        await bp.goto(f"{BASE}/appartements/f3-belvedere-301?arrivee={S('2026-12-09')}&depart={S('2026-12-11')}", wait_until="networkidle")
         await bp.get_by_role("button", name="Réserver ces dates").click()
         await bp.fill("input[name=fullName]", "Autre Personne"); await bp.fill("input[name=phone]", "+229 01 63 63 63 63")
         await bp.get_by_role("button", name=re.compile("Continuer vers le paiement")).click()

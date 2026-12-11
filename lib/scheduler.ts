@@ -10,6 +10,7 @@ import {
 import { fcfa } from "./format";
 import { syncDueFeeds } from "./ical";
 import { ensureHousekeeping } from "./housekeeping";
+import { ensureRentCharges } from "./charges";
 
 const LOCK = 4202;
 
@@ -67,8 +68,9 @@ export async function runScheduler(): Promise<RunReport> {
         report.sejours_termines = rows.length;
       }
 
-      // 5. Loyers : J-3, jour J, retard de 3 jours (à partir de 8 h)
+      // 5. Loyers : payables en ligne 7 jours avant, puis rappels J-3, jour J, retard de 3 jours (à partir de 8 h)
       if (hour >= 8) {
+        report.loyers_a_payer = await ensureRentCharges(c);
         const q = (d: string) => c.query(
           `SELECT s.id FROM rent_schedules s JOIN bookings b ON b.id = s.booking_id
            WHERE NOT s.paid AND b.status = 'CONFIRMEE' AND s.due_date = $1`, [d]);

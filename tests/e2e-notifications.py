@@ -2,6 +2,13 @@
 import asyncio, re, subprocess, json, urllib.request
 from playwright.async_api import async_playwright
 
+import datetime as _dt
+# Dates écrites le 8 décembre 2026 ; les données de démonstration sont relatives à aujourd'hui.
+def S(iso):
+    today = (_dt.datetime.now(_dt.UTC) + _dt.timedelta(hours=1)).date()
+    return (_dt.date.fromisoformat(iso) + (today - _dt.date(2026, 12, 8))).isoformat()
+
+
 BASE = "http://localhost:3200"
 FAKE = "http://localhost:3998"
 SH = "/home/claude/shots/n-"
@@ -54,8 +61,7 @@ async def main():
         # ===== 1. Réservation en ligne : client + équipe =====
         c1 = await b.new_context(locale="fr-FR", viewport={"width": 1366, "height": 900}); cp = await c1.new_page()
         cp.on("pageerror", lambda e: errors.append(str(e))); cp.on("dialog", lambda d: asyncio.ensure_future(d.accept()))
-        await cp.goto(f"{BASE}/appartements/f2-cocotiers-a203", wait_until="networkidle")
-        await pick_day(cp, 9); await pick_day(cp, 11)
+        await cp.goto(f"{BASE}/appartements/f2-cocotiers-a203?arrivee={S('2026-12-09')}&depart={S('2026-12-11')}", wait_until="networkidle")
         await cp.get_by_role("button", name="Réserver ces dates").click()
         await cp.fill("input[name=fullName]", "Awa Hounkpè"); await cp.fill("input[name=phone]", "01 97 55 44 33")
         await cp.fill("input[name=email]", "awa@exemple.bj")

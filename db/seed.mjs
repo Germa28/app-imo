@@ -109,6 +109,21 @@ const cats = [
 ];
 for (const c of cats) await q("INSERT INTO categories (name, direction) VALUES ($1,$2) ON CONFLICT (name) DO NOTHING", c);
 
+// ---------- Services en plus (prix à ajuster dans l'admin ; désactivés hors démonstration) ----------
+const services = [
+  ["Navette aéroport", "Airport transfer", "Un chauffeur vous attend à l'aéroport de Cotonou avec votre nom.", "A driver waits for you at Cotonou airport with your name.", "car", 15000, "SEJOUR", 1, 24, true, false],
+  ["Courses avant l'arrivée", "Groceries before arrival", "Eau, pain, fruits, café et petit-déjeuner du premier matin déposés dans le frigo.", "Water, bread, fruit, coffee and first breakfast in the fridge.", "basket", 12000, "SEJOUR", 1, 24, true, false],
+  ["Arrivée anticipée (dès 10 h)", "Early check-in (from 10 am)", "Entrez dans l'appartement dès 10 h au lieu de 14 h.", "Get in from 10 am instead of 2 pm.", "sunrise", 10000, "SEJOUR", 1, 24, true, false],
+  ["Départ tardif (jusqu'à 16 h)", "Late check-out (until 4 pm)", "Gardez l'appartement jusqu'à 16 h le jour du départ.", "Keep the apartment until 4 pm on departure day.", "clock", 10000, "SEJOUR", 1, 24, true, true],
+  ["Ménage supplémentaire", "Extra cleaning", "Ménage complet et draps changés pendant votre séjour.", "Full cleaning and fresh sheets during your stay.", "sparkles", 7500, "UNITE", 10, 24, true, true],
+  ["Petit-déjeuner livré", "Breakfast delivered", "Petit-déjeuner local livré chaque matin à 8 h.", "Local breakfast delivered every morning at 8 am.", "coffee", 4000, "NUIT", 1, 24, true, true],
+  ["Lit bébé et chaise haute", "Baby cot and high chair", "Installés avant votre arrivée.", "Set up before you arrive.", "baby", 5000, "SEJOUR", 1, 48, true, true],
+];
+let so = 0;
+for (const sv of services) await q(`INSERT INTO services (name, name_en, description, description_en, icon, price, unit, max_qty, notice_hours, bookable, during_stay, active, sort_order)
+  VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`, [...sv, demo, so++]);
+await q(`UPDATE services SET is_cleaning = true WHERE icon = 'sparkles'`);
+
 if (!demo) {
   console.log("Base prête, sans données de démonstration. Ajoutez vos résidences et appartements depuis l'administration.");
   await client.end();
@@ -172,8 +187,9 @@ for (const a of apts) {
   ids.push(id);
   let i = 0;
   for (const s of ["salon", "chambre", "cuisine", "salle-de-bain", "facade"]) {
-    await q(`INSERT INTO apartment_photos (apartment_id, url, caption, sort_order) VALUES ($1,$2,$3,$4)`, [
-      id, `/uploads/demo/apt${a.palette}-${s}.jpg`, captions[s], i++,
+    const room = { salon: "salon", chambre: "chambre", cuisine: "cuisine", "salle-de-bain": "sdb", facade: "residence" }[s];
+    await q(`INSERT INTO apartment_photos (apartment_id, url, caption, sort_order, room, showcase) VALUES ($1,$2,$3,$4,$5,$6)`, [
+      id, `/uploads/demo/apt${a.palette}-${s}.jpg`, captions[s], i++, room, s === "salon",
     ]);
   }
   for (const label of a.amen) await q(`INSERT INTO amenities (apartment_id, label) VALUES ($1,$2)`, [id, label]);
@@ -225,5 +241,23 @@ for (const [apt, s1, e1, name, rating, comment] of past) {
 }
 await q(`UPDATE reviews SET reply = 'Merci Marc ! Nous avons depuis installé la fibre : le wifi est bien plus rapide.' WHERE author_name = 'Marc L.'`);
 await q(`INSERT INTO promo_codes (code, pct, note) VALUES ('BIENVENUE10', 10, 'Code de démonstration')`);
+
+// ---------- Quartier (démonstration) ----------
+await q(`UPDATE properties SET airport_minutes = 15, area_intro = 'Fidjrossè, côté plage : on vit au rythme de la mer, entre maquis animés et couchers de soleil sur l''Atlantique.' WHERE id = $1`, [prop]);
+await q(`UPDATE properties SET airport_minutes = 10, area_intro = 'Haie Vive, le quartier des ambassades : calme, sûr, et les meilleurs restaurants de Cotonou à pied.' WHERE id = $1`, [prop2]);
+const places = [
+  [prop, "Plage de Fidjrossè", "PLAGE", 6, null, "Coucher de soleil garanti"],
+  [prop, "Supermarché Erevan", "SUPERMARCHE", null, 5, null],
+  [prop, "Pharmacie de la Plage", "PHARMACIE", 4, null, "Garde le week-end"],
+  [prop, "Maquis Chez Maman Bénin", "RESTAURANT", 8, null, "Cuisine béninoise"],
+  [prop, "Ecobank (DAB)", "BANQUE", 7, null, null],
+  [prop2, "Restaurants de Haie Vive", "RESTAURANT", 3, null, "Une vingtaine d'adresses"],
+  [prop2, "Supermarché Mont Sinaï", "SUPERMARCHE", 6, null, null],
+  [prop2, "Pharmacie Haie Vive", "PHARMACIE", 4, null, null],
+  [prop2, "Café Vanilla", "CAFE", 5, null, "Wi-Fi rapide"],
+  [prop2, "Clinique Mahouna", "SANTE", null, 6, null],
+];
+let po = 0;
+for (const pl of places) await q(`INSERT INTO places (property_id, name, category, walk_minutes, drive_minutes, note, sort_order) VALUES ($1,$2,$3,$4,$5,$6,$7)`, [...pl, po++]);
 console.log("Données de démonstration créées.");
 await client.end();

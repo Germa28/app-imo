@@ -5,14 +5,14 @@ export type Settings = {
   name: string; tagline: string | null; phone: string | null; whatsapp: string | null; email: string | null;
   address: string | null; currency: string; hold_hours: number; payment_note: string | null; allocation_key: string;
   brand_color: string; accent_color: string;
-  require_2fa_staff: boolean; housekeeping_checklist: string; tagline_en: string | null; font_pair: string; ambiance: string;
+  require_2fa_staff: boolean; housekeeping_checklist: string; tagline_en: string | null; font_pair: string; ambiance: string; emergency_numbers: string | null; assistant_token_hint: string | null;
   weekend_pct: number; week_discount_pct: number; month_discount_pct: number;
 };
 
 export async function getSettings(): Promise<Settings> {
   const s = await one<Settings>("SELECT * FROM company_settings WHERE id = 1");
   return s ?? { name: "Mon entreprise", tagline: null, phone: null, whatsapp: null, email: null, address: null, currency: "FCFA", hold_hours: 24, payment_note: null, allocation_key: "AUCUNE", brand_color: "#262A7A", accent_color: "#E2A33B",
-    require_2fa_staff: false, housekeeping_checklist: "", tagline_en: null, font_pair: "jakarta", ambiance: "lumiere", weekend_pct: 0, week_discount_pct: 0, month_discount_pct: 0 };
+    require_2fa_staff: false, housekeeping_checklist: "", tagline_en: null, font_pair: "jakarta", ambiance: "lumiere", emergency_numbers: null, assistant_token_hint: null, weekend_pct: 0, week_discount_pct: 0, month_discount_pct: 0 };
 }
 
 export type ApartmentCard = {
@@ -21,17 +21,18 @@ export type ApartmentCard = {
   nightly_price: number | null; monthly_price: number | null; allow_short: boolean; allow_monthly: boolean;
   bathrooms: number; property_name: string; neighborhood: string | null; city: string; cover: string | null;
   rating?: number | null; reviews?: number; gallery?: string[];
+  cleaning_fee?: number; deposit?: number; advance_months?: number; min_nights?: number;
 };
 
 export async function getPublishedApartments(): Promise<ApartmentCard[]> {
   return query<ApartmentCard>(`
     SELECT a.id, a.slug, a.code, a.name, a.type, a.summary, a.surface, a.bedrooms, a.bathrooms, a.capacity,
-           a.nightly_price, a.monthly_price, a.allow_short, a.allow_monthly,
+           a.nightly_price, a.monthly_price, a.allow_short, a.allow_monthly, a.cleaning_fee, a.deposit, a.advance_months, a.min_nights,
            p.name AS property_name, p.neighborhood, p.city,
-           (SELECT url FROM apartment_photos ph WHERE ph.apartment_id = a.id ORDER BY sort_order, id LIMIT 1) AS cover,
+           (SELECT COALESCE(thumb_url, url) FROM apartment_photos ph WHERE ph.apartment_id = a.id ORDER BY sort_order, id LIMIT 1) AS cover,
            (SELECT round(avg(rating)::numeric, 1)::float FROM reviews r WHERE r.apartment_id = a.id AND NOT r.hidden) AS rating,
            (SELECT count(*)::int FROM reviews r WHERE r.apartment_id = a.id AND NOT r.hidden) AS reviews,
-           (SELECT COALESCE(array_agg(x.url ORDER BY x.sort_order, x.id), '{}') FROM (SELECT url, sort_order, id FROM apartment_photos ph
+           (SELECT COALESCE(array_agg(x.url ORDER BY x.sort_order, x.id), '{}') FROM (SELECT COALESCE(thumb_url, url) AS url, sort_order, id FROM apartment_photos ph
               WHERE ph.apartment_id = a.id ORDER BY sort_order, id LIMIT 5) x) AS gallery
     FROM apartments a JOIN buildings b ON b.id = a.building_id JOIN properties p ON p.id = b.property_id
     WHERE a.published AND NOT a.archived AND a.status = 'DISPONIBLE'
@@ -47,12 +48,12 @@ export async function searchApartments(f: Search): Promise<ApartmentCard[]> {
   const end = isDate(f.depart) && start && f.depart! > start ? f.depart! : start ? addDays(start, 1) : null;
   return query<ApartmentCard>(`
     SELECT a.id, a.slug, a.code, a.name, a.type, a.summary, a.surface, a.bedrooms, a.bathrooms, a.capacity,
-           a.nightly_price, a.monthly_price, a.allow_short, a.allow_monthly,
+           a.nightly_price, a.monthly_price, a.allow_short, a.allow_monthly, a.cleaning_fee, a.deposit, a.advance_months, a.min_nights,
            p.name AS property_name, p.neighborhood, p.city,
-           (SELECT url FROM apartment_photos ph WHERE ph.apartment_id = a.id ORDER BY sort_order, id LIMIT 1) AS cover,
+           (SELECT COALESCE(thumb_url, url) FROM apartment_photos ph WHERE ph.apartment_id = a.id ORDER BY sort_order, id LIMIT 1) AS cover,
            (SELECT round(avg(rating)::numeric, 1)::float FROM reviews r WHERE r.apartment_id = a.id AND NOT r.hidden) AS rating,
            (SELECT count(*)::int FROM reviews r WHERE r.apartment_id = a.id AND NOT r.hidden) AS reviews,
-           (SELECT COALESCE(array_agg(x.url ORDER BY x.sort_order, x.id), '{}') FROM (SELECT url, sort_order, id FROM apartment_photos ph
+           (SELECT COALESCE(array_agg(x.url ORDER BY x.sort_order, x.id), '{}') FROM (SELECT COALESCE(thumb_url, url) AS url, sort_order, id FROM apartment_photos ph
               WHERE ph.apartment_id = a.id ORDER BY sort_order, id LIMIT 5) x) AS gallery
     FROM apartments a JOIN buildings b ON b.id = a.building_id JOIN properties p ON p.id = b.property_id
     WHERE a.published AND NOT a.archived AND a.status = 'DISPONIBLE'
@@ -104,7 +105,8 @@ export type ApartmentFull = ApartmentCard & {
   description: string | null; floor: number | null; status: string; published: boolean;
   cleaning_fee: number; deposit: number; advance_months: number; min_nights: number;
   building_name: string; property_address: string | null; property_description: string | null;
-  photos: { id: number; url: string; caption: string | null }[];
+  photos: { id: number; url: string; thumb_url: string | null; caption: string | null; room: string | null }[];
+  video_url: string | null; video_poster: string | null;
   amenities: string[];
 };
 
@@ -115,7 +117,7 @@ export async function getApartmentBySlug(slug: string): Promise<ApartmentFull | 
     FROM apartments a JOIN buildings b ON b.id = a.building_id JOIN properties p ON p.id = b.property_id
     WHERE a.slug = $1 AND NOT a.archived`, [slug]);
   if (!a) return null;
-  a.photos = await query("SELECT id, url, caption FROM apartment_photos WHERE apartment_id = $1 ORDER BY sort_order, id", [a.id]);
+  a.photos = await query("SELECT id, url, thumb_url, caption, room FROM apartment_photos WHERE apartment_id = $1 ORDER BY sort_order, id", [a.id]);
   a.amenities = (await query<{ label: string }>("SELECT label FROM amenities WHERE apartment_id = $1 ORDER BY id", [a.id])).map((r) => r.label);
   return a;
 }
@@ -155,4 +157,29 @@ export function nextFreeDate(ranges: { start: string; end: string }[]): string {
 
 export function horizon(): string {
   return addMonths(todayISO(), 12);
+}
+
+/** Photos de la vitrine (étoile dans la photothèque), sinon la plus belle photo de chaque appartement. Taille pleine. */
+export async function getShowcase(limit = 6): Promise<{ url: string; apartment_id: number; room: string | null }[]> {
+  const star = await query<{ url: string; apartment_id: number; room: string | null }>(`
+    SELECT ph.url, ph.apartment_id, ph.room FROM apartment_photos ph JOIN apartments a ON a.id = ph.apartment_id
+    WHERE ph.showcase AND a.published AND NOT a.archived ORDER BY random() LIMIT $1`, [limit]);
+  if (star.length >= 2) return star;
+  return query(`SELECT DISTINCT ON (a.id) ph.url, a.id AS apartment_id, ph.room FROM apartments a JOIN apartment_photos ph ON ph.apartment_id = a.id
+    WHERE a.published AND NOT a.archived ORDER BY a.id, (ph.room = 'salon') DESC NULLS LAST, ph.sort_order, ph.id LIMIT $1`, [limit]);
+}
+
+export type ResidenceSpread = { id: number; name: string; neighborhood: string | null; city: string; intro: string | null; intro_en: string | null; photo: string | null; n: number; from: number | null };
+
+/** Les résidences, chacune avec sa plus belle photo (en grand sur l'accueil). */
+export async function getResidences(): Promise<ResidenceSpread[]> {
+  return query<ResidenceSpread>(`
+    SELECT p.id, p.name, p.neighborhood, p.city, p.area_intro AS intro, p.area_intro_en AS intro_en, count(DISTINCT a.id)::int AS n,
+      min(a.nightly_price) FILTER (WHERE a.allow_short) AS "from",
+      (SELECT ph.url FROM apartment_photos ph JOIN apartments a2 ON a2.id = ph.apartment_id JOIN buildings b2 ON b2.id = a2.building_id
+        WHERE b2.property_id = p.id AND a2.published AND NOT a2.archived
+        ORDER BY ph.showcase DESC, (ph.room IN ('residence','exterieur','vue')) DESC NULLS LAST, (ph.caption ILIKE '%résidence%') DESC, ph.sort_order, ph.id LIMIT 1) AS photo
+    FROM properties p JOIN buildings b ON b.property_id = p.id JOIN apartments a ON a.building_id = b.id
+    WHERE a.published AND NOT a.archived AND a.status = 'DISPONIBLE'
+    GROUP BY p.id ORDER BY p.name`);
 }

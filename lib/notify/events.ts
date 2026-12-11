@@ -241,7 +241,7 @@ export async function onRentDue(db: Db, scheduleId: number, stage: "j3" | "j0" |
   const b = await bookingCtx(db, s.booking_id);
   const titles = { j3: `Loyer dans 3 jours · ${fcfa(s.amount)}`, j0: `Loyer à payer aujourd'hui · ${fcfa(s.amount)}`, retard: `Loyer en retard · ${fcfa(s.amount)}` };
   await notify(db, { clientId: b.cid }, {
-    kind: "loyer", bookingId: b.id, link: `/reservation/${b.reference}`, dedupe: `rent-${stage}:${s.id}`,
+    kind: "loyer", bookingId: b.id, link: `/compte/sejour/${b.reference}`, dedupe: `rent-${stage}:${s.id}`,
     title: titles[stage],
     body: `${s.label} pour ${b.apt}, échéance du ${formatDate(s.due_date)}. Indiquez ${b.reference} dans le motif du paiement.`,
     email: { heading: titles[stage], intro: `Bonjour ${first(b.full_name)},\n${stage === "retard" ? "nous n'avons pas encore reçu votre loyer." : "voici un rappel pour votre prochain loyer."} Indiquez la référence ${b.reference} dans le motif du paiement.`,

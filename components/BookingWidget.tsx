@@ -5,13 +5,16 @@ import { quote, type PricedApartment, type StayMode, type PricingRules, type Pro
 import { overlaps } from "@/lib/dates";
 import { useI18n } from "./Prefs";
 import { bookAction, checkPromoAction, type BookState, type PromoState } from "@/app/(site)/actions";
+import { serviceTotal, serviceOpen, serviceName, serviceDesc, UNIT_LABEL, type Service } from "@/lib/services";
+import ServiceIcon from "./ServiceIcon";
 
 type Range = { start: string; end: string };
 
 export default function BookingWidget({
-  apartment, apartmentId, capacity, blocked, today, maxDate, initialStart, initialEnd, me, rules,
+  apartment, apartmentId, capacity, blocked, today, maxDate, initialStart, initialEnd, me, rules, services = [],
 }: {
   rules?: PricingRules;
+  services?: Service[];
   apartment: PricedApartment; apartmentId: number; capacity: number;
   blocked: Range[]; today: string; maxDate: string;
   initialStart?: string; initialEnd?: string;
@@ -34,6 +37,8 @@ export default function BookingWidget({
   const [promoInput, setPromoInput] = useState("");
   const [promoOff, setPromoOff] = useState(false);
   const promo: Promo | null = !promoOff && promoState?.promo ? promoState.promo : null;
+  const [guests, setGuests] = useState(Math.min(2, capacity));
+  const [picks, setPicks] = useState<Record<number, number>>({});
 
   const conflict = (s: string, e: string) => blocked.some((r) => overlaps(s, e, r.start, r.end));
 
@@ -55,6 +60,10 @@ export default function BookingWidget({
   const ready = !!q?.ok && !monthConflict;
 
   const headPrice = mode === "nuit" ? apartment.nightly_price : apartment.monthly_price;
+  const nights = q?.ok ? (q.nights ?? Math.round((Date.parse(q.endDate) - Date.parse(q.startDate)) / 864e5)) : 1;
+  const chosen = services.filter((s) => picks[s.id]);
+  const extras = chosen.reduce((n, s) => n + serviceTotal(s, picks[s.id], nights, guests), 0);
+  const toggle = (s: Service, qty: number) => setPicks((p) => { const n = { ...p }; if (qty > 0) n[s.id] = qty; else delete n[s.id]; return n; });
 
   return (
     <div className="card book-box" id="reserver">
@@ -156,6 +165,7 @@ export default function BookingWidget({
           <input type="hidden" name="endDate" value={end ?? ""} />
           <input type="hidden" name="months" value={months} />
           <input type="hidden" name="promoCode" value={q?.ok && q.promo ? q.promo : ""} />
+          <input type="hidden" name="services" value={JSON.stringify(chosen.map((s) => ({ id: s.id, qty: picks[s.id] })))} />
           <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
             <label>Ne pas remplir<input type="text" name="website" tabIndex={-1} autoComplete="off" /></label>
           </div>
@@ -167,11 +177,43 @@ export default function BookingWidget({
               <input type="tel" name="phone" required autoComplete="tel" placeholder="+229 01 XX XX XX XX" defaultValue={me?.phone ?? ""} />
             </label>
             <label className="field">{t.people}
-              <select name="guests" defaultValue={Math.min(2, capacity)}>
+              <select name="guests" value={guests} onChange={(e) => setGuests(Number(e.target.value))}>
                 {Array.from({ length: capacity }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
               </select>
             </label>
           </div>
+          {services.length > 0 && q?.ok && (
+            <fieldset className="svc">
+              <legend>{t.addToStay}</legend>
+              <p className="tiny">{t.addToStayLead}</p>
+              {services.map((s) => {
+                const open = serviceOpen(s, q.startDate);
+                const qty = picks[s.id] ?? 0;
+                const price = serviceTotal(s, Math.max(1, qty), nights, guests);
+                return (
+                  <div key={s.id} className={`svc-row${qty ? " on" : ""}${open ? "" : " off"}`}>
+                    <label className="svc-main">
+                      <input type="checkbox" checked={!!qty} disabled={!open} onChange={(e) => toggle(s, e.target.checked ? 1 : 0)} />
+                      <span className="svc-ico"><ServiceIcon name={s.icon} /></span>
+                      <span className="svc-tx">
+                        <b>{serviceName(s, lang)}</b>
+                        <small>{open ? serviceDesc(s, lang) : t.svcNotice(s.notice_hours)}</small>
+                      </span>
+                      <span className="svc-price">{fcfa(price)}<small>{s.unit === "SEJOUR" ? "" : UNIT_LABEL[s.unit][lang]}</small></span>
+                    </label>
+                    {qty > 0 && s.unit === "UNITE" && s.max_qty > 1 && (
+                      <div className="svc-qty">
+                        <button type="button" onClick={() => toggle(s, qty - 1)} aria-label="−">−</button>
+                        <b>{qty}</b>
+                        <button type="button" onClick={() => toggle(s, Math.min(s.max_qty, qty + 1))} aria-label="+">+</button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+              {extras > 0 && <div className="svc-total"><span>{t.svcAdded(chosen.length)}</span><b>+ {fcfa(extras)}</b></div>}
+            </fieldset>
+          )}
           <label className="field">{t.email} <span className="hint" style={{ display: "inline" }}>{t.optional}</span>
             <input type="email" name="email" autoComplete="email" defaultValue={me?.email ?? ""} />
           </label>
@@ -182,7 +224,7 @@ export default function BookingWidget({
           {me ? <p className="tiny" style={{ marginTop: -4 }}>{t.addedToAccount}</p>
             : <p className="tiny" style={{ marginTop: -4 }}>{t.noAccountNeeded}</p>}
           <button type="submit" className="btn btn-primary btn-block" disabled={pending}>
-            {pending ? t.saving : t.continuePay(q?.ok ? fcfa(q.dueNow) : "")}
+            {pending ? t.saving : t.continuePay(q?.ok ? fcfa(q.dueNow + extras) : "")}
           </button>
           <button type="button" className="btn btn-ghost btn-block" style={{ marginTop: 8 }} onClick={() => setStep("dates")}>
             {t.changeDates}

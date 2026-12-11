@@ -4,6 +4,8 @@ import { query } from "@/lib/db";
 import ActionForm, { Submit } from "@/components/ActionForm";
 import { addPropertyAction, addBuildingAction } from "../../actions";
 import { updatePropertyAction, updateBuildingAction } from "../../actions-gestion";
+import { saveAreaAction, addPlaceAction, deletePlaceAction } from "../../actions-quartier";
+import { PLACE_CATS } from "@/lib/places";
 
 const TYPES: Record<string, string> = { RESIDENCE: "Résidence", IMMEUBLE: "Immeuble", VILLA: "Villa" };
 
@@ -33,6 +35,7 @@ export default async function Residences() {
   const props = await query(`SELECT * FROM properties ORDER BY name`);
   const buildings = await query(`SELECT b.*, (SELECT count(*) FROM apartments a WHERE a.building_id = b.id AND NOT a.archived) AS apts FROM buildings b ORDER BY b.name`);
   const apts = await query(`SELECT id, code, name, building_id FROM apartments WHERE NOT archived ORDER BY code`);
+  const places = await query(`SELECT * FROM places ORDER BY sort_order, id`);
 
   return (
     <>
@@ -72,6 +75,39 @@ export default async function Residences() {
                 <input type="number" name="floors" placeholder="Étages" style={{ marginTop: 0, width: 100 }} />
                 <button className="btn btn-ghost btn-sm">Ajouter le bâtiment</button>
               </form>
+              <details className="area-adm">
+                <summary>Le quartier · {places.filter((x) => x.property_id === p.id).length} lieu(x) utile(s){p.airport_minutes ? ` · aéroport à ${p.airport_minutes} min` : ""}</summary>
+                <p className="tiny">Affiché sur la fiche de chaque appartement, dans « Vivre à {p.neighborhood ?? "…"} ».</p>
+                <ActionForm action={saveAreaAction}>
+                  <input type="hidden" name="propertyId" value={p.id} />
+                  <label className="field">Le quartier en deux phrases<textarea name="area_intro" defaultValue={p.area_intro ?? ""} maxLength={600} style={{ minHeight: 60 }} placeholder="Quartier calme des ambassades, à deux pas des restaurants de la route des pêches." /></label>
+                  <label className="field">En anglais <span className="hint" style={{ display: "inline" }}>facultatif</span><textarea name="area_intro_en" defaultValue={p.area_intro_en ?? ""} maxLength={600} style={{ minHeight: 50 }} /></label>
+                  <label className="field">Aéroport de Cotonou en voiture (minutes)<input name="airport_minutes" inputMode="numeric" defaultValue={p.airport_minutes ?? ""} style={{ maxWidth: 160 }} /></label>
+                  <Submit className="btn btn-ghost btn-sm">Enregistrer</Submit>
+                </ActionForm>
+                <div className="place-list">
+                  {places.filter((x) => x.property_id === p.id).map((x) => (
+                    <form key={x.id} action={deletePlaceAction} className="place-row">
+                      <input type="hidden" name="id" value={x.id} />
+                      <span><b>{x.name}</b> <small>{PLACE_CATS[x.category]?.fr} · {x.walk_minutes != null ? `${x.walk_minutes} min à pied` : ""}{x.walk_minutes != null && x.drive_minutes != null ? " · " : ""}{x.drive_minutes != null ? `${x.drive_minutes} min en voiture` : ""}{x.note ? ` · ${x.note}` : ""}</small></span>
+                      <button className="btn btn-ghost btn-sm" aria-label={`Retirer ${x.name}`}>Retirer</button>
+                    </form>
+                  ))}
+                </div>
+                <ActionForm action={addPlaceAction} resetOnSuccess>
+                  <input type="hidden" name="propertyId" value={p.id} />
+                  <div className="row-2">
+                    <label className="field">Lieu<input name="name" maxLength={80} required placeholder="Supermarché Erevan" /></label>
+                    <label className="field">Catégorie<select name="category" defaultValue="RESTAURANT">{Object.entries(PLACE_CATS).map(([k, v]) => <option key={k} value={k}>{v.fr}</option>)}</select></label>
+                  </div>
+                  <div className="row-3">
+                    <label className="field">À pied (min)<input name="walk_minutes" inputMode="numeric" /></label>
+                    <label className="field">En voiture (min)<input name="drive_minutes" inputMode="numeric" /></label>
+                    <label className="field">Petit mot<input name="note" maxLength={140} placeholder="Ouvert 24 h/24" /></label>
+                  </div>
+                  <Submit className="btn btn-primary btn-sm">Ajouter le lieu</Submit>
+                </ActionForm>
+              </details>
               <details style={{ marginTop: 14 }}>
                 <summary className="btn btn-ghost btn-sm" style={{ listStyle: "none", display: "inline-flex" }}>Modifier la résidence</summary>
                 <ActionForm action={updatePropertyAction} style={{ marginTop: 14 }}>

@@ -2,14 +2,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard, CalendarRange, ClipboardList, Users, Building, Landmark, Wrench, Wallet, UserCog, ScrollText, Settings, Sparkles, Tags, Star, type LucideIcon,
+  LayoutDashboard, CalendarRange, ClipboardList, Users, Building, Landmark, Wrench, Wallet, UserCog, ScrollText, Settings, Sparkles, Tags, Star, Images, ConciergeBell, type LucideIcon,
 } from "lucide-react";
 
 const ICONS: Record<string, LucideIcon> = {
   "/admin": LayoutDashboard, "/admin/planning": CalendarRange, "/admin/reservations": ClipboardList, "/admin/clients": Users,
   "/admin/appartements": Building, "/admin/residences": Landmark, "/admin/maintenance": Wrench, "/admin/finances": Wallet,
   "/admin/employes": UserCog, "/admin/journal": ScrollText, "/admin/parametres": Settings,
-  "/admin/menage": Sparkles, "/admin/tarifs": Tags, "/admin/avis": Star,
+  "/admin/menage": Sparkles, "/admin/tarifs": Tags, "/admin/avis": Star, "/admin/photos": Images, "/admin/services": ConciergeBell,
 };
 
 export type NavGroup = { title: string; links: { href: string; label: string }[] };

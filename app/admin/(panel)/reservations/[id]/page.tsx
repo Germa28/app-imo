@@ -7,6 +7,7 @@ import { fcfa, plural, STAY_LABEL } from "@/lib/format";
 import { formatDate, todayISO } from "@/lib/dates";
 import StatusBadge from "@/components/StatusBadge";
 import DocumentLinks from "@/components/DocumentLinks";
+import StayAdmin from "@/components/admin/StayAdmin";
 import ActionForm, { Submit, ConfirmButton } from "@/components/ActionForm";
 import { confirmPaymentAction, payScheduleAction, setBookingStatusAction, returnDepositAction } from "../../../actions";
 
@@ -107,6 +108,7 @@ export default async function BookingDetail({ params, searchParams }: { params: 
               </tbody></table></div>
             )}
           </div>
+          <StayAdmin bookingId={b.id} status={b.status} canPay={canPay} canManage={canManage} />
         </div>
 
         <div style={{ display: "grid", gap: 20 }}>

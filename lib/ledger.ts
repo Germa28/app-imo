@@ -36,12 +36,16 @@ export async function recordBookingPayment(c: pg.PoolClient, p: {
     `INSERT INTO transactions (direction, category_id, amount, date, label, apartment_id, payment_id, created_by)
      VALUES ('REVENU',$1,$2,$3,$4,$5,$6,$7)`, [category, amt, date, label, b.apartment_id, pay.id, p.userId ?? null]);
 
+  // services en plus (navette, départ tardif…) : leur propre catégorie
+  const svc = Math.min(p.amount, b.services_total ?? 0);
+  if (svc > 0) await ledger(await cat("Services"), svc, b.start_date, `Services ${b.reference}`);
+  const stayAmount = p.amount - svc;
   if (b.stay_type === "COURT") {
-    const nuitees = Math.min(p.amount, b.subtotal);
-    await ledger(await cat("Nuitées"), nuitees, b.start_date, `Nuitées ${b.reference}`);
-    if (p.amount > nuitees) await ledger(await cat("Frais de ménage"), p.amount - nuitees, b.start_date, `Ménage ${b.reference}`);
+    const nuitees = Math.min(stayAmount, b.subtotal);
+    if (nuitees > 0) await ledger(await cat("Nuitées"), nuitees, b.start_date, `Nuitées ${b.reference}`);
+    if (stayAmount > nuitees) await ledger(await cat("Frais de ménage"), stayAmount - nuitees, b.start_date, `Ménage ${b.reference}`);
   } else {
-    let rest = p.amount;
+    let rest = stayAmount;
     if (b.deposit > 0 && rest >= b.deposit) {
       rest -= b.deposit;
       await c.query(`UPDATE bookings SET deposit_status = 'DETENUE' WHERE id = $1`, [b.id]);
