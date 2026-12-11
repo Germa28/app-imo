@@ -318,3 +318,6 @@ html[data-theme="dark"] .site-root .pc-price b { color: var(--ink) !important; }
   .f2-col h4 { flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+/* carte verrouillée sur écran tactile : la page défile normalement par-dessus */
+.places-map.map-locked, .places-map.map-locked .leaflet-container { touch-action: pan-x pan-y !important; }
+.places-map.map-locked::after { content: attr(data-hint); position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 1000; padding: 8px 14px; border-radius: 999px; background: rgba(15, 18, 40, .72); color: #fff; font-size: 13px; white-space: nowrap; pointer-events: none; }
