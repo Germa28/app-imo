@@ -5,6 +5,7 @@ import { KeyRound, Smartphone, Star, ArrowRight } from "lucide-react";
 import { AmenityIcon } from "@/components/icons";
 import { amenityL, type Lang } from "@/lib/i18n";
 import type { ResidenceSpread } from "@/lib/data";
+import { srcSet } from "@/lib/img";
 
 type T = Record<string, any>;
 
@@ -28,7 +29,7 @@ export function ResidenceSpreads({ t, lang, items, money }: { t: T; lang: Lang; 
       {items.map((r, k) => (
         <article key={r.id} className={`spread${k % 2 ? " alt" : ""}`}>
           <div className="spread-photo">
-            {r.photo ? <img src={r.photo} alt="" loading={k ? "lazy" : "eager"} /> : <span className="spread-ph" aria-hidden />}
+            {r.photo ? <img src={r.photo} srcSet={srcSet(r.photo)} sizes="100vw" alt="" loading="lazy" decoding="async" /> : <span className="spread-ph" aria-hidden />}
           </div>
           <div className="spread-copy">
             <span className="spread-where">{[r.neighborhood, r.city].filter(Boolean).join(" · ")}</span>
@@ -50,7 +51,7 @@ export function ReadyBand({ t, lang, total, amenities, photo }: { t: T; lang: La
     <section className="ready-band" aria-labelledby="ready-t">
       <div className="container ready-in">
         <div className="ready-photo">
-          {photo ? <img src={photo} alt="" loading="lazy" /> : <span className="spread-ph" aria-hidden />}
+          {photo ? <img src={photo} srcSet={srcSet(photo)} sizes="100vw" alt="" loading="lazy" decoding="async" /> : <span className="spread-ph" aria-hidden />}
           <div className="ready-quote"><KeyRound aria-hidden /><b>{t.bentoGuideT}</b><span>{t.bentoGuideB}</span></div>
         </div>
         <div className="ready-copy">

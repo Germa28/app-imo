@@ -29,17 +29,19 @@ export async function savePhoto(buf: Buffer, sub: string): Promise<SavedPhoto> {
   if (buf.length > MAX_IMAGE_MB * 1024 * 1024) throw new UploadError(`Photo trop lourde (${MAX_IMAGE_MB} Mo maximum).`);
   if (!imageKind(buf) && !isHeic(buf)) throw new UploadError("Ce fichier n'est pas une photo JPG, PNG, WebP ou HEIC.");
   if (!/^[a-z0-9/_-]+$/.test(sub)) throw new UploadError("Dossier invalide.");
-  let main: { data: Buffer; info: { width: number; height: number } }, thumb: Buffer;
+  let main: { data: Buffer; info: { width: number; height: number } }, thumb: Buffer, large: Buffer;
   try {
     const img = sharp(buf, { failOn: "none" }).rotate();
     main = await img.clone().resize({ width: 2400, height: 2400, fit: "inside", withoutEnlargement: true }).webp({ quality: 82 }).toBuffer({ resolveWithObject: true });
     thumb = await img.clone().resize({ width: 720, height: 720, fit: "inside", withoutEnlargement: true }).webp({ quality: 76 }).toBuffer();
+    large = await img.clone().resize({ width: 1400, height: 1400, fit: "inside", withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
   } catch {
     throw new UploadError("Cette photo n'a pas pu être lue. Exportez-la en JPG et réessayez.");
   }
   const name = id();
   await putFile(`${sub}/${name}.webp`, main.data, "image/webp");
   await putFile(`${sub}/${name}-m.webp`, thumb, "image/webp");
+  await putFile(`${sub}/${name}-l.webp`, large, "image/webp");
   return { url: `/uploads/${sub}/${name}.webp`, thumbUrl: `/uploads/${sub}/${name}-m.webp`, width: main.info.width, height: main.info.height };
 }
 
@@ -81,4 +83,6 @@ export async function removeUpload(url: string | null | undefined) {
   const rel = url.replace("/uploads/", "");
   if (rel.startsWith("demo/")) return; // photos de démonstration livrées avec le code
   await deleteFile(rel);
+  if (/\.(webp|jpe?g|png)$/i.test(rel) && !/-(m|l)\.webp$/i.test(rel))
+    await deleteFile(rel.replace(/\.(webp|jpe?g|png)$/i, "-l.webp")).catch(() => {}); // taille intermédiaire
 }

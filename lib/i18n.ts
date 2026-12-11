@@ -52,7 +52,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
 const fr = {
   // en-tête et pied de page
   navApartments: "Appartements", navHow: "Comment ça marche", navTrack: "Suivre ma réservation", navAccount: "Espace client", navMyAccount: "Mon compte",
-  writeWa: "Nous écrire sur WhatsApp", footTrack: "Suivre ma réservation", footAccount: "Espace client (facultatif)",
+  writeWa: "Nous écrire sur WhatsApp", footTrack: "Suivre ma réservation", footAccount: "Espace client", footStay: "Votre séjour", footReach: "Nous joindre", footApts: "Nos appartements", footRights: "Tous droits réservés.", footTop: "Haut de page", footPlace: "Appartements meublés à Cotonou",
   langLabel: "Langue", showEur: "Afficher aussi en euros", hideEur: "Masquer les euros",
   // accueil
   freeTonightN: (n: number) => `${n} appartement${n > 1 ? "s" : ""} libre${n > 1 ? "s" : ""} ce soir`, bookAnytime: "Réservation en ligne, 24 h/24",
@@ -152,7 +152,7 @@ type Dict = typeof fr;
 
 const en: Dict = {
   navApartments: "Apartments", navHow: "How it works", navTrack: "Track my booking", navAccount: "My space", navMyAccount: "My account",
-  writeWa: "Message us on WhatsApp", footTrack: "Track my booking", footAccount: "Customer space (optional)",
+  writeWa: "Message us on WhatsApp", footTrack: "Track my booking", footAccount: "Customer space", footStay: "Your stay", footReach: "Get in touch", footApts: "Our apartments", footRights: "All rights reserved.", footTop: "Back to top", footPlace: "Furnished apartments in Cotonou",
   langLabel: "Language", showEur: "Also show euros", hideEur: "Hide euros",
   freeTonightN: (n) => `${n} apartment${n > 1 ? "s" : ""} free tonight`, bookAnytime: "Book online, 24/7",
   heroDefault: "Your furnished apartment in Cotonou, by the night or by the month",

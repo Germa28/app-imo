@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node scripts/fonts.mjs && next dev",
+    "build": "node scripts/fonts.mjs && next build",
     "start": "next start",
     "db:seed": "node db/seed.mjs",
     "db:migrate": "node db/migrate.mjs"

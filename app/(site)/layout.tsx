@@ -54,19 +54,28 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </header>
       <main>{children}</main>
       <footer className="site-footer">
-        <div className="container foot">
-          <div className="foot-brand">
-            <span className="logo-mark">{s.name.charAt(0)}</span>
+        <div className="container foot2">
+          <div className="f2-brand">
             <b>{s.name}</b>
-            {s.address && <span className="foot-l"><MapPin className="ico-sm" aria-hidden />{s.address}</span>}
+            <p>{(prefs.lang === "en" ? s.tagline_en : null) ?? s.tagline ?? t.footPlace}</p>
+            {s.address && <span className="f2-addr"><MapPin className="ico-sm" aria-hidden />{s.address}</span>}
           </div>
-          <div className="foot-links">
+          <nav className="f2-col" aria-label={t.footReach}>
+            <h4>{t.footReach}</h4>
+            {wa && <a href={wa} target="_blank" rel="noopener"><MessageCircle className="ico-sm" aria-hidden />WhatsApp</a>}
             {s.phone && <a href={`tel:${s.phone.replace(/\s/g, "")}`}><Phone className="ico-sm" aria-hidden />{s.phone}</a>}
             {s.email && <a href={`mailto:${s.email}`}><Mail className="ico-sm" aria-hidden />{s.email}</a>}
+          </nav>
+          <nav className="f2-col" aria-label={t.footStay}>
+            <h4>{t.footStay}</h4>
+            <Link href="/#appartements">{t.footApts}</Link>
             <Link href="/suivi">{t.footTrack}</Link>
             <Link href={me ? "/compte" : "/compte/connexion"}>{t.footAccount}</Link>
-          </div>
-          <span className="foot-copy">© {new Date().getFullYear()} {s.name}</span>
+          </nav>
+        </div>
+        <div className="container f2-legal">
+          <span className="f2-copy">© {new Date().getFullYear()} {s.name}</span>
+          <a href="#top" className="f2-top">{t.footTop}</a>
         </div>
       </footer>
       </div>

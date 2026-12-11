@@ -1,3 +1,4 @@
+import FACES from "./font-faces.json";
 // Charte : à partir de deux couleurs (principale + accent), on calcule toutes les nuances utilisées par le site.
 // Quand l'entreprise aura ses couleurs officielles, il suffira de les saisir dans Paramètres → Identité visuelle.
 
@@ -80,11 +81,25 @@ export const FONT_PAIRS: Record<string, { name: string; display: string; body: s
 };
 export const DEFAULT_FONT = "jakarta";
 
+const fam = (stack: string) => stack.replace(/'/g, "").trim();
+/** @font-face de la police choisie uniquement (caractères latins : français, anglais). */
+export function fontFaceCss(font?: string | null): string {
+  const f = FONT_PAIRS[font ?? ""] ?? FONT_PAIRS[DEFAULT_FONT];
+  const names = [...new Set([fam(f.display), fam(f.body)])];
+  return names.map((n) => (FACES as Record<string, string>)[n] ?? "").join("");
+}
+/** Fichiers à précharger : le jeu latin de base de chaque famille de la police choisie. */
+export function fontPreloads(font?: string | null): string[] {
+  const css = fontFaceCss(font);
+  const files = [...css.matchAll(/url\((\/fonts\/[^)]+-latin-(?:wght|\d+)-normal\.woff2)\)/g)].map((m) => m[1]);
+  return [...new Set(files)].slice(0, 2);
+}
+
 export function themeCss(brand?: string | null, accent?: string | null, font?: string | null, ambiance?: string | null): string {
   const p = palette(brand, accent);
   const f = FONT_PAIRS[font ?? ""] ?? FONT_PAIRS[DEFAULT_FONT];
   const am = AMBIANCES[ambiance ?? ""] ?? AMBIANCES[DEFAULT_AMBIANCE];
   const bg = am.bg || mix(p.brand, "#ffffff", 0.93);
   const fonts = `--serif:${f.display}, system-ui, sans-serif;--sans:${f.body}, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;--dw:${f.weight};--dt:${f.tracking};`;
-  return `:root{${fonts}--bg:${bg};--surface:${am.surface};--brand:${p.brand};--brand-2:${p.brand2};--brand-deep:${p.brandDeep};--brand-soft:${p.brandSoft};--brand-tint:${p.brandTint};--brand-ring:${p.brandRing};--brand-muted:${p.brandMuted};--brand-lite:${mix(p.brand, "#ffffff", 0.38)};--sand:${p.accent};--sand-soft:${p.accentSoft};--accent-ink:${p.accentInk};--side-ink:${p.sideInk};}`;
+  return `${fontFaceCss(font)}:root{${fonts}--bg:${bg};--surface:${am.surface};--brand:${p.brand};--brand-2:${p.brand2};--brand-deep:${p.brandDeep};--brand-soft:${p.brandSoft};--brand-tint:${p.brandTint};--brand-ring:${p.brandRing};--brand-muted:${p.brandMuted};--brand-lite:${mix(p.brand, "#ffffff", 0.38)};--sand:${p.accent};--sand-soft:${p.accentSoft};--accent-ink:${p.accentInk};--side-ink:${p.sideInk};}`;
 }

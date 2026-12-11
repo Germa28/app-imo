@@ -16,7 +16,12 @@ export default function PlacesMap({ places, height = 340, zoom, approx = false }
     let cancelled = false;
     import("leaflet").then((L) => {
       if (cancelled || !el.current) return;
-      map = L.map(el.current, { scrollWheelZoom: false, attributionControl: true });
+      map = L.map(el.current, {
+        scrollWheelZoom: false, attributionControl: true,
+        // sur téléphone, un doigt fait défiler la page, pas la carte (zoom avec les boutons + / -)
+        dragging: !L.Browser.mobile, tapHold: false,
+      });
+      map.attributionControl.setPrefix(false);
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }).addTo(map);

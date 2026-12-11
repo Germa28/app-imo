@@ -278,3 +278,43 @@ html[data-theme="dark"] .site-root .pc-price b { color: var(--ink) !important; }
 @media (prefers-reduced-motion: reduce) {
   .mgal-cover img, .cp-auto .cp-fade img { transition: none !important; transform: none !important; }
 }
+
+/* Pied de page : la marque en grand, deux colonnes utiles, mentions discrètes */
+.site-footer { text-align: left; }
+.site-footer .foot2 { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 40px 56px; padding-top: 8px; padding-bottom: 40px; }
+.f2-brand b { display: block; color: #fff; font-family: var(--serif); font-weight: var(--dw, 600); letter-spacing: var(--dt, 0); font-size: clamp(28px, 3.4vw, 42px); line-height: 1.05; }
+.f2-brand p { margin: 14px 0 18px; max-width: 34ch; color: rgba(255, 255, 255, .72); font-size: 15.5px; line-height: 1.6; }
+.f2-addr { display: inline-flex; align-items: center; gap: 8px; color: rgba(255, 255, 255, .6); font-size: 14px; }
+.f2-col { display: flex; flex-direction: column; gap: 12px; }
+.f2-col h4 { margin: 6px 0 4px; color: var(--sand, #e2a33b); font-family: var(--sans); font-size: 14px; font-weight: 700; letter-spacing: 0; }
+.f2-col a { display: inline-flex; align-items: center; gap: 9px; width: fit-content; color: rgba(255, 255, 255, .86); font-size: 15px; text-decoration: none !important; transition: color .2s; }
+.f2-col a:hover { color: #fff; }
+.f2-col a .ico-sm { opacity: .7; }
+.site-footer .f2-legal { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, .12); color: rgba(255, 255, 255, .5); font-size: 13px; }
+@media (max-width: 860px) {
+  .site-footer .foot2 { grid-template-columns: 1fr 1fr; gap: 32px 24px; }
+  .f2-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  .site-footer .f2-legal { flex-direction: column; gap: 4px; }
+}
+/* téléphone : pendant le défilement automatique, les cartes changent de photo en fondu, sur place */
+@media (max-width: 760px) {
+  .cp-auto .cp-fade { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+  .cp-auto .cp-track { opacity: 0; }
+}
+/* crédit de la carte : discret */
+.leaflet-control-attribution { font-size: 10px !important; background: rgba(255, 255, 255, .7) !important; border-radius: 8px 0 0 0; }
+/* bas de page : une ligne sobre, sans formule juridique */
+.site-footer .f2-legal { align-items: center; color: rgba(255, 255, 255, .55); font-size: 13.5px; }
+.f2-copy { letter-spacing: .01em; }
+.f2-top { color: rgba(255, 255, 255, .75) !important; text-decoration: none !important; padding: 8px 14px; border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px; transition: border-color .2s, color .2s; }
+.f2-top:hover { color: #fff !important; border-color: rgba(255, 255, 255, .5); }
+.f2-col a { white-space: nowrap; }
+@media (max-width: 760px) {
+  .site-footer .f2-legal { flex-wrap: nowrap; }
+  .site-footer .foot2 { grid-template-columns: 1fr; gap: 28px; }
+  .f2-col { flex-direction: row; flex-wrap: wrap; gap: 10px 20px; }
+  .f2-col h4 { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }

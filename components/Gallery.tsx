@@ -3,6 +3,8 @@
 // photos rangées par pièce et vidéo de visite. Réf. 21st : Gallery Grid with Lightbox (UI TripleD), Scroll Gallery (soralabs).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motionAllowed } from "@/lib/motion";
+import { variant, srcSet } from "@/lib/img";
+import { useTapStop } from "@/lib/useTapStop";
 import { Play, X, ChevronLeft, ChevronRight, Images } from "lucide-react";
 import { useI18n } from "./Prefs";
 
@@ -24,7 +26,12 @@ export default function Gallery({ photos, name, video, poster }: { photos: Photo
   const [hold, setHold] = useState(false);
   const [stopped, setStopped] = useState(false);
   const strip = useRef<HTMLDivElement>(null);
-  const stop = () => setStopped(true);
+  const tap = useTapStop(() => setStopped(true));
+  const [ready, setReady] = useState<Set<number>>(() => new Set([0]));
+  useEffect(() => {
+    const t = setTimeout(() => setReady((r) => (r.has(cur) && r.has((cur + 1) % photos.length) ? r : new Set([...r, cur, (cur + 1) % photos.length]))), cur === 0 ? 2000 : 0);
+    return () => clearTimeout(t);
+  }, [cur, photos.length]);
   const list = room ? photos.filter((p) => p.room === room) : photos;
   const rooms = [...new Set(photos.map((p) => p.room).filter((r): r is string => !!r && !!ROOMS[r]))];
 
@@ -45,7 +52,12 @@ export default function Gallery({ photos, name, video, poster }: { photos: Photo
   useEffect(() => {
     const n = photos.length;
     if (n < 2 || stopped || hold || open !== null || playing || !motionAllowed()) return;
+    // si le visiteur fait défiler la page, on attend qu'il s'arrête : le ruban ne bouge jamais sous son doigt
+    let last = 0;
+    const onScroll = () => { last = Date.now(); };
+    window.addEventListener("scroll", onScroll, { passive: true });
     const t = setInterval(() => setCur((x) => {
+      if (Date.now() - last < 1800) return x;
       const nx = (x + 1) % n;
       const el = strip.current;
       if (el && el.offsetParent !== null) {
@@ -54,7 +66,7 @@ export default function Gallery({ photos, name, video, poster }: { photos: Photo
       }
       return nx;
     }), 5200);
-    return () => clearInterval(t);
+    return () => { clearInterval(t); window.removeEventListener("scroll", onScroll); };
   }, [photos.length, stopped, hold, open, playing]);
 
   if (photos.length === 0 && !video) return null;
@@ -63,18 +75,18 @@ export default function Gallery({ photos, name, video, poster }: { photos: Photo
 
   return (
     <>
-      <div className={`mgal n${Math.min(photos.length, 5)}`} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onPointerDown={stop}>
+      <div className={`mgal n${Math.min(photos.length, 5)}`} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} {...tap}>
         {cover && (
           <button className="mgal-cover" onClick={() => { setRoom(""); setOpen(cur); }} aria-label={photos[cur]?.caption ?? name}>
-            {photos.map((p, k) => (
-              <img key={p.id} src={k ? p.url : cover.url} alt={k === cur ? p.caption ?? name : ""} className={k === cur ? "on" : ""}
-                fetchPriority={k === 0 ? "high" : undefined} loading={k === 0 ? undefined : "lazy"} />
+            {photos.map((p, k) => (ready.has(k) || k === cur) && (
+              <img key={p.id} src={p.url} srcSet={srcSet(p.url)} sizes="(max-width: 1100px) 60vw, 900px" alt={k === cur ? p.caption ?? name : ""} className={k === cur ? "on" : ""}
+                fetchPriority={k === 0 ? "high" : "low"} decoding="async" />
             ))}
           </button>
         )}
         {side.map((p, i) => (
           <button key={p.id} className="mgal-side" onClick={() => { setRoom(""); setOpen(i + 1); }} aria-label={p.caption ?? name}>
-            <img src={p.thumb_url ?? p.url} alt={p.caption ?? name} loading="lazy" />
+            <img src={variant(p.thumb_url ?? p.url, "m")} alt={p.caption ?? name} loading="lazy" decoding="async" />
           </button>
         ))}
         <div className="mgal-acts">
@@ -83,9 +95,9 @@ export default function Gallery({ photos, name, video, poster }: { photos: Photo
         </div>
       </div>
       {/* sur téléphone : toutes les photos défilent au doigt */}
-      <div className="mgal-strip" aria-hidden ref={strip} onTouchStart={stop} onPointerDown={stop}>
+      <div className="mgal-strip" aria-hidden ref={strip} {...tap}>
         {photos.map((p, i) => (
-          <button key={p.id} onClick={() => { setRoom(""); setOpen(i); }} tabIndex={-1}><img src={i ? p.thumb_url ?? p.url : p.url} alt="" loading={i > 1 ? "lazy" : undefined} /></button>
+          <button key={p.id} onClick={() => { setRoom(""); setOpen(i); }} tabIndex={-1}><img src={variant(p.url, "l")} alt="" loading={i > 1 ? "lazy" : undefined} decoding="async" /></button>
         ))}
       </div>
 
@@ -111,7 +123,7 @@ export default function Gallery({ photos, name, video, poster }: { photos: Photo
             <button className="lbx-x" onClick={() => setOpen(null)} aria-label={t.closeG}><X aria-hidden /></button>
           </div>
           <figure className="lbx-fig" key={list[open].id}>
-            <img src={list[open].url} alt={list[open].caption ?? name} />
+            <img src={list[open].url} srcSet={srcSet(list[open].url)} sizes="100vw" alt={list[open].caption ?? name} />
             <figcaption>{list[open].caption ?? (list[open].room && ROOMS[list[open].room!] ? ROOMS[list[open].room!][lang] : name)} · {open + 1} / {list.length}</figcaption>
           </figure>
           {list.length > 1 && <>
@@ -120,7 +132,7 @@ export default function Gallery({ photos, name, video, poster }: { photos: Photo
           </>}
           <div className="lbx-thumbs">
             {list.map((p, i) => (
-              <button key={p.id} className={i === open ? "on" : ""} onClick={() => setOpen(i)} aria-label={`${i + 1}`}><img src={p.thumb_url ?? p.url} alt="" loading="lazy" /></button>
+              <button key={p.id} className={i === open ? "on" : ""} onClick={() => setOpen(i)} aria-label={`${i + 1}`}><img src={variant(p.thumb_url ?? p.url, "m")} alt="" loading="lazy" /></button>
             ))}
           </div>
         </div>

@@ -5,6 +5,10 @@ import { Shuffle } from "lucide-react";
 import ActionForm, { Submit } from "./ActionForm";
 import { saveBrandAction } from "@/app/admin/actions-notifs";
 import { PRESETS, AMBIANCES, palette, contrast, FONT_PAIRS } from "@/lib/theme";
+import FACES from "@/lib/font-faces.json";
+
+// aperçu : toutes les polices proposées, chargées seulement sur cette page
+const ALL_FACES = Object.values(FACES as Record<string, string>).join("");
 
 /** Couleurs « au hasard » mais harmonieuses : principale sombre et saturée, accent complémentaire vif. */
 function hsl(h: number, s: number, l: number) {
@@ -32,6 +36,7 @@ export default function BrandPicker({ brand, accent, font, ambiance, motion = tr
 
   return (
     <ActionForm action={saveBrandAction}>
+      <style dangerouslySetInnerHTML={{ __html: ALL_FACES }} />
       <p className="small muted" style={{ marginTop: 0 }}>Choisissez une palette toute prête, ou cherchez vos propres couleurs. Le site, l'administration, les e-mails et les fiches PDF suivent automatiquement.</p>
       <div className="preset-grid">
         {PRESETS.map((x) => (

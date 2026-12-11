@@ -8,3 +8,5 @@ next-env.d.ts
 backups/
 .env.*
 !.env.example
+public/fonts/
+lib/font-faces.json

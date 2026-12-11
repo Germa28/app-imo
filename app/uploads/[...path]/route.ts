@@ -1,5 +1,22 @@
 import path from "node:path";
-import { getFile, statFile, readRange } from "@/lib/storage";
+import { getFile, statFile, readRange, putFile } from "@/lib/storage";
+
+// Tailles intermédiaires créées à la demande (puis gardées) : -m 720 px, -l 1400 px.
+const SIZES: Record<string, { w: number; q: number }> = { m: { w: 720, q: 76 }, l: { w: 1400, q: 80 } };
+async function makeVariant(rel: string): Promise<Buffer | null> {
+  const m = /^(.*)-(m|l)\.webp$/.exec(rel);
+  if (!m) return null;
+  for (const ext of [".webp", ".jpg", ".jpeg", ".png"]) {
+    const src = await getFile(m[1] + ext);
+    if (!src) continue;
+    const sharp = (await import("sharp")).default;
+    const { w, q } = SIZES[m[2]];
+    const out = await sharp(src).rotate().resize({ width: w, height: w, fit: "inside", withoutEnlargement: true }).webp({ quality: q }).toBuffer();
+    try { await putFile(rel, out, "image/webp"); } catch { /* lecture seule : on sert quand même */ }
+    return out;
+  }
+  return null;
+}
 
 // Sert les photos et vidéos : disque (UPLOAD_DIR) ou Supabase Storage, selon la configuration.
 // Les fichiers privés (pièces d'identité…) sont sous private/ et ne sont JAMAIS servis ici.
@@ -40,7 +57,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ path: st
       "Accept-Ranges": "bytes", "Cache-Control": CACHE } });
   }
 
-  const data = await getFile(rel);
+  const data = (await getFile(rel)) ?? (type === "image/webp" ? await makeVariant(rel) : null);
   if (!data) return new Response("Introuvable", { status: 404 });
   return new Response(data as BodyInit, { headers: { "Content-Type": type, "Cache-Control": CACHE } });
 }

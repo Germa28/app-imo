@@ -1,26 +1,7 @@
-import "@fontsource-variable/bodoni-moda";
-import "@fontsource-variable/manrope";
-import "@fontsource-variable/cormorant-garamond";
-import "@fontsource-variable/jost";
-import "@fontsource/dm-serif-display";
-import "@fontsource-variable/dm-sans";
-import "@fontsource-variable/syne";
-import "@fontsource-variable/inter";
-import "@fontsource-variable/plus-jakarta-sans";
-import "@fontsource-variable/fraunces";
-import "@fontsource-variable/outfit";
-import "@fontsource-variable/bricolage-grotesque";
-import "@fontsource/poppins/400.css";
-import "@fontsource/poppins/500.css";
-import "@fontsource/poppins/600.css";
-import "@fontsource/poppins/700.css";
-import "@fontsource-variable/sora";
-import "@fontsource-variable/urbanist";
-import "@fontsource-variable/playfair-display";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { getSettings } from "@/lib/data";
-import { palette, themeCss } from "@/lib/theme";
+import { palette, themeCss, fontPreloads } from "@/lib/theme";
 import RegisterSW from "@/components/RegisterSW";
 import { getPrefs } from "@/lib/prefs";
 
@@ -52,10 +33,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         {/* mode sombre choisi par le visiteur (ou celui de son téléphone), appliqué avant l'affichage */}
         <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}` }} />
+        {/* seule la police choisie dans la charte est chargée, en priorité */}
+        {fontPreloads(s.font_pair).map((f) => <link key={f} rel="preload" href={f} as="font" type="font/woff2" crossOrigin="anonymous" />)}
         {/* charte choisie dans Paramètres → Identité visuelle */}
         <style dangerouslySetInnerHTML={{ __html: themeCss(s.brand_color, s.accent_color, s.font_pair, s.ambiance) }} />
       </head>
-      <body>
+      <body id="top">
         {process.env.DEMO_MODE === "1" && <div className="demo-banner">Version de démonstration · données fictives</div>}
         {children}<RegisterSW /></body>
     </html>

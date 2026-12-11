@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { query, one } from "./db";
 import { addDays, addMonths, todayISO } from "./dates";
 
@@ -9,11 +10,11 @@ export type Settings = {
   weekend_pct: number; week_discount_pct: number; month_discount_pct: number;
 };
 
-export async function getSettings(): Promise<Settings> {
+export const getSettings = cache(async function getSettings(): Promise<Settings> {
   const s = await one<Settings>("SELECT * FROM company_settings WHERE id = 1");
   return s ?? { name: "Mon entreprise", tagline: null, phone: null, whatsapp: null, email: null, address: null, currency: "FCFA", hold_hours: 24, payment_note: null, allocation_key: "AUCUNE", brand_color: "#262A7A", accent_color: "#E2A33B",
     require_2fa_staff: false, housekeeping_checklist: "", tagline_en: null, font_pair: "jakarta", ambiance: "lumiere", emergency_numbers: null, assistant_token_hint: null, photo_motion: true, weekend_pct: 0, week_discount_pct: 0, month_discount_pct: 0 };
-}
+});
 
 export type ApartmentCard = {
   id: number; slug: string; code: string; name: string; type: string; summary: string | null;
