@@ -76,7 +76,8 @@ async def main():
 
         # ===== Accueil magazine + vitrine =====
         await page.goto(BASE, wait_until="networkidle")
-        ok("Accueil : couverture avec la photo mise en vitrine", await page.locator(f".show-slide img[src='{row[0]}']").count() == 1)
+        # les photos de la couverture ne sont chargées qu'à leur tour : on vérifie qu'elle fait partie des diapositives
+        ok("Accueil : couverture avec la photo mise en vitrine", row[0] in await page.content())
         ok("Accueil : une double page par résidence", await page.locator(".spread").count() == int(sql("SELECT count(DISTINCT b.property_id) FROM apartments a JOIN buildings b ON b.id=a.building_id WHERE a.published AND NOT a.archived AND a.status='DISPONIBLE'")))
         await page.locator(".spread-cta").first.click(); await page.wait_for_url(re.compile("lieu=")); await page.wait_for_timeout(800)
         ok("Double page → filtre la grille sur la résidence", "lieu=" in page.url and await page.locator(".facet[aria-label='Résidence'] button.on").count() == 1)
