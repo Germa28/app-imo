@@ -184,3 +184,28 @@ export async function getResidences(): Promise<ResidenceSpread[]> {
     WHERE a.published AND NOT a.archived AND a.status = 'DISPONIBLE'
     GROUP BY p.id ORDER BY p.name`);
 }
+
+export type HomePhoto = { url: string; room: string | null; caption: string | null; apartment_id: number; showcase: boolean };
+
+/** Photos pour l'accueil : un peu de chaque appartement, mises en vitrine d'abord, alternées d'un appartement à l'autre. */
+export async function getHomePhotos(limit = 10): Promise<HomePhoto[]> {
+  const rows = await query<HomePhoto & { rk: number }>(`
+    SELECT ph.url, ph.room, ph.caption, ph.apartment_id, ph.showcase,
+      row_number() OVER (PARTITION BY ph.apartment_id ORDER BY ph.showcase DESC, ph.sort_order, ph.id)::int AS rk
+    FROM apartment_photos ph JOIN apartments a ON a.id = ph.apartment_id
+    WHERE a.published AND NOT a.archived ORDER BY rk, ph.apartment_id`);
+  return rows.slice(0, limit).map(({ rk: _rk, ...p }) => p);
+}
+
+/** Visite pièce par pièce : l'appartement qui a le plus de photos, une photo par pièce. */
+export async function getRoomTour(limit = 6): Promise<{ apartment_id: number; photos: HomePhoto[] } | null> {
+  const best = (await query<{ id: number }>(`SELECT a.id FROM apartments a JOIN apartment_photos ph ON ph.apartment_id = a.id
+    WHERE a.published AND NOT a.archived GROUP BY a.id ORDER BY count(*) DESC, a.id LIMIT 1`))[0];
+  if (!best) return null;
+  const photos = await query<HomePhoto>(`
+    SELECT url, room, caption, apartment_id, showcase FROM (
+      SELECT DISTINCT ON (COALESCE(room, id::text)) url, room, caption, apartment_id, showcase, sort_order, id
+      FROM apartment_photos WHERE apartment_id = $1 ORDER BY COALESCE(room, id::text), showcase DESC, sort_order, id) x
+    ORDER BY showcase DESC, sort_order, id LIMIT $2`, [best.id, limit]);
+  return photos.length >= 3 ? { apartment_id: best.id, photos } : null;
+}

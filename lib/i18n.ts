@@ -50,6 +50,13 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
 // ---------- Dictionnaire ----------
 
 const fr = {
+  panelsTitle: "Choisissez votre ambiance",
+  panelsLead: "Chaque appartement a sa lumière et son caractère. Survolez-les, ouvrez celui qui vous ressemble.",
+  discover: "Découvrir",
+  tourTitle: "Entrez, c'est ouvert",
+  tourLead: "Faites le tour d'un de nos appartements avant de poser vos valises.",
+  tourCta: "Voir cet appartement",
+  tourRoom: { salon: "Un séjour où l'on a envie de rester : canapés profonds, lumière douce le soir, télévision et Wi-Fi.", chambre: "Un grand lit, des draps frais, la climatisation et le calme pour bien dormir.", cuisine: "Tout ce qu'il faut pour un café le matin ou un vrai repas.", sdb: "De l'eau chaude, des serviettes propres, une douche généreuse.", details: "Des objets choisis un par un, pour qu'on se sente ailleurs qu'à l'hôtel.", residence: "Une résidence gardée jour et nuit.", autre: "Chaque recoin pensé pour votre séjour." } as Record<string, string>,
   // en-tête et pied de page
   navApartments: "Appartements", navHow: "Comment ça marche", navTrack: "Suivre ma réservation", navAccount: "Espace client", navMyAccount: "Mon compte",
   writeWa: "Nous écrire sur WhatsApp", footTrack: "Suivre ma réservation", footAccount: "Espace client", footStay: "Votre séjour", footReach: "Nous joindre", footApts: "Nos appartements", footRights: "Tous droits réservés.", footTop: "Haut de page", footPlace: "Appartements meublés à Cotonou",
@@ -151,6 +158,13 @@ const fr = {
 type Dict = typeof fr;
 
 const en: Dict = {
+  panelsTitle: "Pick your mood",
+  panelsLead: "Each apartment has its own light and character. Hover over them and open the one that suits you.",
+  discover: "Discover",
+  tourTitle: "Come in, the door is open",
+  tourLead: "Take a tour of one of our apartments before you unpack.",
+  tourCta: "See this apartment",
+  tourRoom: { salon: "A living room you will want to stay in: deep sofas, soft evening light, TV and Wi-Fi.", chambre: "A large bed, fresh sheets, air conditioning and quiet nights.", cuisine: "Everything you need for a morning coffee or a proper meal.", sdb: "Hot water, clean towels and a generous shower.", details: "Pieces chosen one by one, so it never feels like a hotel.", residence: "A building guarded day and night.", autre: "Every corner designed for your stay." } as Record<string, string>,
   navApartments: "Apartments", navHow: "How it works", navTrack: "Track my booking", navAccount: "My space", navMyAccount: "My account",
   writeWa: "Message us on WhatsApp", footTrack: "Track my booking", footAccount: "Customer space", footStay: "Your stay", footReach: "Get in touch", footApts: "Our apartments", footRights: "All rights reserved.", footTop: "Back to top", footPlace: "Furnished apartments in Cotonou",
   langLabel: "Language", showEur: "Also show euros", hideEur: "Hide euros",

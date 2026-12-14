@@ -10,6 +10,7 @@ import { Suspense } from "react";
 import "./site.css";
 import "./chic.css";
 import "./magazine.css";
+import "./nuit.css";
 import ThemeToggle from "@/components/ThemeToggle";
 
 export const dynamic = "force-dynamic";

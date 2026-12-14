@@ -66,6 +66,11 @@ export async function getFile(rel: string): Promise<Uint8Array | null> {
   if (file) {
     try { return await fs.readFile(file); } catch { /* pas sur le disque */ }
   }
+  // Photos de démonstration livrées avec le code (db/demo-media) : lues dans l'image Docker,
+  // jamais masquées par le volume des fichiers envoyés.
+  if (rel.startsWith("demo/vrai/") && !rel.includes("..")) {
+    try { return await fs.readFile(path.resolve("db/demo-media", rel.slice(5))); } catch { /* absente */ }
+  }
   if (!remoteStorage()) return null;
   const res = await fetch(`${base()}/storage/v1/object/${BUCKET}/${enc(rel)}`, { headers: headers() });
   if (!res.ok) return null;

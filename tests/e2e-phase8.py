@@ -24,7 +24,7 @@ async def main():
         # ===== Catégories =====
         await page.goto(BASE, wait_until="networkidle")
         total = await cards()
-        ok("Accueil : une double page par résidence", await page.locator(".spread").count() == int(sql(f"SELECT count(DISTINCT p.id) {J} WHERE {PUB}")))
+        ok("Accueil : un panneau photo par appartement", await page.locator(".ap-item").count() == int(sql(f"SELECT count(*) {J} WHERE {PUB}")))
         await page.locator(".facet[aria-label='Type'] button", has_text="F2").click()
         n = await cards(); exp = sql(f"SELECT count(*) {J} WHERE {PUB} AND a.type='F2'")
         names = await page.locator(".grid-pc .pc h3").all_inner_texts()
@@ -36,11 +36,9 @@ async def main():
         ok("Type + résidence se cumulent", str(n) == exp, f"{n}/{exp}")
         await page.locator(".facet-reset").click()
         ok("Effacer les filtres : tout revient", await cards() == total)
-        sp_ = page.locator(".spread").first
-        tname = await sp_.locator("h2").inner_text()
-        await sp_.locator(".spread-cta").click(); await page.wait_for_url(re.compile("lieu=")); await page.wait_for_timeout(600)
-        n = await cards(); exp = sql(f"SELECT count(*) {J} WHERE {PUB} AND p.name='{tname}'")
-        ok("Double page d'une résidence : filtre la grille", str(n) == exp, f"{n}/{exp}")
+        await page.goto(f"{BASE}/?lieu={res}#appartements", wait_until="networkidle"); await page.wait_for_timeout(600)
+        n = await cards(); exp = sql(f"SELECT count(*) {J} WHERE {PUB} AND p.name='{res}'")
+        ok("Lien d'une résidence (?lieu=) : filtre la grille", str(n) == exp, f"{n}/{exp}")
         await page.locator(".facet-reset").click()
         await page.locator(".facet[aria-label='Durée'] button", has_text="À la nuit").click()
         n = await cards(); exp = sql(f"SELECT count(*) {J} WHERE {PUB} AND a.allow_short AND a.nightly_price IS NOT NULL")
@@ -53,9 +51,9 @@ async def main():
            and "Au mois" in await page.locator(".facet[aria-label='Durée'] button.on").inner_text())
         await page.goto(BASE + "/?vue=au-mois", wait_until="networkidle")
         ok("Ancien lien ?vue=au-mois toujours compris", "Au mois" in await page.locator(".facet[aria-label='Durée'] button.on").inner_text())
-        al = await page.evaluate("getComputedStyle(document.querySelector('.show-copy')).textAlign + '|' + getComputedStyle(document.querySelector('.results-head')).textAlign")
+        al = await page.evaluate("getComputedStyle(document.querySelector('.sec-head') || document.querySelector('.results-head')).textAlign + '|' + getComputedStyle(document.querySelector('.results-head')).textAlign")
         bx = await page.locator(".tabs-bar").bounding_box()
-        ok("Titre du haut, titre des résultats et onglets centrés", al == "center|center" and abs((bx["x"] + bx["width"] / 2) - 683) < 20, f"{al} {bx}")
+        ok("Titres de section, titre des résultats et onglets centrés", al == "center|center" and abs((bx["x"] + bx["width"] / 2) - 683) < 20, f"{al} {bx}")
 
         # ===== Réservation sur le site → planning =====
         a = sql("SELECT id || '|' || slug FROM apartments WHERE code = 'A-101'").split("|")

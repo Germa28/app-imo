@@ -4,6 +4,7 @@
 import pg from "pg";
 import bcrypt from "bcryptjs";
 import { loadEnv, migrate } from "./migrate.mjs";
+import { DEMO_PHOTOS, demoUrl } from "./demo-photos.mjs";
 
 loadEnv();
 
@@ -186,7 +187,12 @@ for (const a of apts) {
   const id = rows[0].id;
   ids.push(id);
   let i = 0;
-  for (const s of ["salon", "chambre", "cuisine", "salle-de-bain", "facade"]) {
+  const real = DEMO_PHOTOS[a.slug];
+  if (real) {
+    for (const [f, room, caption, show] of real)
+      await q(`INSERT INTO apartment_photos (apartment_id, url, caption, sort_order, room, showcase) VALUES ($1,$2,$3,$4,$5,$6)`,
+        [id, demoUrl(f), caption, i++, room, show]);
+  } else for (const s of ["salon", "chambre", "cuisine", "salle-de-bain", "facade"]) {
     const room = { salon: "salon", chambre: "chambre", cuisine: "cuisine", "salle-de-bain": "sdb", facade: "residence" }[s];
     await q(`INSERT INTO apartment_photos (apartment_id, url, caption, sort_order, room, showcase) VALUES ($1,$2,$3,$4,$5,$6)`, [
       id, `/uploads/demo/apt${a.palette}-${s}.jpg`, captions[s], i++, room, s === "salon",

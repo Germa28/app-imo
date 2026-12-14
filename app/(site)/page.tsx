@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Search, CalendarCheck, Smartphone, KeyRound, X, Moon, CalendarDays, CalendarRange, Users, ShieldCheck, LinkIcon } from "lucide-react";
-import { getAvailabilityStrips, getNeighborhoods, getSettings, searchApartments, getShowcase, getResidences, type Search as S } from "@/lib/data";
+import { getAvailabilityStrips, getNeighborhoods, getSettings, searchApartments, getHomePhotos, getRoomTour, type Search as S } from "@/lib/data";
 import { quote } from "@/lib/pricing";
 import { getPricingRules } from "@/lib/pricing-db";
 import { currentClient } from "@/lib/client-auth";
@@ -10,11 +10,14 @@ import PlacesMap, { type MapPlace } from "@/components/PlacesMap";
 import { query } from "@/lib/db";
 import { fcfa } from "@/lib/format";
 import PropertyCard from "@/components/PropertyCard";
-import HeroShowcase, { type Slide } from "@/components/HeroShowcase";
+import NightHero, { type FanPhoto } from "@/components/home/NightHero";
+import ApartmentPanels, { type Panel } from "@/components/home/ApartmentPanels";
+import RoomTour, { type TourStop } from "@/components/home/RoomTour";
+import { roomLabel } from "@/lib/media";
 import ApartmentBrowser, { type BrowseItem } from "@/components/ApartmentBrowser";
 import { availabilityLabel } from "@/components/AvailabilityStrip";
 import { getI18n } from "@/lib/prefs";
-import { CoverFacts, ResidenceSpreads, ReadyBand, ReviewsMarquee } from "@/components/home/HomeSections";
+import { CoverFacts, ReadyBand, ReviewsMarquee } from "@/components/home/HomeSections";
 
 type SP = { quartier?: string; voyageurs?: string; sejour?: string; arrivee?: string; depart?: string; vue?: string; type?: string; lieu?: string; duree?: string };
 
@@ -66,14 +69,24 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
   const weIds = new Set(weekendFree.map((a) => a.id));
   const carry = f.arrivee ? `?arrivee=${f.arrivee}${f.depart ? `&depart=${f.depart}` : ""}` : "";
 
-  // couverture : les photos mises en vitrine dans la photothèque (taille pleine)
-  const [show, residences] = await Promise.all([getShowcase(6), getResidences()]);
+  // accueil : un éventail de vraies photos, puis un panneau par appartement, puis la visite pièce par pièce
+  const [homePhotos, tourData] = await Promise.all([getHomePhotos(10), getRoomTour(6)]);
   const byId = new Map(all.map((a) => [a.id, a]));
-  const slides: Slide[] = show.map((ph) => ({ ph, a: byId.get(ph.apartment_id) })).filter((x) => x.a).map(({ ph, a }) => ({
-    src: ph.url, name: a!.name, slug: a!.slug, where: a!.neighborhood ?? a!.city,
-    price: a!.allow_short && a!.nightly_price ? `${i.money(a!.nightly_price)} / ${t.night}` : `${i.money(a!.monthly_price)} ${t.perMonth}`,
-    status: availabilityLabel(strips[a!.id] ?? [], today, lang, !(a!.allow_short && a!.nightly_price)),
-  }));
+  const priceOf = (a: (typeof all)[number]) => a.allow_short && a.nightly_price ? `${i.money(a.nightly_price)} / ${t.night}` : `${i.money(a.monthly_price)} ${t.perMonth}`;
+  const fan: FanPhoto[] = homePhotos.filter((p) => byId.has(p.apartment_id)).map((p) => {
+    const a = byId.get(p.apartment_id)!;
+    return { src: p.url, alt: p.caption ?? a.name, slug: a.slug, name: a.name, where: a.neighborhood ?? a.city, price: priceOf(a), room: p.room };
+  });
+  const panels: Panel[] = all.slice(0, 7).map((a) => {
+    const st = availabilityLabel(strips[a.id] ?? [], today, lang, !(a.allow_short && a.nightly_price));
+    const photo = homePhotos.find((p) => p.apartment_id === a.id && p.showcase)?.url ?? homePhotos.find((p) => p.apartment_id === a.id)?.url ?? a.cover ?? "";
+    return { slug: a.slug, name: a.name, photo, where: a.neighborhood ?? a.city, kind: a.type, guests: t.guestsN(a.capacity), price: priceOf(a), free: st.free, status: st.text };
+  }).filter((p) => p.photo);
+  const tourApt = tourData ? byId.get(tourData.apartment_id) : undefined;
+  const tour: TourStop[] = tourData && tourApt ? tourData.photos.map((p) => ({
+    src: p.url, label: roomLabel(p.room, lang) ?? tourApt.name, title: p.caption ?? tourApt.name,
+    text: t.tourRoom[p.room ?? "autre"] ?? t.tourRoom.autre,
+  })) : [];
 
   // dates choisies : le vrai total du séjour sur chaque carte, sans surprise
   const totals: Record<number, { label: string; amount: string }> = {};
@@ -92,9 +105,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
 
   return (
     <>
-      <HeroShowcase slides={slides}>
-        <h1>{lang === "en" ? (s.tagline_en ?? t.heroDefault) : (s.tagline ?? t.heroDefault)}</h1>
-        <CoverFacts t={t} apts={all.length} residences={residencesN} rating={rs?.avg ?? null} reviews={rs?.n ?? 0} lang={lang} />
+      <NightHero photos={fan}
+        copy={<>
+          <h1>{lang === "en" ? (s.tagline_en ?? t.heroDefault) : (s.tagline ?? t.heroDefault)}</h1>
+          <p className="lead">{t.magLead}</p>
+          <CoverFacts t={t} apts={all.length} residences={residencesN} rating={rs?.avg ?? null} reviews={rs?.n ?? 0} lang={lang} />
+        </>}
+        search={<>
         <form className="search-pill" action="/#appartements" role="search">
           <div className="sf wide">
             <label htmlFor="q-quartier">{t.sQuarter}</label>
@@ -119,16 +136,21 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
           </div>
           <button className="btn btn-primary go"><Search className="ico" aria-hidden /> {t.sSearch}</button>
         </form>
-      </HeroShowcase>
+        </>} />
 
-      {!filtering && (
-        <section className="mag-intro container">
-          <h2>{t.magTitle}</h2>
-          <p>{t.magLead}</p>
+      {!filtering && panels.length > 1 && (
+        <section className="container ap-wrap">
+          <div className="sec-head">
+            <h2>{t.panelsTitle}</h2>
+            <p>{t.panelsLead}</p>
+          </div>
+          <ApartmentPanels items={panels} cta={t.discover} />
         </section>
       )}
-      {!filtering && <ResidenceSpreads t={t} lang={lang} items={residences} money={i.money} />}
 
+      {!filtering && tour.length >= 3 && tourApt && (
+        <RoomTour title={t.tourTitle} lead={t.tourLead} stops={tour} href={`/appartements/${tourApt.slug}`} cta={t.tourCta} />
+      )}
       <div className="container" id="appartements">
         <div className="results-head">
           <h2>{filtering ? t.nAvailable(apts.length) : t.allApartments}</h2>
