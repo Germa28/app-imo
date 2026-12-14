@@ -22,6 +22,7 @@ import "./horizon-bits.css";
 import "./horizon-v7.css";
 import "./horizon-v8.css";
 import "./horizon-v9.css";
+import "./horizon-v10.css";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +35,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     { href: "/residences", label: h.navResidences },
     { href: "/galerie", label: lang === "en" ? "Gallery" : "Galerie" },
     { href: "/#experience", label: h.navExperience },
-    { href: "/suivi", label: h.navTrack },
+    { href: "/suivi", label: h.navTrackShort },
   ];
   return (
     <PrefsProvider value={prefs}>

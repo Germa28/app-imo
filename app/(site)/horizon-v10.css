@@ -1,0 +1,53 @@
+/* =========================================================================
+   Horizon · 10e passe — palette NOIR · OR · VERT FORÊT (60-30-10)
+   60 % noir profond : fond principal du site
+   30 % vert forêt  : la troisième couleur — sections en alternance, cartes, panneaux
+   10 % or           : accents (boutons, chiffres, titres-clés, filets)
+   L'ivoire reste une couleur neutre : texte, cartes d'avis, champ de recherche.
+   + en-tête resserré entre 1025 et 1440 px (« Espace client » ne touche plus le bord)
+   ========================================================================= */
+.hz {
+  --g-green: #172B26; --g-green-2: #1F3A33; --g-green-3: #10201C;
+  --g-forest: #0B0D0C; --g-forest-2: #151816; --g-forest-3: #070808;
+  background: #0B0D0C;
+}
+html[data-theme="dark"] .hz { --g-forest: #0E1714; --g-forest-2: #15211D; --g-forest-3: #09110F; }
+
+/* ---------- 30 % : sections vertes en alternance (fondu doux depuis/vers le noir) ---------- */
+.hz .hz-res, .hz .hz-week, .hz .rv2, .hz .st2 {
+  background: linear-gradient(180deg, #0B0D0C 0, var(--g-green) 180px, var(--g-green) calc(100% - 180px), #0B0D0C 100%) !important;
+}
+.hz .tr, .hz .sv, .hz .hz-map, .hz .rs, .hz .fc { background: #0B0D0C !important; }
+.hz .hz-hero, .hz .hz-cover { background: radial-gradient(120% 90% at 50% 0%, rgba(23, 43, 38, .85), #0B0D0C 70%) !important; }
+/* cartes et panneaux sur fond noir : en vert */
+.hz .sv-tile { background-color: var(--g-green-3) !important; border-color: rgba(201, 164, 92, .14) !important; }
+.hz .sv-pay { background-color: var(--g-green) !important; }
+.hz .rs-photo { background: var(--g-green-3); }
+/* cartes et panneaux sur fond vert : en noir */
+.hz .hz-week .wb { background: rgba(11, 13, 12, .55) !important; }
+.hz .st-card { background-color: rgba(11, 13, 12, .6) !important; }
+.hz .st-no { box-shadow: 0 0 0 8px #10201C, 0 0 0 9px rgba(201, 164, 92, .4) !important; }
+.hz .st2 .hz-steps-cta { background: radial-gradient(120% 160% at 100% 0%, rgba(201, 164, 92, .2), transparent 55%), rgba(11, 13, 12, .6) !important; }
+.hz .wb-m-row { background: rgba(11, 13, 12, .45) !important; }
+/* le panneau des appartements prend une touche verte (ivoire légèrement teinté) */
+.hz .hz-sec.hz-col.hz-light-sec { background: linear-gradient(180deg, #F4F0E8 0%, #ECEBDF 100%) !important; }
+.hz .hz-light-sec .hz-display { color: var(--g-green) !important; }
+/* en-tête et pied de page noirs, liseré vert-or */
+.hz .hz-head.is-solid { background: rgba(11, 13, 12, .9) !important; border-bottom: 1px solid rgba(201, 164, 92, .14); }
+.hz .hz-foot { background: linear-gradient(180deg, #0B0D0C, #0A110F) !important; }
+.hz .hz-menu { background: linear-gradient(180deg, #0B0D0C, var(--g-green)) !important; }
+
+/* ---------- En-tête : tout tient entre 1025 et 1440 px ---------- */
+.hz .hz-head-in { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: clamp(14px, 1.8vw, 32px); }
+.hz .hz-nav { min-width: 0; }
+@media (min-width: 1025px) and (max-width: 1440px) {
+  .hz .hz-head-in { padding-left: clamp(18px, 2.4vw, 40px); padding-right: clamp(18px, 2.4vw, 40px); }
+  .hz .hz-nav { gap: clamp(12px, 1.35vw, 26px); }
+  .hz .hz-nav a { font-size: 13px; letter-spacing: .02em; }
+  .hz .hz-actions { gap: 8px; }
+  .hz .hz-account { padding-left: 16px !important; padding-right: 16px !important; letter-spacing: .1em; font-size: 11.5px; }
+  .hz .hz-logo-a { letter-spacing: .22em; }
+}
+@media (min-width: 1025px) and (max-width: 1240px) {
+  .hz .hz-logo-a { display: none; }
+}

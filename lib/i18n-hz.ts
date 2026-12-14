@@ -4,7 +4,7 @@ import type { Lang } from "./i18n";
 
 const fr = {
   // navigation
-  navApartments: "Appartements", navResidences: "Résidences", navExperience: "L'expérience", navTrack: "Suivi de réservation",
+  navApartments: "Appartements", navResidences: "Résidences", navExperience: "L'expérience", navTrack: "Suivi de réservation", navTrackShort: "Ma réservation",
   navAccount: "Espace client", navMyAccount: "Mon compte", menu: "Menu", closeMenu: "Fermer le menu", currency: "Devise", language: "Langue",
   mainNav: "Navigation principale",
   // couverture
@@ -74,7 +74,7 @@ const fr = {
 type HZ = typeof fr;
 
 const en: HZ = {
-  navApartments: "Apartments", navResidences: "Residences", navExperience: "The experience", navTrack: "Track a booking",
+  navApartments: "Apartments", navResidences: "Residences", navExperience: "The experience", navTrack: "Track a booking", navTrackShort: "My booking",
   navAccount: "Guest space", navMyAccount: "My account", menu: "Menu", closeMenu: "Close menu", currency: "Currency", language: "Language",
   mainNav: "Main navigation",
   heroPlace: "Cotonou, Benin",
