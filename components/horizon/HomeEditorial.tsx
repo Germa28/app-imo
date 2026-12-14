@@ -9,7 +9,6 @@ import { hz } from "@/lib/i18n-hz";
 import { srcSet, variant } from "@/lib/img";
 import type { Residence } from "@/lib/residences";
 import CurvedReel from "./CurvedReel";
-import ScrollVelocity from "@/components/reactbits/ScrollVelocity";
 import BlurText from "@/components/reactbits/BlurText";
 import ReviewsSlider from "./ReviewsSlider";
 
@@ -52,13 +51,21 @@ export function HeroCover({ lang, photos, stats, quarters, search }: {
   );
 }
 
-/** Bande de transition : de grands mots fins qui glissent selon la vitesse du défilement (React Bits ScrollVelocity). */
+/** Bande des quartiers : une ligne en Bodoni italique qui glisse lentement et régulièrement, losanges bronze entre les mots. */
 export function MarqueeBand({ words }: { words: string[] }) {
-  const line = words.join("  ·  ");
+  const set = (key: string) => (
+    <div className="hz-addr-set" key={key}>
+      {words.map((w, i) => (
+        <span key={i} style={{ display: "contents" }}>
+          <span className={`hz-addr-w${i % 2 ? " soft" : ""}`}>{w}</span>
+          <i className="hz-addr-dot" />
+        </span>
+      ))}
+    </div>
+  );
   return (
-    <div className="hz-velocity" aria-hidden>
-      <ScrollVelocity texts={[line, line]} velocity={38} numCopies={4} outlineAlternate fadeEdges gap={48}
-        className="hz-velocity-text" damping={50} stiffness={400} />
+    <div className="hz-addr" aria-hidden>
+      <div className="hz-addr-track">{[set("a"), set("b"), set("c"), set("d")]}</div>
     </div>
   );
 }

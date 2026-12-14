@@ -116,7 +116,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
         stats={{ apts: all.length, residences: residences.length, rating: rs?.avg ?? null, reviews: rs?.n ?? 0 }}
         search={<SearchBar action="/appartements" places={searchPlaces} today={today} maxDate={addMonths(today, 12)}
           initial={{ quartier: f.quartier, arrivee: f.arrivee, depart: f.depart, voyageurs: sp.voyageurs, sejour: f.sejour }} />} />
-      <MarqueeBand words={[...quarters, "Cotonou", lang === "en" ? "By the night" : "À la nuit", lang === "en" ? "By the month" : "Au mois", ...residences.map((r) => r.name)]} />
+      <MarqueeBand words={[...quarters, "Cotonou", lang === "en" ? "By the night" : "À la nuit", lang === "en" ? "By the month" : "Au mois"]} />
       {!filtering && <TextReveal kicker={h.manifestoKicker} text={h.manifesto} />}
       {!filtering && rooms.length >= 4 && <RoomScroll items={rooms} kicker={h.roomsKicker} title={h.roomsTitle} lead={h.roomsLead} cta={h.roomsCta} />}
 
