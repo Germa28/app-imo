@@ -15,6 +15,8 @@ const fr = {
   // recherche
   sWhere: "Quartier ou résidence", sAnywhere: "Toutes nos adresses", sStayType: "Type de séjour", sAnyStay: "Nuit ou mois",
   sOpen: "Rechercher un séjour", sOpenSub: "Dates, voyageurs, adresse", sGo: "Voir les disponibilités",
+  manifestoKicker: "Notre façon de recevoir",
+  manifesto: "Chaque adresse est choisie pour sa lumière, son calme et son quartier. Vous arrivez, tout est prêt : la climatisation, le Wi-Fi fibre, le groupe électrogène et un gardien jour et nuit. Il ne vous reste qu'à vous sentir chez vous.",
   // sections
   resKicker: "Les résidences", resTitle: "Deux adresses, deux façons de vivre Cotonou",
   resDiscover: "Découvrir la résidence", resApts: (n: number) => `${n} appartement${n > 1 ? "s" : ""}`, resFrom: (p: string) => `dès ${p} la nuit`, resMonthOnly: "au mois",
@@ -77,6 +79,8 @@ const en: HZ = {
   heroTitleA: "The art of feeling", heroTitleB: "at home,", heroTitleC: "elsewhere.",
   heroLead: "Furnished apartments hand-picked in the neighbourhoods that matter. By the night or by the month, booked in minutes, ready to live in from the moment you arrive.",
   heroIndex: (a, r) => `${a} apartment${a > 1 ? "s" : ""} · ${r} residence${r > 1 ? "s" : ""}`,
+  manifestoKicker: "How we welcome you",
+  manifesto: "Each address is chosen for its light, its calm and its neighbourhood. You arrive and everything is ready: air conditioning, fibre Wi-Fi, a backup generator and a guard day and night. All that is left is to feel at home.",
   sWhere: "Area or residence", sAnywhere: "All our addresses", sStayType: "Type of stay", sAnyStay: "Night or month",
   sOpen: "Search for a stay", sOpenSub: "Dates, guests, address", sGo: "See availability",
   resKicker: "The residences", resTitle: "Two addresses, two ways to live Cotonou",

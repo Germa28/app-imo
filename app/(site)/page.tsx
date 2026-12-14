@@ -15,6 +15,7 @@ import SearchBar from "@/components/horizon/SearchBar";
 import WeekBoard from "@/components/horizon/WeekBoard";
 import { HeroCover, MarqueeBand, ResidencesEditorial, ServicesEditorial, ReviewsEditorial, StepsEditorial } from "@/components/horizon/HomeEditorial";
 import Intro from "@/components/horizon/Intro";
+import TextReveal from "@/components/horizon/TextReveal";
 import { getSettings } from "@/lib/data";
 import { variant } from "@/lib/img";
 
@@ -105,6 +106,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
         search={<SearchBar action="/appartements" places={searchPlaces} today={today} maxDate={addMonths(today, 12)}
           initial={{ quartier: f.quartier, arrivee: f.arrivee, depart: f.depart, voyageurs: sp.voyageurs, sejour: f.sejour }} />} />
       <MarqueeBand words={[...quarters, "Cotonou", lang === "en" ? "By the night" : "À la nuit", lang === "en" ? "By the month" : "Au mois", ...residences.map((r) => r.name)]} />
+      {!filtering && <TextReveal kicker={h.manifestoKicker} text={h.manifesto} />}
 
       {!filtering && (
         <ResidencesEditorial lang={lang} kicker={t.ourResidences} items={residences} money={(n) => i.money(n)} />

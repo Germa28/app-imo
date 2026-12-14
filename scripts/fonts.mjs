@@ -18,6 +18,8 @@ const SOURCES = [
   "@fontsource-variable/bodoni-moda/index.css",
   "@fontsource-variable/syne/index.css",
   "@fontsource-variable/cormorant-garamond/index.css",
+  "@fontsource-variable/jost/index.css",
+  "@fontsource-variable/bodoni-moda/wght-italic.css",
 ];
 
 const out = path.join("public", "fonts");
@@ -28,7 +30,8 @@ for (const src of SOURCES) {
   const css = fs.readFileSync(file, "utf8");
   for (const block of css.match(/@font-face\s*{[^}]*}/g) ?? []) {
     const m = block.match(/url\(\.\/files\/([^)]+?\.woff2)\)/);
-    if (!m || !/-latin-(ext-)?/.test(m[1]) || /italic/.test(m[1])) continue;
+    // italique gardée seulement pour Bodoni Moda (titres de la charte Horizon)
+    if (!m || !/-latin-(ext-)?/.test(m[1]) || (/italic/.test(m[1]) && !/bodoni/.test(m[1]))) continue;
     const fam = block.match(/font-family:\s*'([^']+)'/)[1];
     fs.copyFileSync(path.join(path.dirname(file), "files", m[1]), path.join(out, m[1]));
     const clean = block

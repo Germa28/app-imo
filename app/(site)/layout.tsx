@@ -11,11 +11,13 @@ import { getResidenceList } from "@/lib/residences";
 import SiteHeader from "@/components/horizon/SiteHeader";
 import Reveal from "@/components/horizon/Reveal";
 import ThemeToggle from "@/components/ThemeToggle";
+import SmoothScroll from "@/components/horizon/SmoothScroll";
 import "./site.css";
 import "./chic.css";
 import "./galerie.css";
 import "./horizon.css";
 import "./horizon-wow.css";
+import "./horizon-bits.css";
 
 export const dynamic = "force-dynamic";
 
@@ -74,6 +76,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           <a href={wa} className="hz-wa-float" target="_blank" rel="noopener" aria-label={t.writeWa}><MessageCircle aria-hidden /></a>
         )}
         <Reveal />
+        <SmoothScroll />
       </div>
     </PrefsProvider>
   );

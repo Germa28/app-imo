@@ -1,0 +1,70 @@
+/* =========================================================================
+   HORIZON — 3e passe (déc. 2026) : Bodoni Moda + Jost (Google Fonts, auto-hébergées),
+   dôme de photos (React Bits DomeGallery), titre en flou → net (React Bits BlurText),
+   texte qui s'éclaire au défilement (idée Magic UI Text Reveal, réécrite avec Motion), défilement fluide (Lenis).
+   Toujours 60 % forêt · 30 % ivoire · 10 % bronze.
+   ========================================================================= */
+
+/* ---------- Typographie Bodoni Moda (titres) + Jost (texte) ---------- */
+.hz { font-family: var(--sans); font-size: 16.5px; letter-spacing: .005em; font-feature-settings: "kern"; }
+.hz h1, .hz h2, .hz h3, .hz .hz-display, .hz-res-name, .hz .hz-res-intro, .hz .pc h3, .hz .rv-slide blockquote, .tr-text {
+  font-family: var(--serif); font-optical-sizing: auto; }
+.hz .hz-display { font-weight: 400; letter-spacing: -.025em; line-height: 1.02; }
+.hz .hz-kicker, .hz .hz-caps, .hz .hz-eyebrow { font-family: var(--sans); font-variant-caps: normal; text-transform: uppercase; font-size: 11.5px; letter-spacing: .32em; font-weight: 500; }
+.hz .hz-link, .hz .hz-btn, .hz .btn, .hz .hz-account { font-family: var(--sans); font-variant-caps: normal; text-transform: uppercase; font-size: 12.5px; letter-spacing: .2em; font-weight: 500; }
+.hz .hz-nav a { font-size: 14px; letter-spacing: .04em; font-weight: 400; }
+.hz-logo-b { font-family: var(--serif); font-weight: 400; font-size: 26px; letter-spacing: .02em; }
+.hz-logo-a { font-variant-caps: normal; text-transform: uppercase; font-size: 10px; letter-spacing: .38em; }
+.hz-stats dt { font-variant-caps: normal; text-transform: uppercase; font-size: 10.5px; letter-spacing: .26em; }
+.hz-stats dd { font-weight: 400; }
+.hz .pc-where, .hz .pc .st-pill, .hz .facet-l, .hz .browse-count, .hz .hz-search .sf label, .hz .hz-search .sf-lab, .hz label { font-variant-caps: normal !important; text-transform: uppercase; font-size: 10.5px !important; letter-spacing: .22em; }
+.hz .pc h3 { font-weight: 400; letter-spacing: -.01em; }
+.hz .tabs-bar button { font-weight: 400; }
+
+/* ---------- Couverture : titre en flou → net, puis le dôme ---------- */
+.hz .hz-hero { min-height: 100svh; padding-top: clamp(20px, 3vh, 40px); grid-template-rows: auto minmax(0, 1fr) auto; }
+.hz .hz-hero-copy { position: relative; z-index: 4; pointer-events: none; }
+.hz .hz-hero-title { font-weight: 400; font-size: clamp(44px, 7.4vw, 124px); line-height: .95; letter-spacing: -.035em; }
+.hz .hz-hero-title .hz-line { display: flex !important; justify-content: center; flex-wrap: wrap; }
+.hz .hz-hero-title .hz-line-2 { gap: .26em; align-items: baseline; }
+.hz .hz-hero-title .hz-bt { display: flex !important; flex-wrap: wrap; justify-content: center; }
+.hz .hz-hero-title em { font-style: italic; color: var(--g-bronze); font-weight: 400; }
+.hz .hz-hero-dome { position: relative; height: clamp(380px, 62vh, 680px); margin-top: clamp(-90px, -7vh, -40px); z-index: 1; }
+.hz .hz-hero-dome .sphere-root { position: absolute; inset: 0; }
+.hz .sphere-main { background: transparent !important; }
+.hz .hz-hero-dome::before, .hz .hz-hero-dome::after { content: ""; position: absolute; left: 0; right: 0; height: 22%; z-index: 3; pointer-events: none; }
+.hz .hz-hero-dome::before { top: 0; background: linear-gradient(180deg, var(--g-forest), transparent); }
+.hz .hz-hero-dome::after { bottom: 0; background: linear-gradient(0deg, var(--g-forest-3), transparent); }
+.hz .sphere-root .item__image { border: 1px solid rgba(244, 240, 232, .14); }
+.hz-dome-hint { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 4; margin: 0; font: 500 10.5px/1 var(--sans); letter-spacing: .3em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
+.hz .hz-hero-foot { padding-top: 12px; }
+
+/* ---------- Texte qui s'éclaire au défilement ---------- */
+.tr { padding: clamp(110px, 14vw, 200px) max(var(--gut), calc((100vw - 1180px) / 2)); }
+.tr-in { max-width: 1180px; margin: 0 auto; }
+.tr .hz-kicker { color: var(--g-bronze); margin-bottom: 34px; }
+.tr-text { margin: 0; font-size: clamp(30px, 4.2vw, 64px); line-height: 1.14; letter-spacing: -.02em; color: var(--g-ivory); font-weight: 400; text-wrap: pretty; }
+.tr-word { display: inline; transition: none; }
+
+/* ---------- Lenis (défilement fluide) ---------- */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: clip; }
+
+/* ---------- Photo agrandie depuis le dôme ---------- */
+.hz .sphere-root .viewer .scrim { background: rgba(10, 20, 17, .72); backdrop-filter: blur(6px); }
+.dg-scroll-lock { overflow: hidden; }
+
+@media (max-width: 720px) {
+  .hz .hz-hero { min-height: 0; }
+  .hz .hz-hero-title { font-size: clamp(40px, 12vw, 58px); }
+  .hz .hz-hero-dome { height: 420px; margin-top: -30px; }
+  .hz .sphere-main { touch-action: pan-y !important; }
+  .tr-text { font-size: clamp(28px, 8vw, 38px); }
+}
+@media (prefers-reduced-motion: reduce) { .hz-dome-hint { display: none; } }
+@media (max-width: 720px) { .hz-stats dt { letter-spacing: .14em; font-size: 9.5px; } }
+/* les surtitres et pastilles d'état restent en petites capitales (texte d'origine conservé pour la copie, les lecteurs d'écran et les tests) */
+.hz .hz-kicker, .hz .hz-caps, .hz .hz-eyebrow, .hz .pc .st-pill { text-transform: none !important; font-variant-caps: all-small-caps !important; font-size: 14.5px !important; letter-spacing: .28em; }
+.hz .pc .st-pill { font-size: 13.5px !important; letter-spacing: .16em; }

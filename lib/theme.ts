@@ -70,7 +70,7 @@ export function palette(brandIn?: string | null, accentIn?: string | null) {
 /** Polices proposées dans Paramètres → Identité visuelle (servies par le site, sans appel à Google).
  *  weight / tracking : graisse et interlettrage des titres, propres à chaque famille. */
 export const FONT_PAIRS: Record<string, { name: string; display: string; body: string; note: string; weight: number; tracking: string }> = {
-  horizon: { name: "Horizon", display: "'Cormorant Garamond Variable'", body: "'Manrope Variable'", note: "Cormorant Garamond + Manrope : éditorial, magazine d'architecture", weight: 500, tracking: "-0.015em" },
+  horizon: { name: "Horizon", display: "'Bodoni Moda Variable'", body: "'Jost Variable'", note: "Bodoni Moda + Jost : luxe éditorial, hôtellerie haut de gamme", weight: 500, tracking: "-0.02em" },
   jakarta: { name: "Lumière", display: "'Plus Jakarta Sans Variable'", body: "'Plus Jakarta Sans Variable'", note: "Plus Jakarta Sans : moderne, net, haut de gamme", weight: 750, tracking: "-0.03em" },
   bricolage: { name: "Signature", display: "'Bricolage Grotesque Variable'", body: "'Inter Variable'", note: "Bricolage Grotesque + Inter : caractère, original", weight: 700, tracking: "-0.035em" },
   poppins: { name: "Populaire", display: "'Poppins'", body: "'Poppins'", note: "Poppins : rond, très lisible, familier", weight: 700, tracking: "-0.02em" },

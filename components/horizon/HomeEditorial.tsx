@@ -8,7 +8,8 @@ import { amenityL, type Lang } from "@/lib/i18n";
 import { hz } from "@/lib/i18n-hz";
 import { srcSet, variant } from "@/lib/img";
 import type { Residence } from "@/lib/residences";
-import CurvedReel from "./CurvedReel";
+import HeroDome from "./HeroDome";
+import BlurText from "@/components/reactbits/BlurText";
 import ReviewsSlider from "./ReviewsSlider";
 
 /** Titre découpé en mots qui montent un à un depuis un masque. */
@@ -30,12 +31,16 @@ export function HeroCover({ lang, photos, stats, quarters, search }: {
       <div className="hz-hero-copy">
         <p className="hz-eyebrow hz-in" style={{ ["--d" as string]: "100ms" }}><span className="hz-rule" aria-hidden />{h.heroPlace}<span className="hz-rule" aria-hidden /></p>
         <h1 id="hz-hero-t" className="hz-hero-title">
-          <span className="hz-line"><Words text={h.heroTitleA} base={200} /></span>
-          <span className="hz-line"><Words text={h.heroTitleB} base={420} /> <em><Words text={h.heroTitleC} base={560} /></em></span>
+          <BlurText as="span" text={h.heroTitleA} className="hz-line" animateBy="words" direction="bottom" delay={110} trigger="load" />
+          <span className="hz-line hz-line-2">
+            <BlurText as="span" text={h.heroTitleB} className="hz-bt" animateBy="words" direction="bottom" delay={110} trigger="load" />
+            <em><BlurText as="span" text={h.heroTitleC} className="hz-bt" animateBy="letters" direction="bottom" delay={60} trigger="load" /></em>
+          </span>
         </h1>
       </div>
-      <div className="hz-hero-reel hz-in" style={{ ["--d" as string]: "500ms" }}>
-        <CurvedReel images={photos} />
+      <div className="hz-hero-dome hz-in" style={{ ["--d" as string]: "300ms" }}>
+        <HeroDome images={photos} />
+        <p className="hz-dome-hint" aria-hidden>{en ? "Drag to explore · click a photo" : "Faites tourner · cliquez une photo"}</p>
       </div>
       <div className="hz-hero-foot">
         <p className="hz-hero-lead hz-in" style={{ ["--d" as string]: "800ms" }}>{h.heroLead}</p>
