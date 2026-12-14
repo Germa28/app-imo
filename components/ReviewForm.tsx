@@ -1,4 +1,5 @@
 "use client";
+import { trMsg } from "@/lib/i18n-msg";
 import { useActionState, startTransition } from "react";
 import { CheckCircle2 } from "lucide-react";
 import StarInput from "./StarInput";
@@ -7,7 +8,7 @@ import { useI18n } from "./Prefs";
 
 export default function ReviewForm({ token, defaultName, aptSlug }: { token: string; defaultName: string; aptSlug: string }) {
   const [state, action, pending] = useActionState<ReviewState, FormData>(submitReviewAction, undefined);
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   if (state?.done) return (
     <div className="card pad" style={{ textAlign: "center" }}>
       <CheckCircle2 style={{ width: 44, height: 44, color: "var(--ok)" }} aria-hidden />
@@ -29,7 +30,7 @@ export default function ReviewForm({ token, defaultName, aptSlug }: { token: str
         <textarea name="comment" maxLength={1500} placeholder={t.commentPh} style={{ minHeight: 110 }} /></label>
       <label className="field">{t.shownName}<input name="name" maxLength={40} defaultValue={defaultName} />
         <span className="hint">{t.privacyNote}</span></label>
-      {state?.error && <div className="alert alert-bad">{state.error}</div>}
+      {state?.error && <div className="alert alert-bad">{trMsg(state.error, lang)}</div>}
       <button className="btn btn-primary btn-block" disabled={pending}>{pending ? t.sending : t.publish}</button>
     </form>
   );

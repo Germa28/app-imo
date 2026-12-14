@@ -1,4 +1,5 @@
 "use client";
+import { trMsg } from "@/lib/i18n-msg";
 import { useActionState, useState, startTransition } from "react";
 import { proofAction, type ProofState } from "@/app/(site)/actions";
 import { useI18n } from "./Prefs";
@@ -39,7 +40,7 @@ export default function PaymentPanel({
 }: {
   reference: string; amount: number; methods: Method[]; waLink: string | null; alreadySent: boolean;
 }) {
-  const { t, money: fcfa } = useI18n();
+  const { t, money: fcfa, lang } = useI18n();
   const [selected, setSelected] = useState<number | null>(methods[0]?.id ?? null);
   const [state, action, pending] = useActionState<ProofState, FormData>(proofAction, undefined);
   const current = methods.find((m) => m.id === selected);
@@ -119,7 +120,7 @@ export default function PaymentPanel({
               <span className="hint">{t.inSms(current.label)}</span>
             </label>
           ) : <input type="hidden" name="proof" value="" />}
-          {state?.error && <div className="alert alert-bad">{state.error}</div>}
+          {state?.error && <div className="alert alert-bad">{trMsg(state.error, lang)}</div>}
           <button className="btn btn-primary btn-block" disabled={pending}>
             {pending ? t.sending : current.kind === "ESPECES" ? t.cashBtn : t.confirmPay}
           </button>

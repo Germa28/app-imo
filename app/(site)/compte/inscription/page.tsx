@@ -5,8 +5,12 @@ import { SignupForm } from "@/components/AuthForms";
 import { getHeroPhoto, getSettings } from "@/lib/data";
 import { currentClient } from "@/lib/client-auth";
 import { one } from "@/lib/db";
+import { getI18n } from "@/lib/prefs";
 
-export const metadata: Metadata = { title: "Créer un compte", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { lang } = await getI18n();
+  return { title: lang === "en" ? "Create an account" : "Créer un compte", robots: { index: false } };
+}
 
 export default async function Inscription({ searchParams }: { searchParams: Promise<{ ref?: string }> }) {
   if (await currentClient()) redirect("/compte");

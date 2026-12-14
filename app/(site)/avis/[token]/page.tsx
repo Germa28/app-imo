@@ -5,7 +5,10 @@ import { getI18n } from "@/lib/prefs";
 import { publicName } from "@/lib/reviews";
 import ReviewForm from "@/components/ReviewForm";
 
-export const metadata: Metadata = { title: "Votre avis", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { lang } = await getI18n();
+  return { title: lang === "en" ? "Your review" : "Votre avis", robots: { index: false } };
+}
 
 export default async function ReviewPage({ params }: { params: Promise<{ token: string }> }) {
   const token = (await params).token;

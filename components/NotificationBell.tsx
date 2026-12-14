@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "./Prefs";
 // Cloche de notifications (comme RILS) : compteur, panneau, actualisation toutes les 30 s et au retour sur l'onglet.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -9,6 +10,7 @@ import { markReadAction } from "@/app/notification-actions";
 type Item = { id: number; kind: string; title: string; body: string | null; link: string | null; urgent: boolean; read: boolean; at: string };
 
 export default function NotificationBell({ scope, allHref, variant = "light" }: { scope: "client" | "staff"; allHref: string; variant?: "light" | "dark" }) {
+  const en = useI18n().lang === "en";
   const [open, setOpen] = useState(false);
   const [data, setData] = useState<{ unread: number; items: Item[] } | null>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -73,13 +75,13 @@ export default function NotificationBell({ scope, allHref, variant = "light" }: 
                 <span className="bell-txt">
                   <span className="bell-title">{it.title}</span>
                   {it.body && <span className="bell-body">{it.body}</span>}
-                  <span className="bell-time">{timeAgo(it.at)}</span>
+                  <span className="bell-time">{timeAgo(it.at, en ? "en" : "fr")}</span>
                 </span>
-                {!it.read && <span className="bell-dot" aria-label="non lue" />}
+                {!it.read && <span className="bell-dot" aria-label={en ? "unread" : "non lue"} />}
               </button>
             ))}
           </div>
-          <a className="bell-all" href={allHref}>Voir toutes les notifications</a>
+          <a className="bell-all" href={allHref}>{en ? "See all notifications" : "Voir toutes les notifications"}</a>
         </div>
       )}
     </div>

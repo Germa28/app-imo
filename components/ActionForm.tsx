@@ -1,5 +1,7 @@
 "use client";
+import { trMsg } from "@/lib/i18n-msg";
 import { createContext, useActionState, useContext, useEffect, useRef, startTransition } from "react";
+import { useI18n } from "./Prefs";
 
 type State = { error?: string; ok?: string; secret?: string; info?: string } | undefined;
 const Pending = createContext(false);
@@ -15,6 +17,7 @@ export default function ActionForm({
   children: React.ReactNode; className?: string; style?: React.CSSProperties; resetOnSuccess?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
+  const { lang } = useI18n();
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => { if (state?.ok && resetOnSuccess) ref.current?.reset(); }, [state, resetOnSuccess]);
   return (
@@ -25,9 +28,9 @@ export default function ActionForm({
       startTransition(() => formAction(fd));
     }}>
       <Pending.Provider value={pending}>{children}</Pending.Provider>
-      {state?.error && <div className="alert alert-bad" style={{ marginTop: 12 }}>{state.error}</div>}
-      {state?.info && !state.error && <div className="alert alert-info" style={{ marginTop: 12 }}>{state.info}</div>}
-      {state?.ok && <div className="alert alert-ok" style={{ marginTop: 12 }}>{state.ok}
+      {state?.error && <div className="alert alert-bad" style={{ marginTop: 12 }}>{trMsg(state.error, lang)}</div>}
+      {state?.info && !state.error && <div className="alert alert-info" style={{ marginTop: 12 }}>{trMsg(state.info, lang)}</div>}
+      {state?.ok && <div className="alert alert-ok" style={{ marginTop: 12 }}>{trMsg(state.ok, lang)}
         {state.secret && <code style={{ display: "block", marginTop: 8, fontSize: 18, fontWeight: 700, letterSpacing: ".04em", userSelect: "all" }}>{state.secret}</code>}
       </div>}
     </form>

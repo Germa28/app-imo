@@ -1,4 +1,5 @@
 "use client";
+import { trMsg } from "@/lib/i18n-msg";
 import { useActionState, useMemo, useState, startTransition } from "react";
 import Calendar from "./Calendar";
 import { quote, type PricedApartment, type StayMode, type PricingRules, type Promo } from "@/lib/pricing";
@@ -146,7 +147,7 @@ export default function BookingWidget({
                   onClick={() => { setPromoOff(false); const fd = new FormData(); fd.set("code", promoInput); startTransition(() => promoAction(fd)); }}>
                   {promoPending ? "…" : t.apply}</button>
               </div>
-              {promoState?.error && <div className="tiny" style={{ color: "var(--bad)" }}>{promoState.error}</div>}
+              {promoState?.error && <div className="tiny" style={{ color: "var(--bad)" }}>{trMsg(promoState.error, lang)}</div>}
               {promo && q?.ok && !q.promo && <div className="tiny" style={{ color: "var(--bad)" }}>{q.promoNote}</div>}
             </details>
           )}
@@ -220,7 +221,7 @@ export default function BookingWidget({
           <label className="field">{t.message} <span className="hint" style={{ display: "inline" }}>{t.optional}</span>
             <textarea name="message" maxLength={1000} placeholder={t.messagePh} style={{ minHeight: 70 }} />
           </label>
-          {state?.error && <div className="alert alert-bad">{state.error}</div>}
+          {state?.error && <div className="alert alert-bad">{trMsg(state.error, lang)}</div>}
           {me ? <p className="tiny" style={{ marginTop: -4 }}>{t.addedToAccount}</p>
             : <p className="tiny" style={{ marginTop: -4 }}>{t.noAccountNeeded}</p>}
           <button type="submit" className="btn btn-primary btn-block" disabled={pending}>

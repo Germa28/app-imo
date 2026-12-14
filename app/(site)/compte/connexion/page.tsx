@@ -4,8 +4,12 @@ import AuthShell from "@/components/AuthShell";
 import { LoginForm } from "@/components/AuthForms";
 import { getHeroPhoto, getSettings } from "@/lib/data";
 import { currentClient } from "@/lib/client-auth";
+import { getI18n } from "@/lib/prefs";
 
-export const metadata: Metadata = { title: "Connexion", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { lang } = await getI18n();
+  return { title: lang === "en" ? "Sign in" : "Connexion", robots: { index: false } };
+}
 
 export default async function Connexion({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const next = (await searchParams).next;

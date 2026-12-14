@@ -1,4 +1,5 @@
 "use client";
+import { trMsg } from "@/lib/i18n-msg";
 import { useActionState, useState, startTransition } from "react";
 import { Eye, EyeOff, LogIn, UserPlus } from "lucide-react";
 import { clientLoginAction, signupAction } from "@/app/(site)/compte/actions";
@@ -17,7 +18,8 @@ function submitWith(action: (fd: FormData) => void) {
 
 function PasswordInput({ name, autoComplete }: { name: string; autoComplete: string }) {
   const [show, setShow] = useState(false);
-  const a = hz(useI18n().lang).auth;
+  const lang = useI18n().lang;
+  const a = hz(lang).auth;
   return (
     <div className="pw-field">
       <input type={show ? "text" : "password"} name={name} required autoComplete={autoComplete} minLength={autoComplete === "new-password" ? 10 : undefined} />
@@ -30,7 +32,8 @@ function PasswordInput({ name, autoComplete }: { name: string; autoComplete: str
 
 export function LoginForm({ next, wa }: { next?: string; wa?: string | null }) {
   const [state, action, pending] = useActionState<State, FormData>(clientLoginAction, undefined);
-  const a = hz(useI18n().lang).auth;
+  const lang = useI18n().lang;
+  const a = hz(lang).auth;
   return (
     <form onSubmit={submitWith(action)}>
       <h1>{a.loginTitle}</h1>
@@ -43,7 +46,7 @@ export function LoginForm({ next, wa }: { next?: string; wa?: string | null }) {
         </span>
         <PasswordInput name="password" autoComplete="current-password" />
       </label>
-      {state?.error && <div className="alert alert-bad">{state.error}</div>}
+      {state?.error && <div className="alert alert-bad">{trMsg(state.error, lang)}</div>}
       <button className="btn btn-primary btn-block" disabled={pending}><LogIn className="ico" aria-hidden />{pending ? a.logging : a.login}</button>
       <p className="switch">{a.noAccount} <a href={`/compte/inscription${next ? `?next=${encodeURIComponent(next)}` : ""}`}>{a.createAccount}</a></p>
     </form>
@@ -52,7 +55,8 @@ export function LoginForm({ next, wa }: { next?: string; wa?: string | null }) {
 
 export function SignupForm({ reference, name, phone, email }: { reference?: string; name?: string; phone?: string; email?: string }) {
   const [state, action, pending] = useActionState<State, FormData>(signupAction, undefined);
-  const a = hz(useI18n().lang).auth;
+  const lang = useI18n().lang;
+  const a = hz(lang).auth;
   return (
     <form onSubmit={submitWith(action)}>
       <h1>{a.signupTitle}</h1>
@@ -68,7 +72,7 @@ export function SignupForm({ reference, name, phone, email }: { reference?: stri
       </div>
       <label className="field">{a.password}<PasswordInput name="password" autoComplete="new-password" />
         <span className="hint">{a.pwHint}</span></label>
-      {state?.error && <div className="alert alert-bad">{state.error}</div>}
+      {state?.error && <div className="alert alert-bad">{trMsg(state.error, lang)}</div>}
       <button className="btn btn-primary btn-block" disabled={pending}><UserPlus className="ico" aria-hidden />{pending ? a.creating : a.create}</button>
       <p className="switch">{a.haveAccount} <a href="/compte/connexion">{a.login}</a></p>
     </form>

@@ -16,7 +16,7 @@ export default function NotificationList({ scope, items, unread, page, base, lan
         const inner = <>
           <NotifIcon kind={it.kind} urgent={it.urgent} />
           <span className="bell-txt"><span className="bell-title">{it.title}</span>{it.body && <span className="bell-body">{it.body}</span>}
-            <span className="bell-time">{timeAgo(it.at)}</span></span>
+            <span className="bell-time">{timeAgo(it.at, lang)}</span></span>
           {!it.read && <span className="bell-dot" aria-label={en ? "unread" : "non lue"} />}
         </>;
         return it.link
