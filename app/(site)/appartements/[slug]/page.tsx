@@ -252,7 +252,7 @@ export default async function ApartmentPage({ params, searchParams }: Props) {
         </aside>
       </div>
       {others.length > 0 && (
-        <section className="hz-sec hz-apt-others" aria-labelledby="apt-others">
+        <section className="hz-sec hz-apt-others hz-light-sec" aria-labelledby="apt-others">
           <header className="hz-sec-head"><p className="hz-kicker">{h.colKicker}</p><h2 id="apt-others" className="hz-display">{h.aptOthers}</h2></header>
           <div className="grid-pc">
             {others.map((o, k) => <div key={o.id} className="grid-in"><PropertyCard a={o} busy={otherStrips[o.id]} today={today} i18n={{ prefs: i.prefs }} index={k} /></div>)}

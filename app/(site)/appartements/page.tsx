@@ -92,7 +92,7 @@ export default async function Catalogue({ searchParams }: { searchParams: Promis
         <SearchBar action="/appartements" variant="inline" places={searchPlaces} today={today} maxDate={addMonths(today, 12)}
           initial={{ quartier: f.quartier, arrivee: f.arrivee, depart: f.depart, voyageurs: sp.voyageurs, sejour: f.sejour }} />
       </div>
-      <section className="hz-sec hz-col" id="appartements" aria-label={h.catTitle}>
+      <section className="hz-sec hz-col hz-light-sec" id="appartements" aria-label={h.catTitle}>
         {filtering && (
           <div className="hz-search-chips">
             <p className="hz-caps">{t.nAvailable(apts.length)}</p>

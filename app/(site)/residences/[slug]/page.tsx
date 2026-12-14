@@ -103,7 +103,7 @@ export default async function ResidencePage({ params }: Props) {
         </section>
       )}
 
-      <section className="hz-sec hz-resp-apts" id="appartements" aria-labelledby="rp-apts">
+      <section className="hz-sec hz-resp-apts hz-light-sec" id="appartements" aria-labelledby="rp-apts">
         <header className="hz-sec-head" data-reveal><p className="hz-kicker">{h.resApts(apts.length)}</p><h2 id="rp-apts" className="hz-display">{h.resPageApts}</h2></header>
         <div className="grid-pc">
           {apts.map((a, k) => (
@@ -115,7 +115,7 @@ export default async function ResidencePage({ params }: Props) {
       </section>
 
       {apts.length > 0 && (
-        <section className="hz-sec hz-week" aria-labelledby="rp-week">
+        <section className="hz-sec hz-week hz-dark" aria-labelledby="rp-week">
           <header className="hz-sec-head hz-split-head" data-reveal>
             <div><p className="hz-kicker">{h.resPageBook}</p><h2 id="rp-week" className="hz-display">{h.weekTitle}</h2></div>
             <p className="hz-lead">{h.weekLead}</p>

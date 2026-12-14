@@ -15,6 +15,7 @@ import "./site.css";
 import "./chic.css";
 import "./galerie.css";
 import "./horizon.css";
+import "./horizon-wow.css";
 
 export const dynamic = "force-dynamic";
 

@@ -10,11 +10,13 @@ import { query } from "@/lib/db";
 import ApartmentBrowser, { type BrowseItem } from "@/components/ApartmentBrowser";
 import { getI18n } from "@/lib/prefs";
 import { hz } from "@/lib/i18n-hz";
-import { roomLabel } from "@/lib/media";
 import { getResidenceList, getWeekBoard, getPublicReviews, reviewStats, getPublicPayments } from "@/lib/residences";
 import SearchBar from "@/components/horizon/SearchBar";
 import WeekBoard from "@/components/horizon/WeekBoard";
-import { HeroCover, ResidencesEditorial, ServicesEditorial, ReviewsEditorial, StepsEditorial } from "@/components/horizon/HomeEditorial";
+import { HeroCover, MarqueeBand, ResidencesEditorial, ServicesEditorial, ReviewsEditorial, StepsEditorial } from "@/components/horizon/HomeEditorial";
+import Intro from "@/components/horizon/Intro";
+import { getSettings } from "@/lib/data";
+import { variant } from "@/lib/img";
 
 type SP = { quartier?: string; voyageurs?: string; sejour?: string; arrivee?: string; depart?: string; vue?: string; type?: string; lieu?: string; duree?: string };
 
@@ -48,8 +50,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
   const { t, lang } = i;
   const h = hz(lang);
   const ids = all.map((a) => a.id);
-  const [board, homePhotos, reviews, rs, payments] = await Promise.all([
-    getWeekBoard(ids, 14), getHomePhotos(12), getPublicReviews(6), reviewStats(), getPublicPayments(),
+  const [board, homePhotos, reviews, rs, payments, settings] = await Promise.all([
+    getWeekBoard(ids, 14), getHomePhotos(40), getPublicReviews(6), reviewStats(), getPublicPayments(), getSettings(),
   ]);
   // les cartes gardent leur bande « 7 jours » : occupé = réservé ou indisponible
   const strips: Record<number, boolean[]> = Object.fromEntries(ids.map((id) => [id, (board[id] ?? []).map((s) => s !== "free")]));
@@ -73,14 +75,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
   const carry = f.arrivee ? `?arrivee=${f.arrivee}${f.depart ? `&depart=${f.depart}` : ""}` : "";
   const byId = new Map(all.map((a) => [a.id, a]));
 
-  // couverture : trois tirages, de trois appartements différents si possible (vitrine d'abord)
-  const picked: typeof homePhotos = [];
-  for (const p of homePhotos) if (byId.has(p.apartment_id) && !picked.some((x) => x.apartment_id === p.apartment_id)) picked.push(p);
-  for (const p of homePhotos) if (picked.length < 3 && byId.has(p.apartment_id) && !picked.includes(p)) picked.push(p);
-  const cover = picked.slice(0, 3).map((p) => {
-    const a = byId.get(p.apartment_id)!;
-    return { src: p.url, alt: p.caption ?? a.name, href: `/appartements/${a.slug}`, caption: `${roomLabel(p.room, lang) ?? p.caption ?? ""}${roomLabel(p.room, lang) || p.caption ? " — " : ""}${a.name}` };
-  });
+  const reel = homePhotos.filter((p) => byId.has(p.apartment_id)).map((p) => ({ src: variant(p.url, "m"), alt: p.caption ?? byId.get(p.apartment_id)!.name }));
   const detailPhoto = homePhotos.find((p) => p.room === "details" || p.room === "chambre")?.url ?? homePhotos[0]?.url ?? null;
 
   // dates choisies : le vrai total du séjour sur chaque carte, sans surprise
@@ -104,15 +99,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
 
   return (
     <>
-      <HeroCover lang={lang} photos={cover} index={h.heroIndex(all.length, residences.length)} quarters={quarters}
+      <Intro brand={settings.name} />
+      <HeroCover lang={lang} photos={reel} quarters={quarters}
+        stats={{ apts: all.length, residences: residences.length, rating: rs?.avg ?? null, reviews: rs?.n ?? 0 }}
         search={<SearchBar action="/appartements" places={searchPlaces} today={today} maxDate={addMonths(today, 12)}
           initial={{ quartier: f.quartier, arrivee: f.arrivee, depart: f.depart, voyageurs: sp.voyageurs, sejour: f.sejour }} />} />
+      <MarqueeBand words={[...quarters, "Cotonou", lang === "en" ? "By the night" : "À la nuit", lang === "en" ? "By the month" : "Au mois", ...residences.map((r) => r.name)]} />
 
       {!filtering && (
         <ResidencesEditorial lang={lang} kicker={t.ourResidences} items={residences} money={(n) => i.money(n)} />
       )}
 
-      <section className="hz-sec hz-col" id="appartements" aria-labelledby="hz-col-t">
+      <section className="hz-sec hz-col hz-light-sec" id="appartements" aria-labelledby="hz-col-t">
         <header className="hz-sec-head hz-col-head results-head" data-reveal>
           <p className="hz-kicker">{h.colKicker}</p>
           <h2 id="hz-col-t" className="hz-display">{filtering ? t.nAvailable(apts.length) : h.colTitle}</h2>
@@ -143,7 +141,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
       </section>
 
       {weekRows.length > 0 && (
-        <section className="hz-sec hz-week" aria-labelledby="hz-week-t">
+        <section className="hz-sec hz-week hz-dark" aria-labelledby="hz-week-t">
           <header className="hz-sec-head hz-split-head" data-reveal>
             <div><p className="hz-kicker">{h.weekKicker}</p><h2 id="hz-week-t" className="hz-display">{h.weekTitle}</h2></div>
             <p className="hz-lead">{h.weekLead}</p>
@@ -159,7 +157,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
       <ReviewsEditorial lang={lang} items={reviews} avg={rs?.avg ?? null} n={rs?.n ?? 0} />
 
       {places.length > 0 && (
-        <section className="hz-sec hz-map" id="carte" aria-labelledby="hz-map-t">
+        <section className="hz-sec hz-map hz-dark" id="carte" aria-labelledby="hz-map-t">
           <header className="hz-sec-head hz-split-head" data-reveal>
             <div><p className="hz-kicker">{h.resPageWhere}</p><h2 id="hz-map-t" className="hz-display">Cotonou</h2></div>
             <p className="hz-lead">{t.mapHint}</p>

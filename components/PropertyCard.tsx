@@ -26,10 +26,11 @@ export default function PropertyCard({ a, query = "", busy, today, i18n, total, 
   const dec = (x: number) => x.toFixed(1).replace(".", p.lang === "en" ? "." : ",");
   return (
     <Link href={`/appartements/${a.slug}${query}`} className="pc">
-      <div className="pc-media">
+      <div className="pc-media" data-cursor={p.lang === "en" ? "View" : "Voir"}>
         <CardPhotos photos={photos} alt={a.name} />
         {status && <span className={`st-pill ${tone}`}><i aria-hidden />{status.text}</span>}
         {index != null && <span className="pc-no" aria-hidden>{String(index + 1).padStart(2, "0")}</span>}
+        <span className="pc-view" aria-hidden>{p.lang === "en" ? "Discover" : "Découvrir"}<i>→</i></span>
       </div>
       <div className="pc-body">
         <span className="pc-where">{[a.neighborhood, a.property_name].filter(Boolean).join(" · ")}</span>
