@@ -1,0 +1,95 @@
+/* =========================================================================
+   Horizon · 9e passe — palette élargie, toujours en 60-30-10
+   60 % fonds sombres : vert forêt + noir profond (en alternance, section par section)
+   30 % surfaces claires : ivoire + champagne
+   10 % accents : or (dégradé métallique) — boutons, chiffres, titres-clés, filets
+   + corrections vues dans le navigateur : barre de défilement horizontale, avis, grands vides, grain
+   ========================================================================= */
+.hz {
+  --g-black: #0B0D0C; --g-black-2: #131614; --g-black-3: #1B1F1C;
+  --g-gold: #C9A45C; --g-gold-light: #E7CF94; --g-gold-deep: #9A7737;
+  --g-champagne: #E9DCC3;
+  --gold-grad: linear-gradient(135deg, #EED9A2 0%, #C9A45C 42%, #A8843F 70%, #D9BC78 100%);
+  --g-bronze: var(--g-gold);
+  --bronze: var(--g-gold);
+}
+.hz-intro { --g-bronze: #C9A45C; }
+
+/* ---------- plus de défilement horizontal (navigateurs avec barre de défilement visible) ---------- */
+html, body { overflow-x: clip; }
+.hz .hz-head, .hz .hz-head-in { max-width: 100%; }
+.site-root { overflow-x: clip; }
+
+/* ---------- 60 % : alternance vert forêt / noir ---------- */
+.hz .tr, .hz .hz-week, .hz .rv2, .hz .st2 {
+  background: linear-gradient(180deg, var(--g-forest) 0, var(--g-black) 160px, var(--g-black) calc(100% - 160px), var(--g-forest) 100%) !important;
+}
+.hz .st2 { background: linear-gradient(180deg, var(--g-forest) 0, var(--g-black) 160px) !important; }
+.hz .fc { background: var(--g-black) !important; }
+.hz .hz-foot { background: var(--g-black) !important; border: 1px solid rgba(201, 164, 92, .22); }
+.hz .hz-foot::before { content: ""; display: block; height: 2px; background: var(--gold-grad); opacity: .85; }
+.hz .hz-head.is-solid, .hz .hz-head.solid, .hz .hz-head[data-solid="true"] { background: rgba(11, 13, 12, .86) !important; backdrop-filter: blur(14px); }
+.hz .wb { background: linear-gradient(160deg, rgba(233, 220, 195, .06), rgba(233, 220, 195, .015)); border-color: rgba(201, 164, 92, .18); }
+.hz .st-card { background-color: var(--g-black-2) !important; border-color: rgba(201, 164, 92, .16) !important; }
+.hz .st-card:hover { border-color: rgba(201, 164, 92, .55) !important; }
+.hz .st-no { box-shadow: 0 0 0 8px var(--g-black-2), 0 0 0 9px rgba(201, 164, 92, .4) !important; }
+.hz .st2 .hz-steps-cta { background: radial-gradient(120% 160% at 100% 0%, rgba(201, 164, 92, .2), transparent 55%), var(--g-black-2) !important; border-color: rgba(201, 164, 92, .2) !important; }
+.hz .sv-tile { background-color: rgba(11, 13, 12, .35); }
+.hz .sv-pay { background-color: rgba(201, 164, 92, .08); }
+
+/* ---------- 30 % : ivoire + champagne ---------- */
+.hz .hz-sec.hz-col.hz-light-sec { background: linear-gradient(180deg, #F4F0E8 0%, #F1E9DA 100%) !important; }
+.hz .rv-stack .rv-slide { background: linear-gradient(160deg, #F7F3EB, #EFE5D2) !important; }
+.hz .hz-search { background: #F7F3EB; }
+.hz .hz-foot-col a:hover { color: var(--g-gold-light) !important; }
+.hz .tr-text { color: var(--g-champagne); }
+
+/* ---------- 10 % : l'or ---------- */
+/* boutons pleins : dégradé or, texte noir, reflet */
+.hz .hz-btn-solid, .hz .hz-account, .hz .btn-primary, .hz .hz-search .hz-btn-solid {
+  background: var(--gold-grad) !important; background-size: 160% 160% !important; color: #0B0D0C !important; border-color: transparent !important;
+  transition: background-position .6s var(--ease), transform .3s var(--ease), box-shadow .3s; box-shadow: 0 10px 26px -14px rgba(201, 164, 92, .9);
+}
+.hz .hz-btn-solid:hover, .hz .hz-account:hover, .hz .btn-primary:hover { background-position: 100% 100% !important; transform: translateY(-1px); }
+.hz .hz-btn-solid svg, .hz .hz-account svg { color: #0B0D0C; }
+/* la barre de recherche reste sobre : bouton noir à texte or */
+.hz .hz-search .hz-btn-solid { background: var(--g-black) !important; color: var(--g-gold-light) !important; box-shadow: none; }
+.hz .hz-search .hz-btn-solid svg { color: var(--g-gold-light); }
+/* mots-clés en or métallique */
+.hz h1 em, .hz h1 em span {
+  background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent;
+}
+.hz .hz-kicker, .hz .hz-caps { color: var(--g-gold); }
+.hz .hz-light-sec .hz-kicker, .hz .hz-light-sec .hz-caps { color: var(--g-gold-deep); }
+.hz .tr-line, .hz .rs-bar i { background: var(--gold-grad) !important; }
+.hz .st-list::before { background: linear-gradient(90deg, transparent, var(--g-gold), transparent) !important; }
+.hz .st-no { background: var(--gold-grad) !important; color: #0B0D0C !important; }
+.hz .rv-ring { stroke: var(--g-gold); }
+.hz .rv-av { background: var(--g-black) !important; color: var(--g-gold-light) !important; }
+.hz .wb-c.booked .wb-cell, .hz .wb-m-d.booked { background: var(--gold-grad) !important; border-color: transparent !important; color: #0B0D0C !important; }
+.hz .wb-t thead th.now b { background: var(--gold-grad) !important; color: #0B0D0C !important; }
+.hz .sv-ico { background: rgba(201, 164, 92, .14); color: var(--g-gold-light); }
+.hz .sv-am:hover .sv-ico { background: var(--gold-grad); color: #0B0D0C; }
+.hz .sv-price em { color: var(--g-gold-light); }
+.hz .rs-nav button:hover:not(:disabled), .hz .rv2 .rv-nav button:hover { background: var(--gold-grad) !important; color: #0B0D0C !important; border-color: transparent !important; }
+.hz .rv-dots i.on { background: var(--g-gold); }
+.hz .hz-link { color: var(--g-gold-light); }
+.hz .hz-light-sec .hz-link { color: var(--g-black); }
+.hz .hz-wa-float { background: var(--gold-grad) !important; color: #0B0D0C !important; }
+.hz [data-spot] { background-image: radial-gradient(420px circle at var(--mx, -999px) var(--my, -999px), rgba(201, 164, 92, .16), transparent 45%); }
+.hz .pc .st-pill { background: rgba(11, 13, 12, .78) !important; color: var(--g-gold-light) !important; backdrop-filter: blur(6px); }
+
+/* ---------- avis : la carte qui part s'efface sur place (ne passe plus sur le titre) ---------- */
+.hz .rv-stack { overflow: visible; }
+.hz .rv-stack .rv-slide.out { transform: translateY(-26px) scale(1.03) !important; opacity: 0 !important; }
+
+/* ---------- moins de grands vides entre les sections ---------- */
+.hz .tr { padding-top: clamp(70px, 8vw, 120px) !important; padding-bottom: clamp(56px, 6vw, 96px) !important; }
+.hz .sv, .hz .rv2, .hz .st2, .hz .hz-week, .hz .hz-map, .hz .rs { padding-top: clamp(56px, 7vw, 104px) !important; }
+.hz .hz-week, .hz .rv2 { padding-bottom: clamp(40px, 5vw, 72px); }
+.hz .fc { padding-top: clamp(40px, 5vw, 72px) !important; padding-bottom: clamp(40px, 5vw, 72px) !important; }
+.hz .hz-foot { margin-top: 0 !important; }
+.hz .hz-sec.hz-col.hz-light-sec { padding-top: clamp(56px, 7vw, 96px) !important; }
+
+/* pied de page : bloc noir pleine largeur, qui prolonge le dernier écran (plus de bande verte entre les deux) */
+.hz .hz-foot { margin: 0 !important; border-radius: 0 !important; border: 0 !important; }
