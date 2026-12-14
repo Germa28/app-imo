@@ -48,6 +48,8 @@ export default function Reveal() {
     document.querySelectorAll<HTMLElement>(AUTO).forEach((el) => {
       if (el.hasAttribute("data-reveal") || el.closest("[data-reveal], [data-no-reveal], .hz-hero, .rs-track, .lbx, .drp, dialog")) return;
       if (el.getBoundingClientRect().top < vh0 * 0.92) return;
+      // un bloc animé (déplacé) décalerait ce qui y est fixé à l'écran : barre « Réserver », fenêtres
+      if (el.querySelector(".mobile-book, .lbx, [role=dialog], [aria-modal=true], .drp")) return;
       el.setAttribute("data-reveal", "auto");
     });
     document.querySelectorAll<HTMLElement>("main .card, main .book-box, main .me-card, main .trip, main .stay-tile, main .res-tile").forEach((el) => el.setAttribute("data-spot", ""));

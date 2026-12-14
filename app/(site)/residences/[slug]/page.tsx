@@ -8,16 +8,14 @@ import { searchApartments } from "@/lib/data";
 import { todayISO } from "@/lib/dates";
 import { getI18n } from "@/lib/prefs";
 import { hz } from "@/lib/i18n-hz";
-import { amenityL } from "@/lib/i18n";
 import { roomLabel } from "@/lib/media";
 import { srcSet, variant } from "@/lib/img";
 import { PLACE_CATS } from "@/lib/places";
 import PlaceIcon from "@/components/PlaceIcon";
-import { AmenityIcon } from "@/components/icons";
 import PlacesMap from "@/components/PlacesMap";
 import PropertyCard from "@/components/PropertyCard";
 import WeekBoard from "@/components/horizon/WeekBoard";
-import { getResidenceBySlug, getResidenceList, getCommonAmenities, getPlaces, getWeekBoard } from "@/lib/residences";
+import { getResidenceBySlug, getResidenceList, getPlaces, getWeekBoard } from "@/lib/residences";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -37,8 +35,8 @@ export default async function ResidencePage({ params }: Props) {
   const h = hz(lang);
   const en = lang === "en";
   const today = todayISO();
-  const [apts, common, places] = await Promise.all([
-    searchApartments({}).then((xs) => xs.filter((a) => a.property_name === r.name)), getCommonAmenities(r.id), getPlaces(r.id),
+  const [apts, places] = await Promise.all([
+    searchApartments({}).then((xs) => xs.filter((a) => a.property_name === r.name)), getPlaces(r.id),
   ]);
   const board = await getWeekBoard(apts.map((a) => a.id), 14);
   const intro = en ? r.intro_en ?? r.intro : r.intro;
@@ -84,20 +82,6 @@ export default async function ResidencePage({ params }: Props) {
                 {(roomLabel(p.room, lang) || p.caption) && <figcaption>{roomLabel(p.room, lang) ?? p.caption}</figcaption>}
               </figure>
             ))}
-          </div>
-        </section>
-      )}
-
-      {common.length > 0 && (
-        <section className="hz-band hz-resp-svc" aria-labelledby="rp-svc">
-          <div className="hz-wrap">
-            <header className="hz-sec-head hz-split-head" data-reveal>
-              <div><p className="hz-kicker">{h.resPageServices}</p><h2 id="rp-svc" className="hz-display">{h.svcTitle}</h2></div>
-              <p className="hz-lead">{h.resCommonNote}</p>
-            </header>
-            <ul className="hz-resp-amen">
-              {common.map((c) => <li key={c} data-reveal><span aria-hidden><AmenityIcon label={c} /></span>{amenityL(c, lang)}</li>)}
-            </ul>
           </div>
         </section>
       )}

@@ -1,4 +1,5 @@
 "use client";
+import { createPortal } from "react-dom";
 // Galerie de la fiche : grande photo de couverture, mosaïque, plein écran qu'on fait glisser au doigt,
 // photos rangées par pièce et vidéo de visite. Réf. 21st : Gallery Grid with Lightbox (UI TripleD), Scroll Gallery (soralabs).
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -101,7 +102,8 @@ export default function Gallery({ photos, name, video, poster }: { photos: Photo
         ))}
       </div>
 
-      {open !== null && list[open] && (
+      {/* la visionneuse est rendue à la racine du site (hors des blocs animés) : aucune animation de la page ne peut la décaler ou la couper */}
+      {open !== null && list[open] && createPortal(
         <div className="lbx" role="dialog" aria-modal="true" aria-label={name}
           onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
           onTouchEnd={(e) => {
@@ -135,14 +137,14 @@ export default function Gallery({ photos, name, video, poster }: { photos: Photo
               <button key={p.id} className={i === open ? "on" : ""} onClick={() => setOpen(i)} aria-label={`${i + 1}`}><img src={variant(p.thumb_url ?? p.url, "m")} alt="" loading="lazy" /></button>
             ))}
           </div>
-        </div>
+        </div>, document.querySelector(".site-root") ?? document.body
       )}
 
-      {playing && video && (
+      {playing && video && createPortal(
         <div className="lbx video" role="dialog" aria-modal="true" aria-label={t.videoTour}>
           <div className="lbx-top"><span /><button className="lbx-x" onClick={() => setPlaying(false)} aria-label={t.closeG}><X aria-hidden /></button></div>
           <video src={video} poster={poster ?? undefined} controls autoPlay playsInline className="lbx-video" />
-        </div>
+        </div>, document.querySelector(".site-root") ?? document.body
       )}
     </>
   );

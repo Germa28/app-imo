@@ -7,6 +7,7 @@ import { currentClient } from "@/lib/client-auth";
 import { todayISO, addDays, addMonths, parseISO } from "@/lib/dates";
 import PlacesMap, { type MapPlace } from "@/components/PlacesMap";
 import { query } from "@/lib/db";
+import { UNIT_LABEL, type Service } from "@/lib/services";
 import ApartmentBrowser, { type BrowseItem } from "@/components/ApartmentBrowser";
 import { getI18n } from "@/lib/prefs";
 import { hz } from "@/lib/i18n-hz";
@@ -33,7 +34,6 @@ function nextWeekend(today: string) {
 }
 
 /** Équipements mis en avant sur l'accueil, dans cet ordre, s'ils existent dans les données. */
-const FEATURED = ["Climatisation", "Gardiennage 24 h/24", "Groupe électrogène", "Wi-Fi fibre", "Ascenseur"];
 
 export default async function Home({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
@@ -64,13 +64,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
     sub: r.neighborhood ?? undefined, href: `/residences/${r.slug}`,
   }));
 
-  // équipements réellement présents : on dit pour combien d'appartements, jamais « partout » par défaut
-  const live = "a.published AND NOT a.archived AND a.status = 'DISPONIBLE'";
-  const amenRows = await query<{ label: string; n: number }>(`SELECT m.label, count(DISTINCT m.apartment_id)::int AS n FROM amenities m JOIN apartments a ON a.id = m.apartment_id WHERE ${live} GROUP BY 1`);
-  const amenities = [
-    ...FEATURED.map((l) => amenRows.find((r) => r.label === l)).filter((x): x is { label: string; n: number } => !!x),
-    ...amenRows.filter((r) => !FEATURED.includes(r.label)).sort((a, b) => b.n - a.n || a.label.localeCompare(b.label)),
-  ].slice(0, 6);
+  // services en plus réellement proposés à la réservation (navette, courses, arrivée anticipée…), avec leur vrai prix
+  const extras = await query<Service>(`SELECT id, name, name_en, description, description_en, icon, price, unit, max_qty, notice_hours, bookable, during_stay
+    FROM services WHERE active AND bookable ORDER BY sort_order, id`);
 
   const filtering = !!(f.quartier || f.voyageurs || f.sejour || f.arrivee);
   const tonight = (a: { id: number; allow_short: boolean; nightly_price: number | null }) => !!(a.allow_short && a.nightly_price && !strips[a.id]?.[0]);
@@ -116,7 +112,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
         stats={{ apts: all.length, residences: residences.length, rating: rs?.avg ?? null, reviews: rs?.n ?? 0 }}
         search={<SearchBar action="/appartements" places={searchPlaces} today={today} maxDate={addMonths(today, 12)}
           initial={{ quartier: f.quartier, arrivee: f.arrivee, depart: f.depart, voyageurs: sp.voyageurs, sejour: f.sejour }} />} />
-      {!filtering && <TextReveal kicker={h.manifestoKicker} text={h.manifesto} photo={rooms[0]?.src ?? (detailPhoto ? variant(detailPhoto, "l") : null)} seal={`${settings.name} · Cotonou · Bénin · `} />}
+      {!filtering && <TextReveal kicker={h.manifestoKicker} text={h.manifesto} />}
       {!filtering && rooms.length >= 4 && <RoomScroll items={rooms} kicker={h.roomsKicker} title={h.roomsTitle} lead={h.roomsLead} cta={h.roomsCta} prev={lang === "en" ? "Previous photos" : "Photos précédentes"} next={lang === "en" ? "Next photos" : "Photos suivantes"} />}
 
       {!filtering && (
@@ -163,8 +159,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
         </section>
       )}
 
-      {all.length > 0 && amenities.length >= 3 && (
-        <ServicesEditorial lang={lang} total={all.length} amenities={amenities} payments={payments} photo={detailPhoto} />
+      {all.length > 0 && (extras.length > 0 || payments.labels.length > 0) && (
+        <ServicesEditorial lang={lang} extras={extras.map((x) => ({ id: x.id, icon: x.icon, name: lang === "en" ? x.name_en ?? x.name : x.name,
+          text: lang === "en" ? x.description_en ?? x.description : x.description, price: i.money(x.price), unit: x.unit === "SEJOUR" ? UNIT_LABEL.SEJOUR[lang] : UNIT_LABEL[x.unit][lang] }))}
+          payments={payments} photo={detailPhoto} />
       )}
 
       <ReviewsEditorial lang={lang} items={reviews} avg={rs?.avg ?? null} n={rs?.n ?? 0} />

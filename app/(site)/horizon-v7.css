@@ -57,7 +57,7 @@
 .hz-reveal [data-reveal="auto"].is-in { opacity: 1; transform: none; filter: none; }
 .hz-reveal h1[data-reveal="auto"], .hz-reveal h2[data-reveal="auto"] { transform: translateY(26px); filter: blur(8px); }
 .page-in { animation: hz-page-in .8s var(--ease) both; }
-@keyframes hz-page-in { from { opacity: 0; transform: translateY(16px); } }
+@keyframes hz-page-in { from { opacity: 0; } }
 /* boutons : léger reflet au survol */
 .hz .hz-btn-solid, .hz .btn-primary { position: relative; overflow: hidden; }
 .hz .hz-btn-solid::after, .hz .btn-primary::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .28) 50%, transparent 70%);

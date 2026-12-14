@@ -3,8 +3,8 @@
 // Références 21st.dev : Tilted Grid Hero (ruban courbé), Scroll Reveal Image (image qui s'élargit), Testimonials.
 import Link from "next/link";
 import { ArrowUpRight, ArrowRight } from "lucide-react";
-import { AmenityIcon } from "@/components/icons";
-import { amenityL, type Lang } from "@/lib/i18n";
+import ServiceIcon from "@/components/ServiceIcon";
+import type { Lang } from "@/lib/i18n";
 import { hz } from "@/lib/i18n-hz";
 import { srcSet, variant } from "@/lib/img";
 import type { Residence } from "@/lib/residences";
@@ -40,11 +40,11 @@ export function HeroCover({ lang, photos, stats, quarters, search }: {
       </div>
       <div className="hz-hero-reel hz-in" style={{ ["--d" as string]: "450ms" }}>
         {/* un clic sur une photo du ruban ouvre la galerie en 3D */}
-        <Link href="/galerie" className="hz-reel-link" aria-label={en ? "Open the 3D gallery" : "Ouvrir la galerie en 3D"}><CurvedReel images={photos} /></Link>
+        <Link href="/galerie" className="hz-reel-link" aria-label={en ? "Open the gallery" : "Ouvrir la galerie"}><CurvedReel images={photos} /></Link>
       </div>
       <div className="hz-hero-foot">
         <p className="hz-hero-lead hz-in" style={{ ["--d" as string]: "800ms" }}>{h.heroLead}</p>
-        <Link className="hz-link hz-hero-gal hz-in" style={{ ["--d" as string]: "900ms" }} href="/galerie">{en ? "Explore the 3D gallery" : "Explorer la galerie en 3D"}<ArrowUpRight aria-hidden /></Link>
+        <Link className="hz-link hz-hero-gal hz-in" style={{ ["--d" as string]: "900ms" }} href="/galerie">{en ? "Explore the gallery" : "Explorer la galerie"}<ArrowUpRight aria-hidden /></Link>
         <div className="hz-hero-search hz-in" style={{ ["--d" as string]: "1000ms" }}>{search}</div>
       </div>
     </section>
@@ -72,7 +72,6 @@ export function ResidencesEditorial({ lang, kicker, items, money }: { lang: Lang
               <Link href={`/residences/${r.slug}`} className="hz-res-photo" data-expand data-cursor={h.resDiscover} aria-label={`${h.resDiscover} — ${r.name}`}>
                 {p1 && <img src={variant(p1.url, "l")} srcSet={srcSet(p1.url)} sizes="(max-width: 860px) 92vw, 70vw" alt={p1.caption ?? r.name} loading="lazy" decoding="async" />}
                 <span className="hz-res-over">
-                  <span className="hz-res-no" aria-hidden>{String(k + 1).padStart(2, "0")}</span>
                   <span className="hz-res-name">{r.name}</span>
                 </span>
               </Link>
@@ -102,11 +101,17 @@ export function ResidencesEditorial({ lang, kicker, items, money }: { lang: Lang
   );
 }
 
-/** Prestations : une mosaïque de tuiles arrondies (équipements réellement présents), une photo, les moyens de règlement. */
-export function ServicesEditorial({ lang, total, amenities, payments, photo }: {
-  lang: Lang; total: number; amenities: { label: string; n: number }[]; payments: { labels: string[]; online: boolean }; photo: string | null;
+/** Services à la carte : ce qu'on peut ajouter en réservant (navette, courses, arrivée anticipée…), avec le vrai prix. */
+export type Extra = { id: number; icon: string; name: string; text: string | null; price: string; unit: string };
+export function ServicesEditorial({ lang, extras, payments, photo }: {
+  lang: Lang; extras: Extra[]; payments: { labels: string[]; online: boolean }; photo: string | null;
 }) {
   const h = hz(lang);
+  // la mosaïque (4 colonnes) tombe juste : la photo prend 2 ou 3 rangées, le règlement complète la dernière ligne
+  const n = extras.length;
+  const photoRows = photo ? (n % 4 === 3 ? 3 : 2) : 0;
+  const r = (2 * photoRows + n) % 4;
+  const paySpan = r === 0 ? 4 : 4 - r;
   return (
     <section className="hz-sec sv hz-dark" id="experience" aria-labelledby="hz-svc-t">
       <div className="hz-wrap">
@@ -116,19 +121,21 @@ export function ServicesEditorial({ lang, total, amenities, payments, photo }: {
         </header>
         <div className="sv-bento">
           {photo && (
-            <figure className="sv-tile sv-photo" data-reveal style={{ ["--k" as string]: 0 }}>
+            <figure className="sv-tile sv-photo" data-reveal style={{ ["--k" as string]: 0, ["--rows" as string]: photoRows }}>
               <img src={variant(photo, "l")} srcSet={srcSet(photo)} sizes="(max-width: 860px) 92vw, 46vw" alt="" loading="lazy" decoding="async" />
             </figure>
           )}
-          {amenities.map((a, k) => (
-            <div key={a.label} className="sv-tile sv-am" data-reveal data-spot style={{ ["--k" as string]: k + 1 }}>
-              <span className="sv-ico" aria-hidden><AmenityIcon label={a.label} /></span>
-              <b>{amenityL(a.label, lang)}</b>
-              <small className={a.n >= total ? "all" : ""}>{a.n >= total ? h.svcAll(total) : h.svcSome(a.n, total)}</small>
+          {extras.map((x, k) => (
+            <div key={x.id} className="sv-tile sv-am" data-reveal data-spot style={{ ["--k" as string]: k + 1 }}>
+              <span className="sv-ico" aria-hidden><ServiceIcon name={x.icon} /></span>
+              <div>
+                <b>{x.name}</b>
+                <small className="sv-price"><em>{x.price}</em> {x.unit}</small>
+              </div>
             </div>
           ))}
           {(payments.labels.length > 0 || payments.online) && (
-            <div className="sv-tile sv-pay" data-reveal data-spot style={{ ["--k" as string]: amenities.length + 1 }}>
+            <div className="sv-tile sv-pay" data-reveal data-spot style={{ ["--k" as string]: extras.length + 1, ["--span" as string]: paySpan }}>
               <p className="hz-caps">{h.payTitle}</p>
               <p>{h.payLead}</p>
               <ul>
@@ -155,11 +162,10 @@ export function ReviewsEditorial({ lang, items, avg, n }: {
   return (
     <section className="hz-sec rv2 hz-dark" aria-labelledby="hz-rev-t">
       <div className="hz-wrap">
-        <div className="rv-card hz-light-sec" data-reveal>
-          <span className="rv-mark" aria-hidden>“</span>
+        <div className="rv-wrap" data-reveal>
           <header className="rv-head">
             <p className="hz-kicker">{h.revKicker}</p>
-            <h2 id="hz-rev-t" className="hz-display">{h.revTitle}</h2>
+            <h2 id="hz-rev-t" className="hz-display"><Words text={h.revTitle} step={60} /></h2>
             {avg && n ? (
               <div className="rv-score">
                 <svg viewBox="0 0 120 120" aria-hidden>

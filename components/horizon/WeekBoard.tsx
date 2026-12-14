@@ -41,6 +41,26 @@ export default function WeekBoard({ rows, today, lang }: {
           ))}
         </tbody>
       </table>
+      {/* version téléphone : une carte par logement, les 7 jours en pastilles sur une ligne */}
+      <ul className="wb-m">
+        {rows.map((r) => (
+          <li key={r.id} className="wb-m-row">
+            <Link href={`/appartements/${r.slug}`} className="wb-m-name"><b>{r.name}</b><small>{r.where}</small></Link>
+            <ol className="wb-m-days">
+              {r.days.map((st, i) => {
+                const x = parseISO(days[i]);
+                return (
+                  <li key={i} className={`wb-m-d ${st}${i === 0 ? " now" : ""}`} title={`${fmtDate(days[i], lang, { day: true, year: false })} — ${word[st]}`}>
+                    <small>{i === 0 ? (lang === "en" ? "tod." : "auj.") : DOW[lang][x.getUTCDay()]}</small>
+                    <b>{x.getUTCDate()}</b>
+                    <span className="sr">{word[st]}</span>
+                  </li>
+                );
+              })}
+            </ol>
+          </li>
+        ))}
+      </ul>
       <ul className="wb-legend">
         <li><span className="wb-cell free" aria-hidden />{h.stFree}</li>
         <li><span className="wb-cell booked" aria-hidden />{h.stBooked}</li>
