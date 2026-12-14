@@ -13,7 +13,7 @@ import { hz } from "@/lib/i18n-hz";
 import { getResidenceList, getWeekBoard, getPublicReviews, reviewStats, getPublicPayments } from "@/lib/residences";
 import SearchBar from "@/components/horizon/SearchBar";
 import WeekBoard from "@/components/horizon/WeekBoard";
-import { HeroCover, ResidencesEditorial, ServicesEditorial, ReviewsEditorial, StepsEditorial } from "@/components/horizon/HomeEditorial";
+import { HeroCover, ResidencesEditorial, ServicesEditorial, ReviewsEditorial, StepsEditorial, FinalCta } from "@/components/horizon/HomeEditorial";
 import Intro from "@/components/horizon/Intro";
 import TextReveal from "@/components/horizon/TextReveal";
 import RoomScroll, { type RoomItem } from "@/components/horizon/RoomScroll";
@@ -60,8 +60,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
   const strips: Record<number, boolean[]> = Object.fromEntries(ids.map((id) => [id, (board[id] ?? []).map((s) => s !== "free")]));
 
   const places: MapPlace[] = residences.filter((r) => r.lat && r.lng).map((r) => ({
-    lat: r.lat!, lng: r.lng!, title: r.name, count: r.n,
-    sub: `${t.nApts(r.n)}${r.neighborhood ? ` · ${r.neighborhood}` : ""}`, href: `/residences/${r.slug}`,
+    lat: r.lat!, lng: r.lng!, title: r.name,
+    sub: r.neighborhood ?? undefined, href: `/residences/${r.slug}`,
   }));
 
   // équipements réellement présents : on dit pour combien d'appartements, jamais « partout » par défaut
@@ -116,8 +116,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
         stats={{ apts: all.length, residences: residences.length, rating: rs?.avg ?? null, reviews: rs?.n ?? 0 }}
         search={<SearchBar action="/appartements" places={searchPlaces} today={today} maxDate={addMonths(today, 12)}
           initial={{ quartier: f.quartier, arrivee: f.arrivee, depart: f.depart, voyageurs: sp.voyageurs, sejour: f.sejour }} />} />
-      {!filtering && <TextReveal kicker={h.manifestoKicker} text={h.manifesto} />}
-      {!filtering && rooms.length >= 4 && <RoomScroll items={rooms} kicker={h.roomsKicker} title={h.roomsTitle} lead={h.roomsLead} cta={h.roomsCta} />}
+      {!filtering && <TextReveal kicker={h.manifestoKicker} text={h.manifesto} photo={rooms[0]?.src ?? (detailPhoto ? variant(detailPhoto, "l") : null)} seal={`${settings.name} · Cotonou · Bénin · `} />}
+      {!filtering && rooms.length >= 4 && <RoomScroll items={rooms} kicker={h.roomsKicker} title={h.roomsTitle} lead={h.roomsLead} cta={h.roomsCta} prev={lang === "en" ? "Previous photos" : "Photos précédentes"} next={lang === "en" ? "Next photos" : "Photos suivantes"} />}
 
       {!filtering && (
         <ResidencesEditorial lang={lang} kicker={t.ourResidences} items={residences} money={(n) => i.money(n)} />
@@ -190,6 +190,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
           </div>
         )}
       </StepsEditorial>
+      {!filtering && (
+        <FinalCta photo={homePhotos.find((p) => p.room === "salon" && p.url !== rooms[0]?.src)?.url ?? detailPhoto} title={h.fcTitle} lead={h.fcLead}
+          primary={{ href: "/appartements", label: h.colAll }} secondary={{ href: "/galerie", label: h.fcGallery }} />
+      )}
     </>
   );
 }

@@ -5,6 +5,8 @@
 //  - [data-parallax="0.12"]   léger déplacement vertical au défilement
 //  - [data-expand]            image qui s'élargit et se « dézoome » au défilement (inspiré de Scroll Reveal Image, 21st.dev)
 //  - [data-cursor="Voir"]     pastille qui suit la souris sur les photos (ordinateur uniquement)
+//  - [data-spot]              halo lumineux qui suit la souris sur les cartes (idée « Magic Card », Magic UI, MIT)
+//  - apparition automatique   sur toutes les pages : titres, cartes, panneaux, photos (hors premier écran)
 // Tout est visible sans JavaScript ; rien ne bouge si le visiteur demande moins d'animations.
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
@@ -38,6 +40,17 @@ export default function Reveal() {
         io.unobserve(e.target);
       }
     }, { rootMargin: "0px 0px -10% 0px", threshold: 0.12 });
+    // apparition automatique des blocs de toutes les pages (sauf ce qui est déjà visible au chargement : pas de clignotement)
+    const AUTO = ["main h1", "main h2", "main .hz-lead", "main .card", "main .pc", "main .book-box", "main .me-card", "main .auth-card",
+      "main .trip", "main .pass", "main .stay-tile", "main .res-tile", "main .mgal", "main .fact", "main .amenities", "main .review-item",
+      "main .hz-res-card", "main .living-list", "main .places-map", "main .stay-sec", "main .facts", "main .price-table"].join(",");
+    const vh0 = window.innerHeight;
+    document.querySelectorAll<HTMLElement>(AUTO).forEach((el) => {
+      if (el.hasAttribute("data-reveal") || el.closest("[data-reveal], [data-no-reveal], .hz-hero, .rs-track, .lbx, .drp, dialog")) return;
+      if (el.getBoundingClientRect().top < vh0 * 0.92) return;
+      el.setAttribute("data-reveal", "auto");
+    });
+    document.querySelectorAll<HTMLElement>("main .card, main .book-box, main .me-card, main .trip, main .stay-tile, main .res-tile").forEach((el) => el.setAttribute("data-spot", ""));
     document.querySelectorAll("[data-reveal]:not(.is-in), [data-count]").forEach((el) => io.observe(el));
 
     // --- défilement : parallaxe et images qui s'élargissent
@@ -68,6 +81,8 @@ export default function Reveal() {
     let dot: HTMLDivElement | null = null;
     const fine = window.matchMedia("(pointer: fine)").matches;
     const move = (e: PointerEvent) => {
+      const sp = (e.target as HTMLElement).closest?.("[data-spot]") as HTMLElement | null;
+      if (sp) { const r = sp.getBoundingClientRect(); sp.style.setProperty("--mx", `${e.clientX - r.left}px`); sp.style.setProperty("--my", `${e.clientY - r.top}px`); }
       const t = (e.target as HTMLElement).closest?.("[data-cursor]") as HTMLElement | null;
       if (!dot) return;
       dot.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;

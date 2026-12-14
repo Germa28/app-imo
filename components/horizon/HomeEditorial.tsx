@@ -73,14 +73,12 @@ export function ResidencesEditorial({ lang, kicker, items, money }: { lang: Lang
                 {p1 && <img src={variant(p1.url, "l")} srcSet={srcSet(p1.url)} sizes="(max-width: 860px) 92vw, 70vw" alt={p1.caption ?? r.name} loading="lazy" decoding="async" />}
                 <span className="hz-res-over">
                   <span className="hz-res-no" aria-hidden>{String(k + 1).padStart(2, "0")}</span>
-                  <span className="hz-caps">{[r.neighborhood, r.city].filter(Boolean).join(" · ")}</span>
                   <span className="hz-res-name">{r.name}</span>
                 </span>
               </Link>
               <div className="hz-res-copy" data-reveal>
                 {intro && <p className="hz-res-intro">{intro}</p>}
                 <ul className="hz-res-facts">
-                  <li><b>{r.n}</b>{en ? (r.n > 1 ? "apartments" : "apartment") : (r.n > 1 ? "appartements" : "appartement")}</li>
                   {r.from_night ? <li><b>{money(r.from_night)}</b>{en ? "from, per night" : "dès, la nuit"}</li> : r.from_month ? <li><b>{money(r.from_month)}</b>{h.perMonth}</li> : null}
                   {r.airport_minutes ? <li><b>{r.airport_minutes} min</b>{en ? "to the airport" : "de l'aéroport"}</li> : null}
                 </ul>
@@ -104,33 +102,33 @@ export function ResidencesEditorial({ lang, kicker, items, money }: { lang: Lang
   );
 }
 
-/** Prestations : équipements réellement présents, avec leur couverture exacte (tous / x sur y). */
+/** Prestations : une mosaïque de tuiles arrondies (équipements réellement présents), une photo, les moyens de règlement. */
 export function ServicesEditorial({ lang, total, amenities, payments, photo }: {
   lang: Lang; total: number; amenities: { label: string; n: number }[]; payments: { labels: string[]; online: boolean }; photo: string | null;
 }) {
   const h = hz(lang);
   return (
-    <section className="hz-band hz-svc hz-dark" id="experience" aria-labelledby="hz-svc-t">
-      <div className="hz-wrap hz-svc-grid">
-        <div className="hz-svc-head">
-          <p className="hz-kicker" data-reveal>{h.svcKicker}</p>
-          <h2 id="hz-svc-t" className="hz-display" data-reveal><Words text={h.svcTitle} step={60} /></h2>
-          <p className="hz-lead" data-reveal>{h.svcLead}</p>
-          {photo && <figure className="hz-svc-photo" data-reveal="clip"><img src={variant(photo, "l")} srcSet={srcSet(photo)} sizes="(max-width: 860px) 92vw, 30vw" alt="" loading="lazy" decoding="async" data-parallax="0.18" /></figure>}
-        </div>
-        <div className="hz-svc-body">
-          <ol className="hz-svc-list">
-            {amenities.map((a, k) => (
-              <li key={a.label} data-reveal style={{ ["--k" as string]: k }}>
-                <span className="hz-svc-no" aria-hidden>{String(k + 1).padStart(2, "0")}</span>
-                <span className="hz-svc-ico" aria-hidden><AmenityIcon label={a.label} /></span>
-                <b>{amenityL(a.label, lang)}</b>
-                <small className={a.n >= total ? "all" : ""}>{a.n >= total ? h.svcAll(total) : h.svcSome(a.n, total)}</small>
-              </li>
-            ))}
-          </ol>
+    <section className="hz-sec sv hz-dark" id="experience" aria-labelledby="hz-svc-t">
+      <div className="hz-wrap">
+        <header className="hz-sec-head hz-split-head" data-reveal>
+          <div><p className="hz-kicker">{h.svcKicker}</p><h2 id="hz-svc-t" className="hz-display"><Words text={h.svcTitle} step={60} /></h2></div>
+          <p className="hz-lead">{h.svcLead}</p>
+        </header>
+        <div className="sv-bento">
+          {photo && (
+            <figure className="sv-tile sv-photo" data-reveal style={{ ["--k" as string]: 0 }}>
+              <img src={variant(photo, "l")} srcSet={srcSet(photo)} sizes="(max-width: 860px) 92vw, 46vw" alt="" loading="lazy" decoding="async" />
+            </figure>
+          )}
+          {amenities.map((a, k) => (
+            <div key={a.label} className="sv-tile sv-am" data-reveal data-spot style={{ ["--k" as string]: k + 1 }}>
+              <span className="sv-ico" aria-hidden><AmenityIcon label={a.label} /></span>
+              <b>{amenityL(a.label, lang)}</b>
+              <small className={a.n >= total ? "all" : ""}>{a.n >= total ? h.svcAll(total) : h.svcSome(a.n, total)}</small>
+            </div>
+          ))}
           {(payments.labels.length > 0 || payments.online) && (
-            <div className="hz-pay" data-reveal>
+            <div className="sv-tile sv-pay" data-reveal data-spot style={{ ["--k" as string]: amenities.length + 1 }}>
               <p className="hz-caps">{h.payTitle}</p>
               <p>{h.payLead}</p>
               <ul>
@@ -145,7 +143,7 @@ export function ServicesEditorial({ lang, total, amenities, payments, photo }: {
   );
 }
 
-/** Avis vérifiés : grande citation en fondu, note moyenne qui se compte. Aucun doublon. */
+/** Avis vérifiés : une grande carte ivoire arrondie, l'anneau de la note moyenne qui se remplit, la citation en fondu. */
 export function ReviewsEditorial({ lang, items, avg, n }: {
   lang: Lang; items: { author: string; rating: number; comment: string; apt: string; slug: string }[]; avg: number | null; n: number;
 }) {
@@ -153,41 +151,77 @@ export function ReviewsEditorial({ lang, items, avg, n }: {
   if (!items.length) return null;
   const en = lang === "en";
   const dec = (x: number) => x.toFixed(1).replace(".", en ? "." : ",");
+  const C = 2 * Math.PI * 54;
   return (
-    <section className="hz-rev hz-light-sec" aria-labelledby="hz-rev-t">
-      <div className="hz-wrap hz-rev-grid">
-        <header className="hz-rev-head" data-reveal>
-          <p className="hz-kicker">{h.revKicker}</p>
-          <h2 id="hz-rev-t" className="hz-display">{h.revTitle}</h2>
-          {avg && n ? <p className="hz-rev-score"><b data-count={avg.toFixed(1)} data-dec="1" data-sep={en ? "." : ","} data-count-text={dec(avg)}>{dec(avg)}</b><span>/ 5</span><small>{h.revAvg(n)}</small></p> : null}
-          <p className="hz-lead">{h.revLead}</p>
-        </header>
-        <div data-reveal><ReviewsSlider items={items} about={h.revAbout} prev={en ? "Previous review" : "Avis précédent"} next={en ? "Next review" : "Avis suivant"} /></div>
+    <section className="hz-sec rv2 hz-dark" aria-labelledby="hz-rev-t">
+      <div className="hz-wrap">
+        <div className="rv-card hz-light-sec" data-reveal>
+          <span className="rv-mark" aria-hidden>“</span>
+          <header className="rv-head">
+            <p className="hz-kicker">{h.revKicker}</p>
+            <h2 id="hz-rev-t" className="hz-display">{h.revTitle}</h2>
+            {avg && n ? (
+              <div className="rv-score">
+                <svg viewBox="0 0 120 120" aria-hidden>
+                  <circle cx="60" cy="60" r="54" className="rv-ring-bg" />
+                  <circle cx="60" cy="60" r="54" className="rv-ring" style={{ strokeDasharray: C, ["--off" as string]: C * (1 - avg / 5), ["--c" as string]: C }} />
+                </svg>
+                <p><b data-count={avg.toFixed(1)} data-dec="1" data-sep={en ? "." : ","} data-count-text={dec(avg)}>{dec(avg)}</b><span>/ 5</span></p>
+                <small>{h.revAvg(n)}</small>
+              </div>
+            ) : null}
+            <p className="hz-lead">{h.revLead}</p>
+          </header>
+          <ReviewsSlider items={items} about={h.revAbout} prev={en ? "Previous review" : "Avis précédent"} next={en ? "Next review" : "Avis suivant"} />
+        </div>
       </div>
     </section>
   );
 }
 
-/** Comment fonctionne la réservation : trois temps, un fil bronze qui se dessine. */
+/** Comment fonctionne la réservation : trois cartes reliées par un fil bronze qui se dessine. */
 export function StepsEditorial({ lang, kicker, children }: { lang: Lang; kicker?: string; children?: React.ReactNode }) {
   const h = hz(lang);
   return (
-    <section className="hz-band hz-steps hz-dark" id="comment" aria-labelledby="hz-steps-t">
+    <section className="hz-sec st2 hz-dark" id="comment" aria-labelledby="hz-steps-t">
       <div className="hz-wrap">
-        <header className="hz-sec-head" data-reveal>
+        <header className="hz-sec-head hz-center" data-reveal>
           <p className="hz-kicker">{kicker ?? h.howKicker}</p>
           <h2 id="hz-steps-t" className="hz-display"><Words text={h.howTitle} step={60} /></h2>
         </header>
-        <ol className="hz-steps-list" data-reveal="line">
+        <ol className="st-list" data-reveal>
           {h.how.map(([title, text], k) => (
-            <li key={k} style={{ ["--k" as string]: k }}>
-              <span className="hz-step-no" aria-hidden>{String(k + 1).padStart(2, "0")}</span>
+            <li key={k} className="st-card" data-spot style={{ ["--k" as string]: k }}>
+              <span className="st-no" aria-hidden>{k + 1}</span>
               <h3>{title}</h3>
               <p>{text}</p>
             </li>
           ))}
         </ol>
         {children}
+      </div>
+    </section>
+  );
+}
+
+/** Dernier écran : une grande carte arrondie sur une vraie photo, pour passer à l'action. */
+export function FinalCta({ photo, title, lead, primary, secondary }: {
+  photo: string | null; title: string; lead: string; primary: { href: string; label: string }; secondary?: { href: string; label: string };
+}) {
+  return (
+    <section className="hz-sec fc hz-dark" aria-labelledby="fc-t">
+      <div className="hz-wrap">
+        <div className="fc-card" data-reveal>
+          {photo && <img className="fc-img" src={variant(photo, "l")} srcSet={srcSet(photo)} sizes="92vw" alt="" loading="lazy" decoding="async" data-parallax="0.08" />}
+          <div className="fc-in">
+            <h2 id="fc-t" className="hz-display"><Words text={title} step={70} /></h2>
+            <p className="hz-lead">{lead}</p>
+            <div className="fc-ctas">
+              <Link className="hz-btn hz-btn-solid" href={primary.href}>{primary.label}<ArrowUpRight aria-hidden /></Link>
+              {secondary && <Link className="hz-link" href={secondary.href}>{secondary.label}<ArrowRight aria-hidden /></Link>}
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

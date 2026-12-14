@@ -54,7 +54,6 @@ export default async function ResidencePage({ params }: Props) {
           <h1 className="hz-display hz-resp-title">{r.name}</h1>
           {r.description && <p className="hz-lead">{r.description}</p>}
           <ul className="hz-res-facts">
-            <li>{h.resApts(r.n)}</li>
             {r.from_night ? <li>{h.resFrom(i.money(r.from_night))}</li> : null}
             {r.from_month ? <li>{i.money(r.from_month)} {h.perMonth}</li> : null}
             {r.airport_minutes ? <li><Plane aria-hidden />{h.airport(r.airport_minutes)}</li> : null}
@@ -104,7 +103,7 @@ export default async function ResidencePage({ params }: Props) {
       )}
 
       <section className="hz-sec hz-resp-apts hz-light-sec" id="appartements" aria-labelledby="rp-apts">
-        <header className="hz-sec-head" data-reveal><p className="hz-kicker">{h.resApts(apts.length)}</p><h2 id="rp-apts" className="hz-display">{h.resPageApts}</h2></header>
+        <header className="hz-sec-head" data-reveal><p className="hz-kicker">{h.navApartments}</p><h2 id="rp-apts" className="hz-display">{h.resPageApts}</h2></header>
         <div className="grid-pc">
           {apts.map((a, k) => (
             <div key={a.id} className="grid-in">

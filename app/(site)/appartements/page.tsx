@@ -82,7 +82,7 @@ export default async function Catalogue({ searchParams }: { searchParams: Promis
           <div className="hz-cat-meta">
             <p className="hz-lead">{h.catLead}</p>
             <ul className="hz-cat-index">
-              <li><b>{h.catCount(all.length)}</b></li>
+              <li><b>{h.navResidences}</b></li>
               {residences.map((r) => <li key={r.id}><Link href={`/residences/${r.slug}`}>{r.name}</Link><small>{r.neighborhood}</small></li>)}
             </ul>
           </div>
