@@ -34,7 +34,7 @@ export default function CurvedReel({ images, speed = 3.6, tileHeight = 62, aspec
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const orbit = `reel-o-${id}`, tile = `reel-t-${id}`;
+  const orbit = `reel-o-${id}`, tile = `reel-t-${id}`, zoom = `reel-z-${id}`;
   const bend = (Math.min(85, Math.max(5, curve)) * Math.PI) / 180;
   const [layout, setLayout] = useState<ReturnType<typeof measure> | null>(null);
   const [shown, setShown] = useState<Record<number, number>>({});
@@ -60,8 +60,10 @@ export default function CurvedReel({ images, speed = 3.6, tileHeight = 62, aspec
   const hide = +(((sweep - limit) / (2 * sweep || 1)) * 100).toFixed(4);
   const css = `@keyframes ${orbit}{from{transform:${turn(-sweep)}}to{transform:${turn(sweep)}}` +
     `0%,${hide}%,${100 - hide}%,100%{visibility:hidden}${hide + 0.001}%,${100 - hide - 0.001}%{visibility:visible}}` +
-    `@media(prefers-reduced-motion:reduce){.${tile}{animation-play-state:paused}}` +
-    `html[data-motion="off"] .${tile}{animation-play-state:paused}`;
+    // Horizon : la photo grossit et s'éclaire en passant au centre (même durée et même décalage que le défilement)
+    `@keyframes ${zoom}{0%,34%{transform:scale(1)}50%{transform:scale(1.22)}66%,100%{transform:scale(1)}}` +
+    `@media(prefers-reduced-motion:reduce){.${tile},.${tile} img{animation-play-state:paused}}` +
+    `html[data-motion="off"] .${tile},html[data-motion="off"] .${tile} img{animation-play-state:paused}`;
   const share = aspectRatio / SLICES;
   const duration = columns * speed;
   const mask = `linear-gradient(90deg,transparent,#000 ${fade}%,#000 ${100 - fade}%,transparent)`;
@@ -84,7 +86,8 @@ export default function CurvedReel({ images, speed = 3.6, tileHeight = 62, aspec
               {Array.from({ length: SLICES }, (_, k) => (
                 <div key={k} className="reel-slice" style={{ left: u((aspectRatio - share) / 2), width: k === SLICES - 1 ? u(share) : `calc(${u(share)} + 1px)`, height: u(1),
                   transform: turn((aspectRatio / 2 - (k + 0.5) * share) * unit) }}>
-                  <img src={img.src} alt="" draggable={false} style={{ left: u(-k * share), width: u(aspectRatio), height: u(1) }} />
+                  <img src={img.src} alt="" draggable={false} style={{ left: u(-k * share), width: u(aspectRatio), height: u(1),
+                    animation: `${zoom} ${duration}s linear ${-t * speed}s infinite` }} />
                 </div>
               ))}
             </div>

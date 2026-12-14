@@ -40,7 +40,8 @@ export function HeroCover({ lang, photos, stats, quarters, search }: {
         </h1>
       </div>
       <div className="hz-hero-reel hz-in" style={{ ["--d" as string]: "450ms" }}>
-        <CurvedReel images={photos} />
+        {/* un clic sur une photo du ruban ouvre la galerie en 3D */}
+        <Link href="/galerie" className="hz-reel-link" aria-label={en ? "Open the 3D gallery" : "Ouvrir la galerie en 3D"}><CurvedReel images={photos} /></Link>
       </div>
       <div className="hz-hero-foot">
         <p className="hz-hero-lead hz-in" style={{ ["--d" as string]: "800ms" }}>{h.heroLead}</p>

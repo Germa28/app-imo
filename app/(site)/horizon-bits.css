@@ -102,3 +102,9 @@ html.lenis, html.lenis body { height: auto; }
   .hz-gal-dome { min-height: 62vh; }
   .hz-gal-dome .sphere-main { touch-action: pan-y !important; }
 }
+/* ruban de la couverture : zoom au passage du centre (animation) + zoom supplémentaire au survol de la souris */
+.reel-band { pointer-events: none; }
+.reel-tile { pointer-events: auto; cursor: pointer; }
+.hz-reel-link { display: block; position: absolute; inset: 0; pointer-events: none; }
+.reel-slice img { transform-origin: 50% 50%; scale: 1; transition: scale .7s cubic-bezier(.2, .7, .1, 1); }
+.reel-tile:hover .reel-slice img { scale: 1.16; }
