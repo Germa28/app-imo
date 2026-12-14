@@ -331,3 +331,44 @@
 .check-line { display: flex; gap: 12px; align-items: flex-start; margin: 18px 0 6px; padding: 14px 16px; border-radius: 14px; background: var(--soft, #f4f5fb); cursor: pointer; }
 .check-line input { margin-top: 3px; width: 18px; height: 18px; flex: none; accent-color: var(--brand); }
 .check-line small { color: var(--muted, #667); }
+
+/* =========================================================================
+   Administration « Horizon » (déc. 2026) : même identité que le site, pensée pour aller vite.
+   Barre latérale forêt unie, filets fins, angles nets, chiffres tabulaires, titres en serif.
+   ========================================================================= */
+.admin { --ink: #292B28; --ink-2: #55574f; --ink-3: #85857b; background: var(--bg); }
+.admin .admin-side { background: var(--brand-deep); background: color-mix(in srgb, var(--brand) 92%, #000); }
+.admin .admin-side .logo-mark { border-radius: 2px; background: var(--sand); color: var(--brand); font-family: var(--serif); font-size: 19px; }
+.admin .admin-side .logo .lbl, .admin .admin-side .logo-name { font-family: var(--serif); font-size: 19px; font-weight: 500; letter-spacing: .01em; }
+.admin .side-title { letter-spacing: .18em; text-transform: uppercase; font-size: 10px; color: color-mix(in srgb, var(--sand) 75%, transparent); }
+.admin .side-nav a { border-radius: 2px; }
+.admin .side-nav a.on { background: rgba(255, 255, 255, .09); }
+.admin .side-nav a.on::before { border-radius: 0; left: -10px; }
+.admin .who, .admin .side-btn, .admin .who-links a, .admin .who-links button { border-radius: 2px; }
+.admin .admin-main h1 { font-size: 34px; font-weight: 500; letter-spacing: -.02em; color: var(--brand); }
+.admin .admin-main h2 { font-size: 24px; }
+.admin .admin-main h3 { font-size: 20px; color: var(--ink); }
+.admin .card, .admin .kpi { border-radius: 2px; border-color: color-mix(in srgb, var(--ink) 11%, transparent); box-shadow: none; }
+.admin .kpi-lead { background: var(--brand); color: #fff; border-color: var(--brand); }
+.admin .kpi b { font-family: var(--sans); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.admin .kpi-top span { font-size: 10.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+.admin .kpi-ico { border-radius: 2px; }
+.admin .btn, .admin .btn-sm, .admin input, .admin select, .admin textarea, .admin .badge, .admin .month-nav, .admin .month-btn, .admin .date-tile, .admin .agenda-row, .admin .alert { border-radius: 2px; }
+.admin .btn-primary { background: var(--brand); border-color: var(--brand); }
+.admin table.t th:first-child, .admin table.t th:last-child { border-radius: 0; }
+.admin table.t th { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; }
+.admin .num, .admin table.t td, .admin .agenda-amt { font-variant-numeric: tabular-nums; }
+.admin .occ i { border-radius: 0; }
+.admin .occ i.on { background: var(--sand); }
+.admin .date-tile b { font-family: var(--serif); font-size: 20px; font-weight: 500; }
+.admin .media-apts nav, .admin .amb-opt, .admin .brand-live, .admin .photo-strip img { border-radius: 2px; }
+/* bandeau du jour : arrivées, départs, alertes réelles */
+.dash-today { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 22px; padding: 12px 14px; background: #fff; border: 1px solid color-mix(in srgb, var(--ink) 11%, transparent); border-left: 3px solid var(--sand); font-size: 13px; }
+.dash-today > span { color: var(--ink-2); margin-right: 8px; }
+.dash-today b { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 700; }
+.dash-alert { display: inline-flex; gap: 6px; padding: 6px 10px; border-radius: 2px; text-decoration: none !important; color: var(--ink) !important; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.dash-alert.warn { background: #f3e9d3; color: #6d4c10 !important; }
+.dash-alert.bad { background: #f3e1dd; color: #8a2f26 !important; }
+.dash-alert:hover { filter: brightness(.97); }
+.dash-calm { color: var(--ok, #2f6b4f) !important; font-weight: 600; }
+@media (max-width: 860px) { .admin .admin-mbar { background: color-mix(in srgb, var(--brand) 92%, #000); } }

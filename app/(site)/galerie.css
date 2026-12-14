@@ -1,0 +1,104 @@
+/* Galerie de la fiche (mosaïque + plein écran + bande tactile), lieux du quartier, carte.
+   Extrait de l'ancienne feuille « magazine » (déc. 2026) : seules les règles encore utilisées sont gardées.
+   La mise en forme Horizon (angles, couleurs) est dans horizon.css, chargée après. */
+.mgal { position: relative; display: grid; gap: 10px; height: min(76vh, 720px); grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 1fr 1fr; margin: 26px 0 10px; }
+.mgal.n1 { grid-template-columns: 1fr; }
+.mgal.n2 { grid-template-columns: 2fr 1fr; }
+.mgal.n3 { grid-template-columns: 2fr 1fr; }
+.mgal button { border: 0; padding: 0; margin: 0; cursor: zoom-in; overflow: hidden; background: var(--brand-deep); }
+.mgal img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 1.4s cubic-bezier(.2, .8, .2, 1); }
+.mgal button:hover img { transform: scale(1.04); }
+.mgal-cover { grid-row: 1 / -1; border-radius: 30px 0 0 30px; }
+.mgal.n1 .mgal-cover { border-radius: 30px; }
+.mgal.n2 .mgal-side { grid-row: 1 / -1; border-radius: 0 30px 30px 0; }
+.mgal.n3 .mgal-side:nth-of-type(2) { border-radius: 0 30px 0 0; }
+.mgal.n3 .mgal-side:nth-of-type(3) { border-radius: 0 0 30px 0; }
+.mgal.n4 .mgal-side:nth-of-type(3) { border-radius: 0 30px 0 0; grid-row: 1 / -1; grid-column: 3; }
+.mgal.n5 .mgal-side:nth-of-type(3) { border-radius: 0 30px 0 0; }
+.mgal.n5 .mgal-side:nth-of-type(5) { border-radius: 0 0 30px 0; }
+.mgal-acts { position: absolute; right: 18px; bottom: 18px; display: flex; gap: 8px; }
+.mgal-btn { display: inline-flex !important; align-items: center; gap: 8px; padding: 11px 18px !important; border-radius: 999px; background: rgba(255, 255, 255, .95) !important; color: var(--ink); font: inherit; font-weight: 700; font-size: 14px; cursor: pointer !important; box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .5); }
+.mgal-btn svg { width: 17px; height: 17px; }
+.mgal-btn.video { background: var(--ink) !important; color: #fff; }
+.mgal-btn.video svg { fill: currentColor; }
+.mgal-strip { display: none; }
+@media (max-width: 760px) {
+  .mgal { height: auto; display: block; margin: 16px -20px 0; }
+  .mgal > button { display: none; }
+  .mgal-acts { position: static; justify-content: center; margin-top: -58px; position: relative; z-index: 2; }
+  .mgal-strip { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 16px -20px 0; padding: 0 20px; scrollbar-width: none; }
+  .mgal-strip::-webkit-scrollbar { display: none; }
+  .mgal-strip button { flex: 0 0 86%; height: 62svh; max-height: 520px; border: 0; padding: 0; border-radius: 24px; overflow: hidden; scroll-snap-align: center; background: var(--brand-deep); }
+  .mgal-strip img { width: 100%; height: 100%; object-fit: cover; }
+  .mgal { order: 2; }
+}
+
+/* plein écran */
+.lbx { position: fixed; inset: 0; z-index: 1000; background: #07081a; color: #fff; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; animation: lbxIn .25s ease both; }
+@keyframes lbxIn { from { opacity: 0; } to { opacity: 1; } }
+.lbx-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; }
+.lbx-rooms { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.lbx-rooms button { flex: none; border: 0; border-radius: 999px; padding: 8px 14px; background: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .8); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.lbx-rooms button.on { background: #fff; color: #07081a; }
+.lbx-x { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .1); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.lbx-x svg { width: 22px; height: 22px; }
+.lbx-fig { margin: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; min-height: 0; padding: 0 70px; animation: lbxIn .3s ease both; }
+.lbx-fig img { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
+.lbx-fig figcaption { text-align: center; font-size: 13.5px; color: rgba(255, 255, 255, .72); }
+.lbx-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .1); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.lbx-nav:hover { background: rgba(255, 255, 255, .2); }
+.lbx-nav svg { width: 26px; height: 26px; }
+.lbx-nav.prev { left: 12px; } .lbx-nav.next { right: 12px; }
+.lbx-thumbs { display: flex; gap: 6px; justify-content: center; overflow-x: auto; padding: 12px 16px 18px; scrollbar-width: none; }
+.lbx-thumbs button { flex: none; width: 64px; height: 46px; border-radius: 8px; overflow: hidden; border: 0; padding: 0; opacity: .45; cursor: pointer; background: none; }
+.lbx-thumbs button.on { opacity: 1; box-shadow: 0 0 0 2px #fff; }
+.lbx-thumbs img { width: 100%; height: 100%; object-fit: cover; }
+.lbx.video { grid-template-rows: auto minmax(0, 1fr); }
+.lbx-video { width: 100%; height: 100%; max-height: calc(100svh - 80px); background: #000; }
+@media (max-width: 760px) {
+  .lbx-fig { padding: 0; }
+  .lbx-nav { display: none; }
+}
+
+.living-intro { font-family: var(--serif); font-weight: var(--dw, 600); letter-spacing: var(--dt, 0); font-size: clamp(19px, 2vw, 24px); line-height: 1.35; color: var(--ink); margin: 0 0 20px; max-width: 46ch; }
+.living-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 26px; }
+.living-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; }
+.pl-ico { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-tint); color: var(--brand); }
+.pl-ico svg { width: 18px; height: 18px; }
+.pl-tx { display: grid; min-width: 0; line-height: 1.3; }
+.pl-tx b { font-size: 15px; }
+.pl-tx small { font-size: 12.5px; color: var(--ink-3); }
+.pl-min { font-size: 13px; font-weight: 650; color: var(--ink-2); white-space: nowrap; }
+.living-list li.air { grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); }
+.living-list li.air .pl-ico { background: var(--brand); color: #fff; }
+
+/* ---------- Transitions entre pages ---------- */
+.page-in { animation: pageIn .45s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes pageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .page-in { animation: none; } }
+@media (max-width: 760px) {
+  .mgal { margin: 14px 0 0; }
+  .mgal-acts { position: static !important; margin-top: 0 !important; justify-content: center; }
+}
+/* Grande photo de la fiche : fondu lent entre les photos, léger zoom (effet « Ken Burns ») */
+.mgal-cover { position: relative; }
+.mgal-cover img { position: absolute; inset: 0; opacity: 0; transform: scale(1.02); transition: opacity 1.2s ease, transform 7s ease-out; }
+.mgal-cover img.on { opacity: 1; transform: scale(1.07); }
+.mgal-cover:hover img.on { transform: scale(1.07); }
+/* cartes : même respiration lente pendant le défilement automatique */
+.cp-auto .cp-fade img { transition: opacity 1.1s ease, transform 6s ease-out; }
+.cp-auto .cp-fade img.on { transform: scale(1.08); }
+.cp-auto .cp-dots { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .mgal-cover img, .cp-auto .cp-fade img { transition: none !important; transform: none !important; }
+}
+/* téléphone : pendant le défilement automatique, les cartes changent de photo en fondu, sur place */
+@media (max-width: 760px) {
+  .cp-auto .cp-fade { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+  .cp-auto .cp-track { opacity: 0; }
+}
+/* crédit de la carte : discret */
+.leaflet-control-attribution { font-size: 10px !important; background: rgba(255, 255, 255, .7) !important; border-radius: 8px 0 0 0; }
+/* carte verrouillée sur écran tactile : la page défile normalement par-dessus */
+.places-map.map-locked, .places-map.map-locked .leaflet-container { touch-action: pan-x pan-y !important; }
+.places-map.map-locked::after { content: attr(data-hint); position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 1000; padding: 8px 14px; border-radius: 999px; background: rgba(15, 18, 40, .72); color: #fff; font-size: 13px; white-space: nowrap; pointer-events: none; }

@@ -17,6 +17,7 @@ const SOURCES = [
   "@fontsource-variable/manrope/index.css",
   "@fontsource-variable/bodoni-moda/index.css",
   "@fontsource-variable/syne/index.css",
+  "@fontsource-variable/cormorant-garamond/index.css",
 ];
 
 const out = path.join("public", "fonts");

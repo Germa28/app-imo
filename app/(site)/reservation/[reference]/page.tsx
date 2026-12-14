@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { hz } from "@/lib/i18n-hz";
 import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -63,8 +64,20 @@ export default async function ReservationPage({ params, searchParams }: Props) {
   const waText = t.waBooking(b.reference, b.apt_name, formatDate(b.start_date), formatDate(b.end_date), fcfa(b.due_now));
   const waLink = s.whatsapp ? `https://wa.me/${s.whatsapp}?text=${encodeURIComponent(waText)}` : null;
 
+  // avancement affiché (lecture seule) : il suit le statut enregistré, il ne le change jamais
+  const h = hz(lang);
+  const stage = status === "CONFIRMEE" || status === "TERMINEE" ? 4 : status === "EN_ATTENTE_PAIEMENT" ? (b.proof_sent_at ? 3 : 2) : 0;
   return (
-    <div className="pay-wrap">
+    <div className="pay-wrap" data-status={status} data-proof={b.proof_sent_at ? "1" : "0"}>
+      {stage > 0 && (
+        <ol className="bk-steps" aria-label={h.bkProgress}>
+          {h.bkSteps.map((l, k) => (
+            <li key={l} className={k + 1 < stage || stage === 4 ? "done" : k + 1 === stage ? "now" : ""} aria-current={k + 1 === stage && stage < 4 ? "step" : undefined}>
+              <span aria-hidden>{String(k + 1).padStart(2, "0")}</span>{l}
+            </li>
+          ))}
+        </ol>
+      )}
       <div className="card" style={{ overflow: "hidden" }}>
         <div className="pay-amount" style={status === "CONFIRMEE" ? { background: "var(--ok)" } : status !== "EN_ATTENTE_PAIEMENT" ? { background: "var(--ink-2)" } : {}}>
           <small>

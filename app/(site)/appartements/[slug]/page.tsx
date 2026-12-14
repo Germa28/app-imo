@@ -20,6 +20,10 @@ import { amenityL, monthTitle } from "@/lib/i18n";
 import PlacesMap from "@/components/PlacesMap";
 import { fcfa, plural } from "@/lib/format";
 import { formatDate, todayISO } from "@/lib/dates";
+import { hz } from "@/lib/i18n-hz";
+import PropertyCard from "@/components/PropertyCard";
+import { getResidenceList, getWeekBoard } from "@/lib/residences";
+import { searchApartments } from "@/lib/data";
 
 type Props = { params: Promise<{ slug: string }>; searchParams?: Promise<{ arrivee?: string; depart?: string }> };
 
@@ -63,6 +67,13 @@ export default async function ApartmentPage({ params, searchParams }: Props) {
       WHERE a.id = $1 ORDER BY pl.sort_order, pl.id`, [a.id]),
   ]);
   const en = lang === "en";
+  const h = hz(lang);
+  // autres adresses de la collection (même résidence d'abord), avec leurs vrais 7 prochains jours
+  const [allApts, residences] = await Promise.all([searchApartments({}), getResidenceList()]);
+  const residence = residences.find((r) => r.name === a.property_name);
+  const others = allApts.filter((o) => o.id !== a.id).sort((x, y) => Number(y.property_name === a.property_name) - Number(x.property_name === a.property_name)).slice(0, 3);
+  const otherBoard = await getWeekBoard(others.map((o) => o.id), 14);
+  const otherStrips = Object.fromEntries(others.map((o) => [o.id, (otherBoard[o.id] ?? []).map((st) => st !== "free")]));
   const rules = String((en && extra?.house_rules_en) || extra?.house_rules || "").split("\n").map((x: string) => x.trim()).filter(Boolean);
   const summary = (en && extra?.summary_en) || a.summary;
   const description = (en && extra?.description_en) || a.description;
@@ -74,12 +85,21 @@ export default async function ApartmentPage({ params, searchParams }: Props) {
     : null;
 
   return (
-    <div className="container has-mobile-book">
-      <div className="apt-head">
-        <div className="breadcrumb"><Link href="/">{t.navApartments}</Link> · {a.property_name}</div>
-        <h1>{a.name}</h1>
-        <div className="meta">
-          <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><MapPin className="ico-sm" aria-hidden />{a.neighborhood ? `${a.neighborhood}, ` : ""}{a.city}</span>
+    <div className="hz-apt has-mobile-book">
+      <nav className="hz-crumbs hz-apt-crumbs" aria-label="Fil d'Ariane">
+        <Link href="/appartements">{h.navApartments}</Link><span aria-hidden>/</span>
+        {residence ? <Link href={`/residences/${residence.slug}`}>{a.property_name}</Link> : <span>{a.property_name}</span>}<span aria-hidden>/</span>
+        <span aria-current="page">{a.name}</span>
+      </nav>
+
+      <Gallery photos={a.photos} name={a.name} video={media?.video_url} poster={media?.video_poster} />
+
+      <header className="hz-apt-head apt-head">
+        <div>
+          <p className="hz-kicker"><MapPin aria-hidden />{[a.neighborhood, a.city].filter(Boolean).join(", ")} · {a.property_name}</p>
+          <h1 className="hz-display">{a.name}</h1>
+        </div>
+        <div className="meta hz-apt-meta">
           <span>{a.type}{a.surface ? ` · ${a.surface} m²` : ""}</span>
           <span>{t.personsN(a.capacity)}</span>
           {reviews.count > 0 && <a href="#avis" className="rating-chip"><Star aria-hidden />{dec(reviews.avg!)} · {t.reviewsN(reviews.count)}</a>}
@@ -87,14 +107,19 @@ export default async function ApartmentPage({ params, searchParams }: Props) {
             ? <span className="badge badge-ok">{t.freeFromToday}</span>
             : <span className="badge badge-warn">{t.nextFree(formatDate(free))}</span>)}
         </div>
-      </div>
-
-      <Gallery photos={a.photos} name={a.name} video={media?.video_url} poster={media?.video_poster} />
+      </header>
 
       <div className="apt-layout">
         <div>
+          {(summary || description) && (
+            <section className="section desc hz-apt-desc">
+              {summary && <p className="apt-lead">{summary}</p>}
+              {description && <><h2 className="sr">{t.theApartment}</h2><p>{description}</p></>}
+            </section>
+          )}
+
           <section className="section">
-            {summary && <p className="apt-lead">{summary}</p>}
+            <h2>{h.aptEssentials}</h2>
             <div className="facts">
               <div className="fact"><Maximize2 className="ico" aria-hidden /><div><b>{a.surface ?? "—"}{a.surface ? " m²" : ""}</b><span>{t.surface}</span></div></div>
               <div className="fact"><BedDouble className="ico" aria-hidden /><div><b>{a.bedrooms}</b><span>{a.bedrooms > 1 ? t.bedrooms : t.bedroom}</span></div></div>
@@ -102,13 +127,6 @@ export default async function ApartmentPage({ params, searchParams }: Props) {
               <div className="fact"><Users className="ico" aria-hidden /><div><b>{a.capacity}</b><span>{t.maxGuests}</span></div></div>
             </div>
           </section>
-
-          {description && (
-            <section className="section desc">
-              <h2>{t.theApartment}</h2>
-              <p>{description}</p>
-            </section>
-          )}
 
           {a.amenities.length > 0 && (
             <section className="section">
@@ -118,7 +136,23 @@ export default async function ApartmentPage({ params, searchParams }: Props) {
           )}
 
           <section className="section">
-            <h2>{t.rates}</h2>
+            <h2>{h.aptConditions}</h2>
+            <ul className="amenities">
+              <li><Clock className="ico" aria-hidden />{t.checkinFrom(extra?.checkin_time ?? "14:00")}</li>
+              <li><Clock className="ico" aria-hidden />{t.checkoutBefore(extra?.checkout_time ?? "11:00")}</li>
+              {rules.map((r) => <li key={r}><AmenityIcon label={r} />{amenityL(r, lang)}</li>)}
+            </ul>
+            <p style={{ marginTop: 16, marginBottom: 0 }}><a className="hz-link" href={`/fiche/${a.slug}`} target="_blank"><FileDown className="ico" aria-hidden />{t.downloadSheet}</a></p>
+          </section>
+
+          <section className="section">
+            <h2>{t.availability}</h2>
+            <p className="muted small">{t.availabilityHint}</p>
+            <div className="card pad hz-cal"><Calendar blocked={blocked} today={today} maxDate={horizon()} months={2} /></div>
+          </section>
+
+          <section className="section">
+            <h2>{h.aptPricing}</h2>
             <table className="price-table">
               <tbody>
                 {a.allow_short && a.nightly_price && <tr><td>{t.rateNight}</td><td>{fcfa(a.nightly_price)}</td></tr>}
@@ -129,22 +163,6 @@ export default async function ApartmentPage({ params, searchParams }: Props) {
                 {a.allow_monthly && a.monthly_price && <tr><td>{t.advanceMonths}</td><td>{a.advance_months}</td></tr>}
               </tbody>
             </table>
-          </section>
-
-          <section className="section">
-            <h2>{t.goodToKnow}</h2>
-            <ul className="amenities">
-              <li><Clock className="ico" aria-hidden />{t.checkinFrom(extra?.checkin_time ?? "14:00")}</li>
-              <li><Clock className="ico" aria-hidden />{t.checkoutBefore(extra?.checkout_time ?? "11:00")}</li>
-              {rules.map((r) => <li key={r}><AmenityIcon label={r} />{amenityL(r, lang)}</li>)}
-            </ul>
-            <p style={{ marginTop: 16, marginBottom: 0 }}><a href={`/fiche/${a.slug}`} target="_blank" style={{ display: "inline-flex", gap: 8, alignItems: "center" }}><FileDown className="ico" aria-hidden />{t.downloadSheet}</a></p>
-          </section>
-
-          <section className="section">
-            <h2>{t.availability}</h2>
-            <p className="muted small">{t.availabilityHint}</p>
-            <div className="card pad"><Calendar blocked={blocked} today={today} maxDate={horizon()} months={2} /></div>
           </section>
 
           <section className="section" id="avis">
@@ -233,6 +251,14 @@ export default async function ApartmentPage({ params, searchParams }: Props) {
           )}
         </aside>
       </div>
+      {others.length > 0 && (
+        <section className="hz-sec hz-apt-others" aria-labelledby="apt-others">
+          <header className="hz-sec-head"><p className="hz-kicker">{h.colKicker}</p><h2 id="apt-others" className="hz-display">{h.aptOthers}</h2></header>
+          <div className="grid-pc">
+            {others.map((o, k) => <div key={o.id} className="grid-in"><PropertyCard a={o} busy={otherStrips[o.id]} today={today} i18n={{ prefs: i.prefs }} index={k} /></div>)}
+          </div>
+        </section>
+      )}
       {available && (
         <div className="mobile-book">
           <div>
@@ -240,7 +266,7 @@ export default async function ApartmentPage({ params, searchParams }: Props) {
             <span className="muted small"> / {a.allow_short && a.nightly_price ? t.night : (en ? "month" : "mois")}</span>
             <div className="tiny">{free === today ? t.freeFromToday : t.freeFrom(formatDate(free))}</div>
           </div>
-          <a href="#reserver" className="btn btn-primary">{en ? "Book" : "Réserver"}</a>
+          <a href="#reserver" className="btn btn-primary">{h.aptBook}</a>
         </div>
       )}
     </div>

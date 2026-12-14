@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Shuffle } from "lucide-react";
 import ActionForm, { Submit } from "./ActionForm";
 import { saveBrandAction } from "@/app/admin/actions-notifs";
-import { PRESETS, AMBIANCES, palette, contrast, FONT_PAIRS } from "@/lib/theme";
+import { PRESETS, AMBIANCES, palette, contrast, FONT_PAIRS, DEFAULT_FONT, DEFAULT_AMBIANCE } from "@/lib/theme";
 import FACES from "@/lib/font-faces.json";
 
 // aperçu : toutes les polices proposées, chargées seulement sur cette page
@@ -18,10 +18,10 @@ function hsl(h: number, s: number, l: number) {
 }
 
 export default function BrandPicker({ brand, accent, font, ambiance, motion = true }: { brand: string; accent: string; font: string; ambiance: string; motion?: boolean }) {
-  const [f, setF] = useState(FONT_PAIRS[font] ? font : "jakarta");
+  const [f, setF] = useState(FONT_PAIRS[font] ? font : DEFAULT_FONT);
   const [b, setB] = useState(brand);
   const [a, setA] = useState(accent);
-  const [am, setAm] = useState(AMBIANCES[ambiance] ? ambiance : "lumiere");
+  const [am, setAm] = useState(AMBIANCES[ambiance] ? ambiance : DEFAULT_AMBIANCE);
   const p = palette(b, a);
   const adjusted = p.brand.toLowerCase() !== b.toLowerCase();
   const fp = FONT_PAIRS[f];

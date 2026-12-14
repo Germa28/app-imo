@@ -2,10 +2,11 @@ import FACES from "./font-faces.json";
 // Charte : à partir de deux couleurs (principale + accent), on calcule toutes les nuances utilisées par le site.
 // Quand l'entreprise aura ses couleurs officielles, il suffira de les saisir dans Paramètres → Identité visuelle.
 
-export const DEFAULT_BRAND = "#262A7A";  // indigo profond
-export const DEFAULT_ACCENT = "#E2A33B"; // or saffran
+export const DEFAULT_BRAND = "#172B26";  // vert forêt profond (charte Horizon)
+export const DEFAULT_ACCENT = "#B99A70"; // bronze champagne
 
 export const PRESETS: { name: string; brand: string; accent: string; ambiance?: string }[] = [
+  { name: "Horizon · forêt & bronze", brand: "#172B26", accent: "#B99A70", ambiance: "ivoire" },
   { name: "Indigo & or", brand: "#262A7A", accent: "#E2A33B" },
   { name: "Lagune & corail", brand: "#0E6E7A", accent: "#FF7A59", ambiance: "lagune" },
   { name: "Émeraude & laiton", brand: "#0F5B46", accent: "#D4A23C", ambiance: "sable" },
@@ -20,13 +21,14 @@ export const PRESETS: { name: string; brand: string; accent: string; ambiance?: 
 
 /** Ambiance : le fond du site et des cartes, pour donner du relief à la charte. */
 export const AMBIANCES: Record<string, { name: string; bg: string; surface: string; note: string }> = {
+  ivoire: { name: "Ivoire", bg: "#F4F0E8", surface: "#FFFFFF", note: "Ivoire naturel, éditorial (charte Horizon)" },
   lumiere: { name: "Lumière", bg: "#F4F6FB", surface: "#ffffff", note: "Fond gris-bleu très clair" },
   sable: { name: "Sable", bg: "#F6F1E9", surface: "#FFFDF9", note: "Fond chaud, beige doux" },
   lagune: { name: "Lagune", bg: "#EEF6F5", surface: "#ffffff", note: "Fond vert d'eau" },
   rose: { name: "Poudré", bg: "#F8F1F3", surface: "#ffffff", note: "Fond rosé" },
   teinte: { name: "Teinté", bg: "", surface: "#ffffff", note: "Fond teinté de la couleur principale" },
 };
-export const DEFAULT_AMBIANCE = "lumiere";
+export const DEFAULT_AMBIANCE = "ivoire";
 
 type RGB = [number, number, number];
 const valid = (h?: string | null) => !!h && /^#[0-9a-fA-F]{6}$/.test(h);
@@ -68,6 +70,7 @@ export function palette(brandIn?: string | null, accentIn?: string | null) {
 /** Polices proposées dans Paramètres → Identité visuelle (servies par le site, sans appel à Google).
  *  weight / tracking : graisse et interlettrage des titres, propres à chaque famille. */
 export const FONT_PAIRS: Record<string, { name: string; display: string; body: string; note: string; weight: number; tracking: string }> = {
+  horizon: { name: "Horizon", display: "'Cormorant Garamond Variable'", body: "'Manrope Variable'", note: "Cormorant Garamond + Manrope : éditorial, magazine d'architecture", weight: 500, tracking: "-0.015em" },
   jakarta: { name: "Lumière", display: "'Plus Jakarta Sans Variable'", body: "'Plus Jakarta Sans Variable'", note: "Plus Jakarta Sans : moderne, net, haut de gamme", weight: 750, tracking: "-0.03em" },
   bricolage: { name: "Signature", display: "'Bricolage Grotesque Variable'", body: "'Inter Variable'", note: "Bricolage Grotesque + Inter : caractère, original", weight: 700, tracking: "-0.035em" },
   poppins: { name: "Populaire", display: "'Poppins'", body: "'Poppins'", note: "Poppins : rond, très lisible, familier", weight: 700, tracking: "-0.02em" },
@@ -79,7 +82,7 @@ export const FONT_PAIRS: Record<string, { name: string; display: string; body: s
   couture: { name: "Haute couture", display: "'Bodoni Moda Variable'", body: "'Manrope Variable'", note: "Bodoni Moda + Manrope : mode", weight: 500, tracking: "-0.01em" },
   audace: { name: "Contemporain", display: "'Syne Variable'", body: "'Inter Variable'", note: "Syne + Inter : graphique, jeune", weight: 700, tracking: "-0.02em" },
 };
-export const DEFAULT_FONT = "jakarta";
+export const DEFAULT_FONT = "horizon";
 
 const fam = (stack: string) => stack.replace(/'/g, "").trim();
 /** @font-face de la police choisie uniquement (caractères latins : français, anglais). */

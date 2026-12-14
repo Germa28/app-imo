@@ -24,7 +24,9 @@ async def main():
         # ===== Catégories =====
         await page.goto(BASE, wait_until="networkidle")
         total = await cards()
-        ok("Accueil : un panneau photo par appartement", await page.locator(".ap-item").count() == int(sql(f"SELECT count(*) {J} WHERE {PUB}")))
+        # refonte Horizon (déc. 2026) : la collection montre une carte par appartement publié, et chaque résidence a sa double page
+        ok("Accueil : une carte par appartement et une double page par résidence",
+           total == int(sql(f"SELECT count(*) {J} WHERE {PUB}")) and await page.locator(".hz-res-item").count() == int(sql(f"SELECT count(DISTINCT p.id) {J} WHERE {PUB}")))
         await page.locator(".facet[aria-label='Type'] button", has_text="F2").click()
         n = await cards(); exp = sql(f"SELECT count(*) {J} WHERE {PUB} AND a.type='F2'")
         names = await page.locator(".grid-pc .pc h3").all_inner_texts()
@@ -51,9 +53,10 @@ async def main():
            and "Au mois" in await page.locator(".facet[aria-label='Durée'] button.on").inner_text())
         await page.goto(BASE + "/?vue=au-mois", wait_until="networkidle")
         ok("Ancien lien ?vue=au-mois toujours compris", "Au mois" in await page.locator(".facet[aria-label='Durée'] button.on").inner_text())
-        al = await page.evaluate("getComputedStyle(document.querySelector('.sec-head') || document.querySelector('.results-head')).textAlign + '|' + getComputedStyle(document.querySelector('.results-head')).textAlign")
-        bx = await page.locator(".tabs-bar").bounding_box()
-        ok("Titres de section, titre des résultats et onglets centrés", al == "center|center" and abs((bx["x"] + bx["width"] / 2) - 683) < 20, f"{al} {bx}")
+        # mise en page éditoriale : titres et onglets alignés sur la même marge gauche que la grille
+        al = await page.evaluate("getComputedStyle(document.querySelector('.results-head')).textAlign")
+        bx = await page.locator(".tabs-bar").bounding_box(); gx = await page.locator(".grid-pc").bounding_box()
+        ok("Titre des résultats et onglets alignés sur la grille", al in ("left", "start") and abs(bx["x"] - gx["x"]) < 4, f"{al} {bx['x']} {gx['x']}")
 
         # ===== Réservation sur le site → planning =====
         a = sql("SELECT id || '|' || slug FROM apartments WHERE code = 'A-101'").split("|")

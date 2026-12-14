@@ -42,6 +42,26 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     FROM rent_schedules s JOIN bookings b ON b.id = s.booking_id JOIN clients c ON c.id = b.client_id
     WHERE NOT s.paid AND b.status = 'CONFIRMEE' AND s.due_date <= $1::date + 7 ORDER BY s.due_date LIMIT 8`, [today]);
 
+  const departures = await query(`
+    SELECT b.id, b.reference, b.end_date, c.full_name, c.phone, a.name AS apt
+    FROM bookings b JOIN clients c ON c.id = b.client_id JOIN apartments a ON a.id = b.apartment_id
+    WHERE b.status = 'CONFIRMEE' AND b.end_date >= $1 AND b.end_date < $2::date + 14 ORDER BY b.end_date LIMIT 8`, [today, today]);
+  // alertes : uniquement des comptes réels, chacune renvoie vers l'écran où on la traite
+  const [al] = await query<{ proofs: number; holds: number; issues: number; urgent: number; today_in: number; today_out: number }>(`
+    SELECT
+      (SELECT count(*)::int FROM bookings WHERE status = 'EN_ATTENTE_PAIEMENT' AND proof_sent_at IS NOT NULL AND (expires_at IS NULL OR expires_at > now() - interval '3 days')) AS proofs,
+      (SELECT count(*)::int FROM bookings WHERE status = 'EN_ATTENTE_PAIEMENT' AND proof_sent_at IS NULL AND expires_at > now() AND expires_at < now() + interval '24 hours') AS holds,
+      (SELECT count(*)::int FROM maintenance_tasks WHERE NOT done) AS issues,
+      (SELECT count(*)::int FROM maintenance_tasks WHERE NOT done AND urgency = 'URGENTE') AS urgent,
+      (SELECT count(*)::int FROM bookings WHERE status = 'CONFIRMEE' AND start_date = $1) AS today_in,
+      (SELECT count(*)::int FROM bookings WHERE status = 'CONFIRMEE' AND end_date = $1) AS today_out`, [today]);
+  const alerts = [
+    al.proofs > 0 && { tone: "warn", n: al.proofs, label: al.proofs > 1 ? "paiements déclarés à vérifier" : "paiement déclaré à vérifier", href: "/admin/reservations" },
+    al.holds > 0 && { tone: "neutral", n: al.holds, label: al.holds > 1 ? "réservations expirent dans les 24 h" : "réservation expire dans les 24 h", href: "/admin/reservations" },
+    al.urgent > 0 && { tone: "bad", n: al.urgent, label: al.urgent > 1 ? "interventions urgentes" : "intervention urgente", href: "/admin/maintenance" },
+    al.issues > 0 && { tone: "neutral", n: al.issues, label: al.issues > 1 ? "interventions en cours" : "intervention en cours", href: "/admin/maintenance" },
+  ].filter(Boolean) as { tone: string; n: number; label: string; href: string }[];
+
   const prev = addMonths(from, -1).slice(0, 7), next = to.slice(0, 7);
 
   return (
@@ -59,6 +79,14 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <Link className="month-btn" aria-label="Mois suivant" href={`/admin?mois=${next}`}>›</Link>
           </div>
         )}
+      </div>
+
+      <div className="dash-today" role="status">
+        <span><b>{al.today_in}</b> arrivée{al.today_in > 1 ? "s" : ""} aujourd'hui</span>
+        <span><b>{al.today_out}</b> départ{al.today_out > 1 ? "s" : ""} aujourd'hui</span>
+        {alerts.length === 0 ? <span className="dash-calm">Aucune alerte</span> : alerts.map((x) => (
+          <Link key={x.label} href={x.href} className={`dash-alert ${x.tone}`}><b>{x.n}</b> {x.label}</Link>
+        ))}
       </div>
 
       {perf && (
@@ -138,6 +166,15 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             {arrivals.length === 0 ? <p className="muted small">Aucune arrivée prévue.</p> : <div className="agenda">{arrivals.map((b) => (
               <Link key={b.id} href={`/admin/reservations/${b.id}`} className="agenda-row">
                 <DateTile d={b.start_date} />
+                <span className="agenda-tx"><b>{b.full_name}</b><span>{b.apt} · {b.phone}</span></span>
+              </Link>
+            ))}</div>}
+          </div>
+          <div className="card pad">
+            <h3>Départs des 14 prochains jours</h3>
+            {departures.length === 0 ? <p className="muted small">Aucun départ prévu.</p> : <div className="agenda">{departures.map((b) => (
+              <Link key={b.id} href={`/admin/reservations/${b.id}`} className="agenda-row">
+                <DateTile d={b.end_date} />
                 <span className="agenda-tx"><b>{b.full_name}</b><span>{b.apt} · {b.phone}</span></span>
               </Link>
             ))}</div>}

@@ -6,6 +6,8 @@ import PropertyCard from "./PropertyCard";
 import type { ApartmentCard } from "@/lib/data";
 import type { Prefs } from "@/lib/i18n";
 import { useI18n } from "./Prefs";
+import { hz } from "@/lib/i18n-hz";
+import { X } from "lucide-react";
 
 export type BrowseItem = { a: ApartmentCard; busy: boolean[]; tonight: boolean; weekend: boolean; total?: { label: string; amount: string } };
 type Tab = "tous" | "ce-soir" | "week-end" | "famille";
@@ -18,7 +20,8 @@ export default function ApartmentBrowser({ items, today, query, prefs, initial }
   items: BrowseItem[]; today: string; query: string; prefs: Prefs;
   initial?: { vue?: string; type?: string; lieu?: string; duree?: string };
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const h = hz(lang);
   const tabs: { id: Tab; label: string; test: (x: BrowseItem) => boolean }[] = useMemo(() => [
     { id: "tous", label: t.fAny, test: () => true },
     { id: "ce-soir", label: t.chipTonight, test: (x) => x.tonight },
@@ -47,6 +50,10 @@ export default function ApartmentBrowser({ items, today, query, prefs, initial }
     duree: initial?.duree === "nuit" || initial?.duree === "mois" ? initial.duree : "",
   }));
   const set = (patch: Partial<Filters>) => setF((p) => ({ ...p, ...patch }));
+  // tri : purement à l'affichage, sur les vrais tarifs (la nuit, sinon le mois ramené à la nuit pour comparer)
+  type Sort = "" | "prix" | "prix-desc" | "capacite" | "surface";
+  const [sort, setSort] = useState<Sort>("");
+  const unit = (x: BrowseItem) => x.a.allow_short && x.a.nightly_price ? x.a.nightly_price : (x.a.monthly_price ?? 0) / 30;
 
   useEffect(() => {
     const u = new URL(window.location.href);
@@ -64,7 +71,17 @@ export default function ApartmentBrowser({ items, today, query, prefs, initial }
   };
   type K = keyof typeof tests;
   const countWith = (k: K, v: string) => items.filter((x) => (Object.keys(tests) as K[]).every((kk) => kk === k ? (tests[kk] as (x: BrowseItem, v: string) => boolean)(x, v) : tests[kk](x))).length;
-  const shown = items.filter((x) => (Object.keys(tests) as K[]).every((k) => tests[k](x)));
+  const filtered = items.filter((x) => (Object.keys(tests) as K[]).every((k) => tests[k](x)));
+  const shown = sort === "" ? filtered : [...filtered].sort((a, b) =>
+    sort === "prix" ? unit(a) - unit(b) : sort === "prix-desc" ? unit(b) - unit(a)
+      : sort === "capacite" ? b.a.capacity - a.a.capacity : (b.a.surface ?? 0) - (a.a.surface ?? 0));
+  const tabLabel = tabs.find((x) => x.id === f.vue)?.label ?? "";
+  const chips: { k: string; label: string; clear: () => void }[] = [
+    ...(f.vue !== "tous" ? [{ k: "vue", label: tabLabel, clear: () => set({ vue: "tous" }) }] : []),
+    ...(f.type ? [{ k: "type", label: f.type, clear: () => set({ type: "" }) }] : []),
+    ...(f.lieu ? [{ k: "lieu", label: f.lieu, clear: () => set({ lieu: "" }) }] : []),
+    ...(f.duree ? [{ k: "duree", label: f.duree === "nuit" ? t.sNight : t.sMonth, clear: () => set({ duree: "" }) }] : []),
+  ];
   const anyFacet = !!(f.type || f.lieu || f.duree || f.vue !== "tous");
 
   const Facet = ({ k, label, options }: { k: "type" | "lieu" | "duree"; label: string; options: { v: string; label: string }[] }) => (
@@ -104,18 +121,34 @@ export default function ApartmentBrowser({ items, today, query, prefs, initial }
           {residences.length > 1 && <Facet k="lieu" label={t.fPlace} options={residences.map((r) => ({ v: r.name, label: r.name }))} />}
           <Facet k="duree" label={t.fStay} options={[{ v: "nuit", label: t.sNight }, { v: "mois", label: t.sMonth }]} />
         </div>
-        {anyFacet && (
-          <button type="button" className="facet-reset" onClick={() => setF({ vue: "tous", type: "", lieu: "", duree: "" })}>{t.fReset}</button>
-        )}
+        <div className="browse-tools">
+          <p className="browse-count" aria-live="polite">{h.catCount(shown.length)}</p>
+          {chips.length > 0 && (
+            <ul className="active-chips" aria-label={h.activeFilters}>
+              {chips.map((c) => <li key={c.k}><button type="button" onClick={c.clear} aria-label={h.removeFilter(c.label)}>{c.label}<X aria-hidden /></button></li>)}
+            </ul>
+          )}
+          {anyFacet && (
+            <button type="button" className="facet-reset" onClick={() => setF({ vue: "tous", type: "", lieu: "", duree: "" })}>{t.fReset}</button>
+          )}
+          <label className="browse-sort">
+            <span>{h.sortBy}</span>
+            <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+              <option value="">{h.sortReco}</option><option value="prix">{h.sortPriceUp}</option><option value="prix-desc">{h.sortPriceDown}</option>
+              <option value="capacite">{h.sortGuests}</option><option value="surface">{h.sortSurface}</option>
+            </select>
+          </label>
+        </div>
       </div>
 
       {shown.length === 0 ? (
-        <div className="empty"><h3>{t.noMatch}</h3><p className="muted">{t.noMatchB}</p></div>
+        <div className="empty hz-empty"><span className="hz-empty-mark" aria-hidden>—</span><h3>{h.emptyTitle}</h3><p className="muted">{h.emptyText}</p>
+          <button type="button" className="hz-btn hz-btn-line" onClick={() => setF({ vue: "tous", type: "", lieu: "", duree: "" })}>{t.fReset}</button></div>
       ) : (
-        <div className="grid-pc" key={`${f.vue}|${f.type}|${f.lieu}|${f.duree}`}>
+        <div className="grid-pc" key={`${f.vue}|${f.type}|${f.lieu}|${f.duree}|${sort}`}>
           {shown.map((x, k) => (
             <div key={x.a.id} className="grid-in" style={{ animationDelay: `${Math.min(k, 8) * 45}ms` }}>
-              <PropertyCard a={x.a} query={query} busy={x.busy} today={today} i18n={{ prefs }} total={x.total} />
+              <PropertyCard a={x.a} query={query} busy={x.busy} today={today} i18n={{ prefs }} total={x.total} index={k} />
             </div>
           ))}
         </div>

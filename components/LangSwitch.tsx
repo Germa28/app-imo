@@ -1,20 +1,28 @@
 "use client";
-import { Globe } from "lucide-react";
 import { useI18n } from "./Prefs";
 
-/** Sélecteur FR / EN et affichage des euros : enregistré dans le navigateur, la page se recharge aussitôt. */
+/** Langue (FR / EN) et devise d'affichage (FCFA, ou FCFA avec l'équivalent en euros à parité fixe).
+ *  Enregistré dans le cookie « prefs » (même mécanisme qu'avant), la page se recharge aussitôt. */
 export default function LangSwitch() {
-  const { lang, eur, t } = useI18n();
+  const { lang, eur } = useI18n();
+  const en = lang === "en";
   function set(l: "fr" | "en", e: boolean) {
     document.cookie = `prefs=${l}.${e ? 1 : 0}; path=/; max-age=31536000; samesite=lax`;
     window.location.reload();
   }
   return (
     <div className="lang-switch">
-      <Globe className="ico-sm" aria-hidden />
-      <button type="button" onClick={() => set("fr", eur)} className={lang === "fr" ? "on" : ""} aria-pressed={lang === "fr"} lang="fr">FR</button>
-      <button type="button" onClick={() => set("en", eur)} className={lang === "en" ? "on" : ""} aria-pressed={lang === "en"} lang="en">EN</button>
-      <button type="button" onClick={() => set(lang, !eur)} className={`eur ${eur ? "on" : ""}`} title={eur ? t.hideEur : t.showEur} aria-pressed={eur}>€</button>
+      <div className="seg" role="group" aria-label={en ? "Language" : "Langue"}>
+        <button type="button" onClick={() => set("fr", eur)} className={!en ? "on" : ""} aria-pressed={!en} lang="fr">FR</button>
+        <button type="button" onClick={() => set("en", eur)} className={en ? "on" : ""} aria-pressed={en} lang="en">EN</button>
+      </div>
+      <div className="seg" role="group" aria-label={en ? "Currency" : "Devise"}>
+        <button type="button" onClick={() => set(lang, false)} className={!eur ? "on" : ""} aria-pressed={!eur}
+          title={en ? "Prices in FCFA" : "Prix en FCFA"}>FCFA</button>
+        {/* le bouton € bascule : un second appui revient aux seuls FCFA */}
+        <button type="button" onClick={() => set(lang, !eur)} className={`eur ${eur ? "on" : ""}`} aria-pressed={eur}
+          title={en ? "Also show the euro equivalent (fixed rate)" : "Afficher aussi l'équivalent en euros (parité fixe)"}>€<span className="sr"> EUR</span></button>
+      </div>
     </div>
   );
 }

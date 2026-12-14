@@ -78,11 +78,11 @@ async def main():
         await page.goto(BASE, wait_until="networkidle")
         # les photos de la couverture ne sont chargées qu'à leur tour : on vérifie qu'elle fait partie des diapositives
         ok("Accueil : couverture avec la photo mise en vitrine", row[0] in await page.content())
-        ok("Accueil : un panneau photo par appartement", await page.locator(".ap-item").count() == int(sql("SELECT count(*) FROM apartments a WHERE a.published AND NOT a.archived AND a.status='DISPONIBLE'")))
-        ok("Accueil : éventail de photos et visite pièce par pièce", await page.locator(".nh-card").count() >= 3 and await page.locator(".tour-card").count() >= 3)
-        await page.locator(".ap-item").nth(1).hover(); await page.wait_for_timeout(900)
-        await page.locator(".ap-item.on .ap-go").click(); await page.wait_for_url(re.compile("/appartements/")); 
-        ok("Panneau ouvert → fiche de l'appartement", "/appartements/" in page.url)
+        # refonte Horizon (déc. 2026) : couverture en tirages photo, doubles pages des résidences, collection
+        ok("Accueil : une carte par appartement", await page.locator(".grid-pc .pc").count() == int(sql("SELECT count(*) FROM apartments a WHERE a.published AND NOT a.archived AND a.status='DISPONIBLE'")))
+        ok("Accueil : tirages photo de la couverture et doubles pages des résidences", await page.locator(".hz-print").count() >= 3 and await page.locator(".hz-res-item").count() >= 2)
+        await page.locator(".hz-print-main").click(); await page.wait_for_url(re.compile("/appartements/"))
+        ok("Photo de couverture → fiche de l'appartement", "/appartements/" in page.url)
         await page.goto(f"{BASE}/?arrivee={d(20)}&depart={d(23)}#appartements", wait_until="networkidle")
         tot = await page.locator(".pc .pc-total").first.inner_text()
         ok("Dates choisies : le total du séjour sur la carte", "Total pour 3 nuits" in tot and "FCFA" in tot, tot)
@@ -278,7 +278,7 @@ async def main():
         await page.locator(".theme-toggle").click()
         ok("Bouton mode sombre", await page.evaluate("document.documentElement.dataset.theme") == "dark")
         bg = await page.evaluate("getComputedStyle(document.querySelector('.site-root')).backgroundColor")
-        ok("Le fond passe en sombre", bg == "rgb(12, 14, 31)", bg)
+        ok("Le fond passe en sombre", bg == "rgb(14, 23, 20)", bg)  # nuit « Horizon » : vert forêt très sombre
         await page.reload(wait_until="networkidle")
         ok("Le choix est mémorisé", await page.evaluate("document.documentElement.dataset.theme") == "dark")
         await page.locator(".theme-toggle").click()
