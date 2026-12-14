@@ -15,6 +15,7 @@ const fr = {
   // recherche
   sWhere: "Quartier ou résidence", sAnywhere: "Toutes nos adresses", sStayType: "Type de séjour", sAnyStay: "Nuit ou mois",
   sOpen: "Rechercher un séjour", sOpenSub: "Dates, voyageurs, adresse", sGo: "Voir les disponibilités",
+  roomsKicker: "Pièce par pièce", roomsTitle: "Entrez, regardez, installez-vous", roomsLead: "Salons, chambres, détails : les vraies photos de nos appartements, telles que vous les trouverez.", roomsCta: "Voir",
   manifestoKicker: "Notre façon de recevoir",
   manifesto: "Chaque adresse est choisie pour sa lumière, son calme et son quartier. Vous arrivez, tout est prêt : la climatisation, le Wi-Fi fibre, le groupe électrogène et un gardien jour et nuit. Il ne vous reste qu'à vous sentir chez vous.",
   // sections
@@ -79,6 +80,7 @@ const en: HZ = {
   heroTitleA: "The art of feeling", heroTitleB: "at home,", heroTitleC: "elsewhere.",
   heroLead: "Furnished apartments hand-picked in the neighbourhoods that matter. By the night or by the month, booked in minutes, ready to live in from the moment you arrive.",
   heroIndex: (a, r) => `${a} apartment${a > 1 ? "s" : ""} · ${r} residence${r > 1 ? "s" : ""}`,
+  roomsKicker: "Room by room", roomsTitle: "Step in, look around, settle in", roomsLead: "Living rooms, bedrooms, details: real photos of our apartments, exactly as you will find them.", roomsCta: "View",
   manifestoKicker: "How we welcome you",
   manifesto: "Each address is chosen for its light, its calm and its neighbourhood. You arrive and everything is ready: air conditioning, fibre Wi-Fi, a backup generator and a guard day and night. All that is left is to feel at home.",
   sWhere: "Area or residence", sAnywhere: "All our addresses", sStayType: "Type of stay", sAnyStay: "Night or month",

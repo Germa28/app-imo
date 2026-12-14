@@ -12,6 +12,7 @@ import SiteHeader from "@/components/horizon/SiteHeader";
 import Reveal from "@/components/horizon/Reveal";
 import ThemeToggle from "@/components/ThemeToggle";
 import SmoothScroll from "@/components/horizon/SmoothScroll";
+import Grain from "@/components/horizon/Grain";
 import "./site.css";
 import "./chic.css";
 import "./galerie.css";
@@ -78,6 +79,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         )}
         <Reveal />
         <SmoothScroll />
+        <Grain />
       </div>
     </PrefsProvider>
   );

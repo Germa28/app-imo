@@ -16,6 +16,8 @@ import WeekBoard from "@/components/horizon/WeekBoard";
 import { HeroCover, MarqueeBand, ResidencesEditorial, ServicesEditorial, ReviewsEditorial, StepsEditorial } from "@/components/horizon/HomeEditorial";
 import Intro from "@/components/horizon/Intro";
 import TextReveal from "@/components/horizon/TextReveal";
+import RoomScroll, { type RoomItem } from "@/components/horizon/RoomScroll";
+import { roomLabel } from "@/lib/media";
 import { getSettings } from "@/lib/data";
 import { variant } from "@/lib/img";
 
@@ -77,6 +79,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
   const byId = new Map(all.map((a) => [a.id, a]));
 
   const reel = homePhotos.filter((p) => byId.has(p.apartment_id)).map((p) => ({ src: variant(p.url, "m"), alt: p.caption ?? byId.get(p.apartment_id)!.name }));
+  // « pièce par pièce » : une photo par pièce et par appartement, salons d'abord, puis chambres, cuisines, salles de bain, détails
+  const ROOM_ORDER = ["salon", "chambre", "cuisine", "sdb", "details"];
+  const seenRoom = new Set<string>();
+  const rooms: RoomItem[] = homePhotos
+    .filter((p) => byId.has(p.apartment_id) && p.room && ROOM_ORDER.includes(p.room))
+    .sort((a, b) => ROOM_ORDER.indexOf(a.room!) - ROOM_ORDER.indexOf(b.room!))
+    .filter((p) => { const k = `${p.apartment_id}|${p.room}`; if (seenRoom.has(k)) return false; seenRoom.add(k); return true; })
+    .slice(0, 12)
+    .map((p) => ({ src: variant(p.url, "l"), room: roomLabel(p.room, lang) ?? "", apt: byId.get(p.apartment_id)!.name, href: `/appartements/${byId.get(p.apartment_id)!.slug}` }));
   const detailPhoto = homePhotos.find((p) => p.room === "details" || p.room === "chambre")?.url ?? homePhotos[0]?.url ?? null;
 
   // dates choisies : le vrai total du séjour sur chaque carte, sans surprise
@@ -107,6 +118,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
           initial={{ quartier: f.quartier, arrivee: f.arrivee, depart: f.depart, voyageurs: sp.voyageurs, sejour: f.sejour }} />} />
       <MarqueeBand words={[...quarters, "Cotonou", lang === "en" ? "By the night" : "À la nuit", lang === "en" ? "By the month" : "Au mois", ...residences.map((r) => r.name)]} />
       {!filtering && <TextReveal kicker={h.manifestoKicker} text={h.manifesto} />}
+      {!filtering && rooms.length >= 4 && <RoomScroll items={rooms} kicker={h.roomsKicker} title={h.roomsTitle} lead={h.roomsLead} cta={h.roomsCta} />}
 
       {!filtering && (
         <ResidencesEditorial lang={lang} kicker={t.ourResidences} items={residences} money={(n) => i.money(n)} />

@@ -1,7 +1,7 @@
 // Carte de logement « Horizon » : un tirage photo en hauteur, puis une légende éditoriale
 // (quartier et résidence en petites capitales, nom en serif, faits, prix en chiffres tabulaires, 7 prochains jours).
 // Les classes .pc, .pc-price, .st-pill et .pc-total sont conservées (tests de bout en bout).
-import Link from "next/link";
+import TransitionLink from "./horizon/TransitionLink";
 import { Star } from "lucide-react";
 import type { ApartmentCard } from "@/lib/data";
 import AvailabilityStrip, { availabilityLabel } from "./AvailabilityStrip";
@@ -25,7 +25,7 @@ export default function PropertyCard({ a, query = "", busy, today, i18n, total, 
   const photos = a.gallery?.length ? a.gallery : a.cover ? [a.cover] : [];
   const dec = (x: number) => x.toFixed(1).replace(".", p.lang === "en" ? "." : ",");
   return (
-    <Link href={`/appartements/${a.slug}${query}`} className="pc">
+    <TransitionLink href={`/appartements/${a.slug}${query}`} className="pc">
       <div className="pc-media" data-cursor={p.lang === "en" ? "View" : "Voir"}>
         <CardPhotos photos={photos} alt={a.name} />
         {status && <span className={`st-pill ${tone}`}><i aria-hidden />{status.text}</span>}
@@ -52,6 +52,6 @@ export default function PropertyCard({ a, query = "", busy, today, i18n, total, 
         {total && <p className="pc-total"><small>{total.label}</small><b>{total.amount}</b></p>}
         {busy && today && <AvailabilityStrip busy={busy} today={today} lang={p.lang} />}
       </div>
-    </Link>
+    </TransitionLink>
   );
 }
