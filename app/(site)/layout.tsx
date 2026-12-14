@@ -28,6 +28,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const links = [
     { href: "/appartements", label: h.navApartments },
     { href: "/residences", label: h.navResidences },
+    { href: "/galerie", label: lang === "en" ? "Gallery" : "Galerie" },
     { href: "/#experience", label: h.navExperience },
     { href: "/suivi", label: h.navTrack },
   ];

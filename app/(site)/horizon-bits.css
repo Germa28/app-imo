@@ -68,3 +68,37 @@ html.lenis, html.lenis body { height: auto; }
 /* les surtitres et pastilles d'état restent en petites capitales (texte d'origine conservé pour la copie, les lecteurs d'écran et les tests) */
 .hz .hz-kicker, .hz .hz-caps, .hz .hz-eyebrow, .hz .pc .st-pill { text-transform: none !important; font-variant-caps: all-small-caps !important; font-size: 14.5px !important; letter-spacing: .28em; }
 .hz .pc .st-pill { font-size: 13.5px !important; letter-spacing: .16em; }
+
+/* =========================================================================
+   4e passe : couverture au ruban (version préférée), sans chiffres ; bande « Scroll Velocity » ; page Galerie 3D
+   ========================================================================= */
+.hz .hz-hero { min-height: calc(100svh - 76px); grid-template-rows: auto auto auto; }
+.hz .hz-hero-reel { height: clamp(300px, 48vh, 540px); margin-top: clamp(-10px, -1vh, 0px); }
+.hz .hz-hero-foot { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+.hz .hz-hero-lead { max-width: 52ch; }
+.hz .hz-hero-gal { justify-self: end; color: var(--g-ivory) !important; }
+
+/* bande : grands mots fins sur le fond vert, sans bloc de couleur */
+.hz-velocity { padding: clamp(36px, 5vw, 70px) 0; background: var(--g-forest-3); border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); overflow: hidden; }
+.hz-velocity .scroller { font-family: var(--sans); font-weight: 200; font-size: clamp(44px, 7vw, 112px); line-height: 1.1; letter-spacing: .06em; text-transform: uppercase; color: rgba(244, 240, 232, .9); filter: none; }
+.hz-velocity .parallax + .parallax .scroller { color: #B99A70; font-weight: 300; }
+.hz-velocity .scroller span { padding-right: .4em; }
+
+/* page Galerie */
+.hz-gal { min-height: calc(100svh - 76px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: clamp(36px, 6vh, 70px) 0 clamp(36px, 5vh, 60px); text-align: center; }
+.hz-gal-head { padding: 0 var(--gut); position: relative; z-index: 3; }
+.hz-gal-head .hz-kicker { justify-content: center; color: var(--g-bronze); }
+.hz-gal-head .hz-display { color: var(--g-ivory); font-size: clamp(56px, 9vw, 150px); display: flex; justify-content: center; }
+.hz-gal-head .hz-lead { margin: 18px auto 0; color: var(--ink-2); max-width: 54ch; }
+.hz-gal-dome { position: relative; min-height: 70vh; margin-top: 8px; }
+.hz-gal-dome .sphere-root { position: absolute; inset: 0; }
+.hz-gal-dome::before, .hz-gal-dome::after { content: ""; position: absolute; left: 0; right: 0; height: 18%; z-index: 3; pointer-events: none; }
+.hz-gal-dome::before { top: 0; background: linear-gradient(180deg, var(--g-forest), transparent); }
+.hz-gal-dome::after { bottom: 0; background: linear-gradient(0deg, var(--g-forest), transparent); }
+.hz-gal-cta { margin: 10px 0 0; position: relative; z-index: 4; }
+@media (max-width: 720px) {
+  .hz .hz-hero-foot { grid-template-columns: minmax(0, 1fr); }
+  .hz .hz-hero-gal { justify-self: start; }
+  .hz-gal-dome { min-height: 62vh; }
+  .hz-gal-dome .sphere-main { touch-action: pan-y !important; }
+}

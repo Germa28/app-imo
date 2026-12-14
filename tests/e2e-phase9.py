@@ -80,7 +80,7 @@ async def main():
         ok("Accueil : couverture avec la photo mise en vitrine", row[0] in await page.content())
         # refonte Horizon (déc. 2026) : couverture en tirages photo, doubles pages des résidences, collection
         ok("Accueil : une carte par appartement", await page.locator(".grid-pc .pc").count() == int(sql("SELECT count(*) FROM apartments a WHERE a.published AND NOT a.archived AND a.status='DISPONIBLE'")))
-        ok("Accueil : dôme de photos de la couverture et doubles pages des résidences", await page.locator(".sphere .item").count() >= 3 and await page.locator(".hz-res-item").count() >= 2)
+        ok("Accueil : ruban photo de la couverture et doubles pages des résidences", await page.locator(".reel-tile").count() >= 3 and await page.locator(".hz-res-item").count() >= 2)
         await page.locator(".hz-res-photo").first.click(); await page.wait_for_url(re.compile("/residences/"))
         ok("Photo d'une résidence → page de la résidence", "/residences/" in page.url)
         await page.goto(f"{BASE}/?arrivee={d(20)}&depart={d(23)}#appartements", wait_until="networkidle")

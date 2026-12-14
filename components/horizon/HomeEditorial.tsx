@@ -8,7 +8,8 @@ import { amenityL, type Lang } from "@/lib/i18n";
 import { hz } from "@/lib/i18n-hz";
 import { srcSet, variant } from "@/lib/img";
 import type { Residence } from "@/lib/residences";
-import HeroDome from "./HeroDome";
+import CurvedReel from "./CurvedReel";
+import ScrollVelocity from "@/components/reactbits/ScrollVelocity";
 import BlurText from "@/components/reactbits/BlurText";
 import ReviewsSlider from "./ReviewsSlider";
 
@@ -38,32 +39,25 @@ export function HeroCover({ lang, photos, stats, quarters, search }: {
           </span>
         </h1>
       </div>
-      <div className="hz-hero-dome hz-in" style={{ ["--d" as string]: "300ms" }}>
-        <HeroDome images={photos} />
-        <p className="hz-dome-hint" aria-hidden>{en ? "Drag to explore · click a photo" : "Faites tourner · cliquez une photo"}</p>
+      <div className="hz-hero-reel hz-in" style={{ ["--d" as string]: "450ms" }}>
+        <CurvedReel images={photos} />
       </div>
       <div className="hz-hero-foot">
         <p className="hz-hero-lead hz-in" style={{ ["--d" as string]: "800ms" }}>{h.heroLead}</p>
-        <dl className="hz-stats hz-in" style={{ ["--d" as string]: "900ms" }}>
-          <div><dt>{en ? "Apartments" : "Appartements"}</dt><dd data-count={stats.apts}>{stats.apts}</dd></div>
-          <div><dt>{en ? "Residences" : "Résidences"}</dt><dd data-count={stats.residences}>{stats.residences}</dd></div>
-          {stats.rating && stats.reviews ? <div><dt>{en ? "Guest rating" : "Note des voyageurs"}</dt><dd><span data-count={stats.rating.toFixed(1)} data-dec="1" data-sep={en ? "." : ","} data-count-text={r}>{r}</span><small>/5</small></dd></div> : null}
-          <div><dt>{en ? "Neighbourhoods" : "Quartiers"}</dt><dd className="hz-stats-q">{quarters.join(" · ")}</dd></div>
-        </dl>
+        <Link className="hz-link hz-hero-gal hz-in" style={{ ["--d" as string]: "900ms" }} href="/galerie">{en ? "Explore the 3D gallery" : "Explorer la galerie en 3D"}<ArrowUpRight aria-hidden /></Link>
         <div className="hz-hero-search hz-in" style={{ ["--d" as string]: "1000ms" }}>{search}</div>
       </div>
     </section>
   );
 }
 
-/** Bandeau qui défile : les quartiers et les façons de séjourner, en grand serif. */
+/** Bande de transition : de grands mots fins qui glissent selon la vitesse du défilement (React Bits ScrollVelocity). */
 export function MarqueeBand({ words }: { words: string[] }) {
-  const row = [...words, ...words];
+  const line = words.join("  ·  ");
   return (
-    <div className="hz-marquee" aria-hidden>
-      <div className="hz-marquee-track">
-        {[0, 1].map((k) => <span key={k}>{row.map((w, i) => <b key={i}>{w}<i>✦</i></b>)}</span>)}
-      </div>
+    <div className="hz-velocity" aria-hidden>
+      <ScrollVelocity texts={[line, line]} velocity={38} numCopies={4} outlineAlternate fadeEdges gap={48}
+        className="hz-velocity-text" damping={50} stiffness={400} />
     </div>
   );
 }
