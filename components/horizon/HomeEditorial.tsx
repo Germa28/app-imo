@@ -51,25 +51,6 @@ export function HeroCover({ lang, photos, stats, quarters, search }: {
   );
 }
 
-/** Bande des quartiers : une ligne en Bodoni italique qui glisse lentement et régulièrement, losanges bronze entre les mots. */
-export function MarqueeBand({ words }: { words: string[] }) {
-  const set = (key: string) => (
-    <div className="hz-addr-set" key={key}>
-      {words.map((w, i) => (
-        <span key={i} style={{ display: "contents" }}>
-          <span className={`hz-addr-w${i % 2 ? " soft" : ""}`}>{w}</span>
-          <i className="hz-addr-dot" />
-        </span>
-      ))}
-    </div>
-  );
-  return (
-    <div className="hz-addr" aria-hidden>
-      <div className="hz-addr-track">{[set("a"), set("b"), set("c"), set("d")]}</div>
-    </div>
-  );
-}
-
 /** Les résidences : l'image s'élargit en défilant, le nom passe au premier plan, puis la galerie défile. */
 export function ResidencesEditorial({ lang, kicker, items, money }: { lang: Lang; kicker: string; items: Residence[]; money: (n: number) => string }) {
   const h = hz(lang);
