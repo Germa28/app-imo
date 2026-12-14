@@ -2,11 +2,11 @@ import FACES from "./font-faces.json";
 // Charte : à partir de deux couleurs (principale + accent), on calcule toutes les nuances utilisées par le site.
 // Quand l'entreprise aura ses couleurs officielles, il suffira de les saisir dans Paramètres → Identité visuelle.
 
-export const DEFAULT_BRAND = "#172B26";  // vert forêt profond (charte Horizon)
-export const DEFAULT_ACCENT = "#B99A70"; // bronze champagne
+export const DEFAULT_BRAND = "#0B0D0C";  // noir profond (charte Horizon)
+export const DEFAULT_ACCENT = "#C9A45C"; // or
 
 export const PRESETS: { name: string; brand: string; accent: string; ambiance?: string }[] = [
-  { name: "Horizon · forêt & bronze", brand: "#172B26", accent: "#B99A70", ambiance: "ivoire" },
+  { name: "Horizon · noir & or", brand: "#0B0D0C", accent: "#C9A45C", ambiance: "ivoire" },
   { name: "Indigo & or", brand: "#262A7A", accent: "#E2A33B" },
   { name: "Lagune & corail", brand: "#0E6E7A", accent: "#FF7A59", ambiance: "lagune" },
   { name: "Émeraude & laiton", brand: "#0F5B46", accent: "#D4A23C", ambiance: "sable" },

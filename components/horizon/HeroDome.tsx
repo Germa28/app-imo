@@ -20,7 +20,7 @@ export default function HeroDome({ images, labels }: { images: Img[]; labels?: {
   if (mode === "grid") return <MobileGallery images={images} labels={labels ?? { close: "Fermer", prev: "Photo précédente", next: "Photo suivante" }} />;
   return (
     <DomeGallery images={images.map(({ src, alt }) => ({ src, alt }))} fit={0.62} minRadius={520} maxVerticalRotationDeg={6} segments={30}
-      dragDampening={1.6} overlayBlurColor="#172B26" grayscale={false} imageBorderRadius="18px" openedImageBorderRadius="22px"
+      dragDampening={1.6} overlayBlurColor="#141413" grayscale={false} imageBorderRadius="18px" openedImageBorderRadius="22px"
       openedImageWidth="min(420px, 80vw)" openedImageHeight="min(560px, 70vh)" autoRotate={4} />
   );
 }

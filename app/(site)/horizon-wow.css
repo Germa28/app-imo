@@ -1,7 +1,7 @@
 /* =========================================================================
    HORIZON « WAOUH » (déc. 2026, 2e passe) — chargée après horizon.css.
    Règle 60-30-10 :
-     60 % vert forêt  #172B26 : fond dominant du site (couverture, résidences, disponibilités, prestations, étapes)
+     60 % vert forêt  #141413 : fond dominant du site (couverture, résidences, disponibilités, prestations, étapes)
      30 % ivoire      #F4F0E8 : textes, collection d'appartements, avis, panneaux fonctionnels (recherche, réservation, formulaires)
      10 % bronze      #B99A70 : accents uniquement (boutons d'action, chiffres, filets, numéros, compteurs)
    Animations : apparitions au défilement, titres mot à mot, ruban photo courbé, images qui s'élargissent,
@@ -10,7 +10,7 @@
 
 /* ---------- Jetons : contexte sombre (60 %) par défaut ---------- */
 .hz {
-  --g-forest: #172B26; --g-forest-2: #1E3731; --g-forest-3: #11211D; --g-ivory: #F4F0E8; --g-bronze: #B99A70; --g-charcoal: #292B28;
+  --g-forest: #141413; --g-forest-2: #1C1C1A; --g-forest-3: #0E0E0D; --g-ivory: #F4F0E8; --g-bronze: #B99A70; --g-charcoal: #292B28;
   --ivory: var(--g-forest); --bg: var(--g-forest); --paper: var(--g-forest-2); --surface: var(--g-forest-2); --soft: var(--g-forest-2);
   --ink: #F4F0E8; --ink-2: #CFCBC0; --ink-3: #9EA39A;
   --line: rgba(244, 240, 232, .16); --line-2: rgba(244, 240, 232, .08);
@@ -26,9 +26,9 @@ html:has(.hz), body:has(.hz) { background: var(--g-forest); }
 .hz .hz-light-sec, .hz .card, .hz .book-box, .hz .hz-search, .hz .drp, .hz .auth-card, .hz .pass, .hz .me-card,
 .hz .stay-sec, .hz .stay-tile, .hz .wifi-card, .hz .trip, .hz .notif-page, .hz .mobile-book, .hz .settings-row, .hz .bell-panel {
   --ivory: var(--g-ivory); --bg: var(--g-ivory); --paper: #fff; --surface: #fff; --soft: #F7F4EE;
-  --ink: var(--g-charcoal); --ink-2: #55574f; --ink-3: #85857b;
+  --ink: var(--g-charcoal); --ink-2: #555452; --ink-3: #86847d;
   --line: rgba(41, 43, 40, .14); --line-2: rgba(41, 43, 40, .08);
-  --forest: var(--g-forest); --bronze-ink: #7d6644; --brand-tint: #f1ece2; --brand-soft: #e9e2d3; --brand: var(--g-forest); --brand-2: #0f1f1b;
+  --forest: var(--g-forest); --bronze-ink: #7d6644; --brand-tint: #f1ece2; --brand-soft: #e9e2d3; --brand: var(--g-forest); --brand-2: #0E0E0D;
   color: var(--ink); color-scheme: light;
 }
 .hz .hz-light-sec { background: var(--g-ivory); }
@@ -44,11 +44,11 @@ html:has(.hz), body:has(.hz) { background: var(--g-forest); }
 .hz .hz-band.hz-steps { background: var(--g-forest); border-top: 1px solid var(--line); }
 
 /* ---------- Boutons : l'accent bronze (10 %) ---------- */
-.hz .hz-btn-solid, .hz .btn-primary, .hz .hz-account { background: var(--g-bronze); border-color: var(--g-bronze); color: #14241F !important; }
+.hz .hz-btn-solid, .hz .btn-primary, .hz .hz-account { background: var(--g-bronze); border-color: var(--g-bronze); color: #0E0E0D !important; }
 .hz .hz-btn-solid:hover, .hz .btn-primary:hover, .hz .hz-account:hover { background: #cbb08a; border-color: #cbb08a; }
 .hz .hz-light-sec .btn-primary, .hz .card .btn-primary, .hz .book-box .btn-primary, .hz .hz-search .hz-btn-solid, .hz .stay-sec .btn-primary, .hz .auth-card .btn-primary, .hz .me-card .btn-primary {
   background: var(--g-forest); border-color: var(--g-forest); color: var(--g-ivory) !important; }
-.hz .hz-light-sec .btn-primary:hover, .hz .card .btn-primary:hover, .hz .book-box .btn-primary:hover, .hz .hz-search .hz-btn-solid:hover { background: #0f1f1b; }
+.hz .hz-light-sec .btn-primary:hover, .hz .card .btn-primary:hover, .hz .book-box .btn-primary:hover, .hz .hz-search .hz-btn-solid:hover { background: #0E0E0D; }
 .hz .btn-ghost, .hz .hz-btn-line { color: var(--forest) !important; border-color: var(--line); }
 .hz .hz-link { color: var(--bronze-ink) !important; }
 .hz .hz-light-sec .hz-link { color: var(--g-forest) !important; }
@@ -58,7 +58,7 @@ html:has(.hz), body:has(.hz) { background: var(--g-forest); }
 .hz .theme-toggle { color: var(--ink); border-color: var(--line); }
 
 /* ---------- En-tête sur fond sombre ---------- */
-.hz-head.is-solid { background: rgba(23, 43, 38, .9) !important; box-shadow: 0 1px 0 var(--line); }
+.hz-head.is-solid { background: rgba(20, 20, 19, .9) !important; box-shadow: 0 1px 0 var(--line); }
 .hz-logo { color: var(--g-ivory) !important; }
 .hz-logo-a { color: var(--g-bronze); }
 .hz-nav a { color: var(--ink) !important; }
@@ -129,7 +129,7 @@ html:has(.hz), body:has(.hz) { background: var(--g-forest); }
 .hz .hz-res-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(calc(1.35 - .35 * var(--p))); transition: none; }
 .hz .hz-res-photo:hover img { transform: scale(calc(1.38 - .35 * var(--p))); }
 .hz-res-over { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; padding: clamp(24px, 4vw, 56px);
-  background: linear-gradient(180deg, transparent 35%, rgba(10, 20, 17, .82) 100%); opacity: calc(.2 + .8 * var(--p)); }
+  background: linear-gradient(180deg, transparent 35%, rgba(10, 10, 9, .82) 100%); opacity: calc(.2 + .8 * var(--p)); }
 .hz .hz-res-over .hz-caps { color: var(--g-bronze); margin: 0; }
 .hz-res-over .hz-res-name { font-family: var(--serif); font-size: clamp(44px, 6.6vw, 104px); line-height: .92; letter-spacing: -.03em; color: var(--g-ivory); transform: translateY(calc(40px * (1 - var(--p)))); }
 .hz .hz-res-over .hz-res-no { position: absolute; top: clamp(20px, 3vw, 40px); right: clamp(24px, 4vw, 56px); margin: 0; font-size: clamp(60px, 7vw, 120px); -webkit-text-stroke: 1px rgba(205, 178, 138, .9); color: transparent; }
@@ -156,7 +156,7 @@ html:has(.hz), body:has(.hz) { background: var(--g-forest); }
 .hz .grid-pc > .grid-in:nth-child(2) { animation-delay: 90ms; } .hz .grid-pc > .grid-in:nth-child(3) { animation-delay: 180ms; } .hz .grid-pc > .grid-in:nth-child(4) { animation-delay: 270ms; }
 @keyframes hz-card { from { opacity: 0; transform: translateY(40px) scale(.98); } to { opacity: 1; transform: none; } }
 .hz .pc-media { aspect-ratio: 3 / 4; }
-.hz .pc-media::after { content: ""; position: absolute; inset: 0; z-index: 2; background: linear-gradient(180deg, transparent 50%, rgba(10, 20, 17, .65)); opacity: 0; transition: opacity .6s var(--ease); pointer-events: none; }
+.hz .pc-media::after { content: ""; position: absolute; inset: 0; z-index: 2; background: linear-gradient(180deg, transparent 50%, rgba(10, 10, 9, .65)); opacity: 0; transition: opacity .6s var(--ease); pointer-events: none; }
 .hz .pc:hover .pc-media::after { opacity: 1; }
 .hz .pc:hover .pc-media img { transform: scale(1.08); }
 .pc-view { position: absolute; left: 18px; bottom: 16px; z-index: 3; color: var(--g-ivory); font: 600 15px/1 var(--sans); letter-spacing: .14em; font-variant-caps: all-small-caps;
@@ -316,7 +316,7 @@ html:has(.hz), body:has(.hz) { background: var(--g-forest); }
 html[data-motion="off"] .hz-marquee-track, html[data-motion="off"] .hz-res-strip-track { animation-play-state: paused; }
 
 /* ---------- Nuit (mode sombre choisi par le visiteur) : encore plus profond ---------- */
-html[data-theme="dark"] .hz { --g-forest: #0E1714; --g-forest-2: #15211D; --g-forest-3: #09110F; background: #0E1714; }
+html[data-theme="dark"] .hz { --g-forest: #0B0B0A; --g-forest-2: #151514; --g-forest-3: #070707; background: #0B0B0A; }
 html[data-theme="dark"] .hz .hz-light-sec { background: #E9E3D7; }
 .hz .hz-res-list { grid-template-columns: minmax(0, 1fr); }
 .hz .hz-res-item { min-width: 0; }
@@ -328,4 +328,4 @@ html[data-theme="dark"] .hz .hz-light-sec { background: #E9E3D7; }
   .hz-stats div:last-child { grid-column: 1 / -1; }
   .hz-stats dd { font-size: 32px; }
 }
-.hz-intro { --g-forest: #172B26; --g-ivory: #F4F0E8; --g-bronze: #B99A70; font-family: var(--serif); }
+.hz-intro { --g-forest: #141413; --g-ivory: #F4F0E8; --g-bronze: #B99A70; font-family: var(--serif); }

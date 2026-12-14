@@ -167,7 +167,7 @@
 .rv-head .hz-lead { margin: 0; font-size: 14.5px; color: var(--ink-2); }
 .rv-score { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; gap: 4px 20px; }
 .rv-score svg { grid-row: span 2; width: 120px; height: 120px; transform: rotate(-90deg); }
-.rv-ring-bg { fill: none; stroke: rgba(23, 43, 38, .1); stroke-width: 5; }
+.rv-ring-bg { fill: none; stroke: rgba(20, 20, 19, .1); stroke-width: 5; }
 .rv-ring { fill: none; stroke: var(--g-bronze); stroke-width: 5; stroke-linecap: round; stroke-dashoffset: var(--off); transition: stroke-dashoffset 2s var(--ease) .3s; }
 .hz-reveal .rv-card[data-reveal]:not(.is-in) .rv-ring { stroke-dashoffset: var(--c); }
 .rv-score p { margin: 0; display: flex; align-items: baseline; gap: 8px; }
@@ -213,7 +213,7 @@
 .hz .fc { padding-bottom: clamp(72px, 9vw, 130px); }
 .fc-card { position: relative; overflow: hidden; border-radius: var(--r-xl); min-height: clamp(420px, 52vw, 620px); display: grid; align-items: end; isolation: isolate; }
 .fc-img { position: absolute; inset: -8% 0; width: 100%; height: 116%; object-fit: cover; z-index: -2; }
-.fc-card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(14, 26, 22, .15) 20%, rgba(14, 26, 22, .88) 100%), linear-gradient(90deg, rgba(14, 26, 22, .55), transparent 70%); }
+.fc-card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(12, 12, 11, .15) 20%, rgba(12, 12, 11, .88) 100%), linear-gradient(90deg, rgba(12, 12, 11, .55), transparent 70%); }
 .fc-in { padding: clamp(28px, 5vw, 80px); display: grid; gap: 20px; max-width: 760px; }
 .fc-in .hz-display { margin: 0; color: var(--g-ivory); font-size: clamp(40px, 5.6vw, 88px); line-height: .98; }
 .fc-in .hz-lead { margin: 0; color: rgba(244, 240, 232, .8); }

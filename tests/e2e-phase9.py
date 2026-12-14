@@ -278,7 +278,7 @@ async def main():
         await page.locator(".theme-toggle").click()
         ok("Bouton mode sombre", await page.evaluate("document.documentElement.dataset.theme") == "dark")
         bg = await page.evaluate("getComputedStyle(document.querySelector('.site-root')).backgroundColor")
-        ok("Le fond passe en sombre", bg == "rgb(14, 23, 20)", bg)  # nuit « Horizon » : vert forêt très sombre
+        ok("Le fond passe en sombre", bg == "rgb(11, 11, 10)", bg)  # nuit « Horizon » : noir
         await page.reload(wait_until="networkidle")
         ok("Le choix est mémorisé", await page.evaluate("document.documentElement.dataset.theme") == "dark")
         await page.locator(".theme-toggle").click()

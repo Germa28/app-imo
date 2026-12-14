@@ -19,7 +19,7 @@
 .mg-cap { position: absolute; left: 16px; right: 16px; bottom: 24px; margin: 0; display: flex; justify-content: space-between; gap: 12px; color: rgba(244, 240, 232, .8); font-size: 13px; }
 .mg-cap b { color: var(--g-bronze); font-weight: 600; white-space: nowrap; }
 .mg-x { position: absolute; top: 14px; right: 14px; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(244, 240, 232, .25); background: rgba(244, 240, 232, .08); color: #F4F0E8; display: grid; place-items: center; }
-.mg-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(244, 240, 232, .9); color: #172B26; display: grid; place-items: center; }
+.mg-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(244, 240, 232, .9); color: #141413; display: grid; place-items: center; }
 .mg-nav.prev { left: 10px; } .mg-nav.next { right: 10px; }
 .mg-x svg, .mg-nav svg { width: 20px; height: 20px; }
 
@@ -46,7 +46,7 @@
   .wb-m-d small { font-size: 9.5px; letter-spacing: .04em; text-transform: lowercase; color: rgba(244, 240, 232, .6); }
   .wb-m-d b { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .wb-m-d.booked { background: var(--g-bronze); border-color: var(--g-bronze); color: var(--g-forest); }
-  .wb-m-d.booked small { color: rgba(23, 43, 38, .7); }
+  .wb-m-d.booked small { color: rgba(20, 20, 19, .7); }
   .wb-m-d.blocked { background: repeating-linear-gradient(135deg, rgba(244, 240, 232, .12) 0 3px, transparent 3px 7px); color: rgba(244, 240, 232, .45); }
   .wb-m-d.now { box-shadow: 0 0 0 2px var(--g-forest), 0 0 0 3px var(--g-bronze); }
   .hz .wb-legend { margin-top: 14px; flex-wrap: wrap; gap: 10px 18px; }
@@ -85,10 +85,10 @@
 .hz .rv-stack .rv-slide.on > * { opacity: 1; transition: opacity .5s .15s; }
 .hz .rv-stack .rv-slide.out { transform: translateX(-120%) rotate(-8deg); opacity: 0; transition: transform .65s var(--ease), opacity .65s ease; }
 .rv-av { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--g-forest); color: var(--g-bronze); font-family: var(--serif); font-size: 24px; }
-.hz .rv-stack blockquote { margin: 0; font-family: var(--serif); font-size: clamp(22px, 2.1vw, 32px); line-height: 1.25; color: #172B26; }
+.hz .rv-stack blockquote { margin: 0; font-family: var(--serif); font-size: clamp(22px, 2.1vw, 32px); line-height: 1.25; color: #141413; }
 .hz .rv-stack figcaption { display: grid; gap: 4px; font-size: 13px; color: #6b6d64; }
 .hz .rv-stack figcaption b { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #292B28; }
-.hz .rv-stack figcaption a { color: #172B26; }
+.hz .rv-stack figcaption a { color: #141413; }
 .hz .rv-stack .hz-stars svg { color: #d9d2c4; }
 .hz .rv-stack .hz-stars svg.on { color: var(--g-bronze); fill: var(--g-bronze); }
 .rv2 .rv-nav { display: flex; align-items: center; gap: 16px; }
@@ -148,7 +148,7 @@
 .hz .hz-map-frame > * { margin-top: 0 !important; }
 /* dernier écran sur téléphone : texte bien lisible sur la photo */
 @media (max-width: 560px) {
-  .fc-card::before { background: linear-gradient(180deg, rgba(14, 26, 22, .2) 0%, rgba(14, 26, 22, .92) 62%) !important; }
+  .fc-card::before { background: linear-gradient(180deg, rgba(12, 12, 11, .2) 0%, rgba(12, 12, 11, .92) 62%) !important; }
 }
 /* couverture : si le visiteur demande moins d'animations, le ruban de photos reste visible (immobile) */
 @media (prefers-reduced-motion: reduce) {
@@ -156,11 +156,11 @@
 }
 
 /* ---------- Visionneuse photos de la fiche (téléphone et ordinateur) ---------- */
-.hz .lbx { background: #0E1714 !important; color: #F4F0E8; grid-template-columns: minmax(0, 1fr); height: 100dvh; }
+.hz .lbx { background: #0B0B0A !important; color: #F4F0E8; grid-template-columns: minmax(0, 1fr); height: 100dvh; }
 .hz .lbx-top { min-width: 0; }
 .hz .lbx-rooms { min-width: 0; flex: 1 1 auto; }
 .hz .lbx-rooms button { background: rgba(244, 240, 232, .08) !important; color: rgba(244, 240, 232, .8) !important; border-radius: 999px !important; }
-.hz .lbx-rooms button.on { background: #B99A70 !important; color: #172B26 !important; }
+.hz .lbx-rooms button.on { background: #B99A70 !important; color: #141413 !important; }
 .hz .lbx-x { flex: none; background: rgba(244, 240, 232, .12) !important; color: #F4F0E8 !important; }
 .hz .lbx-fig { min-width: 0; }
 .hz .lbx-fig img { border-radius: 18px; }
