@@ -685,11 +685,17 @@ html.hz-lock { overflow: hidden; }
 }
 
 /* ---------- Moins d'animations demandées ---------- */
+/* Mode doux (iPhone « Réduire les animations » et équivalents) : on garde les fondus, les textes qui s'éclairent,
+   les compteurs et l'anneau de note ; on retire seulement ce qui déplace l'écran (glissements, zooms, parallaxe, défilement auto).
+   Le réglage « animations des photos » de l'admin (data-motion="off"), lui, coupe tout comme avant. */
 @media (prefers-reduced-motion: reduce) {
-  .hz *, .hz *::before, .hz *::after { animation-duration: .001ms !important; animation-delay: 0ms !important; transition-duration: .001ms !important; }
-  .hz-reveal [data-reveal] { opacity: 1; transform: none; }
   html:has(.hz) { scroll-behavior: auto; }
 }
+html.hz-gentle [data-reveal], html.hz-gentle [data-reveal="auto"] { transform: none !important; filter: none !important; }
+html.hz-gentle .rs-card, html.hz-gentle .sv-tile, html.hz-gentle .st-card, html.hz-gentle .hz-res-sheet span,
+html.hz-gentle .wb-cell, html.hz-gentle .hz-w > span, html.hz-gentle .st-no, html.hz-gentle .hz-res-photo img { transform: none !important; }
+html.hz-gentle [data-parallax] { transform: none !important; }
+html[data-motion="off"] .hz *, html[data-motion="off"] .hz *::before, html[data-motion="off"] .hz *::after { animation-duration: .001ms !important; animation-delay: 0ms !important; transition-duration: .001ms !important; }
 
 /* =========================================================================
    Neutralisation des anciennes règles (chic.css) qui forçaient pastilles arrondies, centrages et couleurs vives.

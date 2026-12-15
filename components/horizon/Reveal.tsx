@@ -7,20 +7,23 @@
 //  - [data-cursor="Voir"]     pastille qui suit la souris sur les photos (ordinateur uniquement)
 //  - [data-spot]              halo lumineux qui suit la souris sur les cartes (idée « Magic Card », Magic UI, MIT)
 //  - apparition automatique   sur toutes les pages : titres, cartes, panneaux, photos (hors premier écran)
-// Tout est visible sans JavaScript ; rien ne bouge si le visiteur demande moins d'animations.
+// Tout est visible sans JavaScript. Si le visiteur demande moins d'animations (iPhone : « Réduire les animations »),
+// on passe en mode doux : fondus, compteurs et anneaux restent ; glissements, parallaxe et pastille sont retirés.
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
 export default function Reveal() {
   const path = usePathname();
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "off";
-    if (reduce || !("IntersectionObserver" in window)) {
+    const off = document.documentElement.dataset.motion === "off";
+    const gentle = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (off || !("IntersectionObserver" in window)) {
       document.querySelectorAll<HTMLElement>("[data-count]").forEach((el) => { el.textContent = el.dataset.countText ?? el.dataset.count ?? el.textContent; });
       return;
     }
     const root = document.documentElement;
     root.classList.add("hz-reveal");
+    root.classList.toggle("hz-gentle", gentle);
 
     // --- apparitions + compteurs
     const count = (el: HTMLElement) => {
@@ -56,7 +59,7 @@ export default function Reveal() {
     document.querySelectorAll("[data-reveal]:not(.is-in), [data-count]").forEach((el) => io.observe(el));
 
     // --- défilement : parallaxe et images qui s'élargissent
-    const par = [...document.querySelectorAll<HTMLElement>("[data-parallax]")];
+    const par = gentle ? [] : [...document.querySelectorAll<HTMLElement>("[data-parallax]")];
     const exp = [...document.querySelectorAll<HTMLElement>("[data-expand]")];
     let raf = 0;
     const frame = () => {
@@ -70,7 +73,7 @@ export default function Reveal() {
       }
       for (const el of exp) {
         const r = el.getBoundingClientRect();
-        const p = Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.9)));
+        const p = gentle ? 1 : Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.9)));
         el.style.setProperty("--p", p.toFixed(4));
       }
     };
@@ -81,7 +84,7 @@ export default function Reveal() {
 
     // --- pastille qui suit la souris
     let dot: HTMLDivElement | null = null;
-    const fine = window.matchMedia("(pointer: fine)").matches;
+    const fine = window.matchMedia("(pointer: fine)").matches && !gentle;
     const move = (e: PointerEvent) => {
       const sp = (e.target as HTMLElement).closest?.("[data-spot]") as HTMLElement | null;
       if (sp) { const r = sp.getBoundingClientRect(); sp.style.setProperty("--mx", `${e.clientX - r.left}px`); sp.style.setProperty("--my", `${e.clientY - r.top}px`); }
